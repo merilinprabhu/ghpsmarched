@@ -1,7 +1,38 @@
 // GHPS Marched School Portal Shared Navigation Component
 // Upgraded to ULTRA-MODERN GLASSMORPHIC STYLE with PREMIUM RADIUM ACCENTS
 // Supports three layouts: default_top, modern_top, and side (left sidebar)
-window.PORTAL_VERSION = "2.5.2";
+
+// Page-specific version registry to track individual page releases
+window.PAGE_VERSION_REGISTRY = {
+  'TeacherAssessmentRegister.html': '2.6.5',
+  'CceAssessmet.html': '2.6.2',
+  'LbaAssessment.html': '2.6.2',
+  'FlnAssessment.html': '2.6.0',
+  'CcePartB.html': '2.6.0',
+  'BridgeCourse.html': '2.5.3',
+  'CceConsolidatedReport.html': '2.5.2',
+  'dashboard.html': '2.5.1',
+  'index.html': '2.5.0',
+  'certificates.html': '2.5.0',
+  'StsCompare.html': '2.5.0',
+  'Settings.html': '2.5.1',
+  'default': '2.6.0'
+};
+
+window.getCurrentPageName = function() {
+  const path = window.location.pathname.split('/').pop() || 'index.html';
+  return path.split('?')[0].split('#')[0] || 'index.html';
+};
+
+window.getCurrentPageVersion = function() {
+  if (window.PAGE_VERSION) return window.PAGE_VERSION;
+  const meta = document.querySelector('meta[name="version"], meta[name="page-version"]');
+  if (meta && meta.getAttribute('content')) return meta.getAttribute('content');
+  const pName = window.getCurrentPageName();
+  return (window.PAGE_VERSION_REGISTRY && window.PAGE_VERSION_REGISTRY[pName]) || window.PAGE_VERSION_REGISTRY['default'] || "2.6.0";
+};
+
+window.PORTAL_VERSION = window.getCurrentPageVersion();
 
 window.getFormattedPageLastModified = function() {
   try {
@@ -78,7 +109,57 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
   }, duration);
 };
 
+// Smart Global Alert Override: seamlessly modernizes legacy window.alert calls
+if (typeof window !== 'undefined') {
+  window.rawAlert = window.rawAlert || window.alert;
+  window.alert = function(message) {
+    if (message === undefined || message === null) return;
+    const str = String(message).toLowerCase();
+    let type = 'info';
+    if (str.includes('error') || str.includes('ವಿಫಲ') || str.includes('ತಪ್ಪು') || str.includes('failed') || str.includes('not found') || str.includes('ಸಾಧ್ಯವಾಗಲಿಲ್ಲ')) {
+      type = 'error';
+    } else if (str.includes('success') || str.includes('ಯಶಸ್ವಿ') || str.includes('ಉಳಿದಿದೆ') || str.includes('saved') || str.includes('updated') || str.includes('ದಾಖಲಾಗಿದೆ') || str.includes('ಸೇವ್ ಆಗಿದೆ')) {
+      type = 'success';
+    } else if (str.includes('warning') || str.includes('ಎಚ್ಚರಿಕೆ') || str.includes('ದಯವಿಟ್ಟು') || str.includes('please') || str.includes('required') || str.includes('ಬಾಕಿ')) {
+      type = 'warning';
+    }
+    window.showPortalToast(String(message), type, 4000);
+  };
+}
+
 (function() {
+  // Global Auth & Route Protection Guard
+  function checkAuthGuard() {
+    try {
+      const page = window.getCurrentPageName().toLowerCase();
+      // Whitelisted non-login pages
+      if (page === 'index.html' || page === '' || page === 'developer.html') {
+        return;
+      }
+
+      const userRole = localStorage.getItem('user_role');
+      const teacherName = localStorage.getItem('teacher_name');
+      const userEmail = localStorage.getItem('user_email');
+      const hasSbToken = Object.keys(localStorage).some(k => k.startsWith('sb-') && k.endsWith('-auth-token'));
+
+      // Redirect unauthenticated requests to login page
+      if (!userRole && !teacherName && !userEmail && !hasSbToken) {
+        console.warn('Unauthorized access detected for:', page, '- Redirecting to login...');
+        window.location.replace(`index.html?redirect=${encodeURIComponent(window.getCurrentPageName())}`);
+        return;
+      }
+
+      // Restrict admin.html to Admin or developer roles only
+      if (page === 'admin.html' && userRole !== 'Admin' && userRole !== 'developer') {
+        console.warn('Access denied to admin panel for role:', userRole);
+        window.location.replace('dashboard.html?access_denied=admin');
+      }
+    } catch(e) {
+      console.warn('Auth check exception:', e);
+    }
+  }
+  
+  checkAuthGuard();
   const initialLayout = localStorage.getItem('school_nav_layout') || 'default_top';
 
   function getShortSchoolName(fullName) {
@@ -333,6 +414,7 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
       color: "text-pink-400",
       items: [
         { name: "Bridge Course", href: "BridgeCourse.html" },
+        { name: "Teacher's Assessment Register / ಶಿಕ್ಷಕರ ವೈಯಕ್ತಿಕ ವಹಿ", href: "TeacherAssessmentRegister.html" },
         { name: "CCE Assessment", href: "CceAssessmet.html" },
         { name: "CCE Consolidated Report / ಸಿಸಿಇ ಸಂಯೋಜಿತ ವರದಿ", href: "CceConsolidatedReport.html" },
         { name: "CCE Part-B Entry / ಭಾಗ-ಬಿ ದಾಖಲಿಸುವ ಪೇಜ್", href: "CcePartB.html" },
@@ -371,7 +453,7 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
       color: "text-teal-400",
       items: [
         { name: "SATS / STS Portal", href: "https://sts.karnataka.gov.in", external: true },
-        { name: "Mid-Day Meals Login", href: "#" },
+        { name: "Mid-Day Meals (PM POSHAN)", href: "https://pmposhan.karnataka.gov.in", external: true },
         { name: "Shikshana Kirana", href: "https://choas.karnataka.gov.in", external: true }
       ]
     }
@@ -444,9 +526,9 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
               </div>
 
               <!-- Version Badge Button with Auto Updated Timestamp -->
-              <button onclick="window.openWhatsNewModal()" class="flex items-center gap-1.5 bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-indigo-500/10 hover:from-amber-500/20 hover:to-indigo-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-extrabold px-2.5 py-0.5 rounded-full text-[10px] transition cursor-pointer shadow-sm" title="Version ${window.PORTAL_VERSION} • Updated: ${window.getFormattedPageLastModified()} - Click for Details & Force Reload">
+              <button onclick="window.openWhatsNewModal()" class="flex items-center gap-1.5 bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-indigo-500/10 hover:from-amber-500/20 hover:to-indigo-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-extrabold px-2.5 py-0.5 rounded-full text-[10px] transition cursor-pointer shadow-sm" title="Page: ${window.getCurrentPageName()} • Version: v${window.getCurrentPageVersion()} • Updated: ${window.getFormattedPageLastModified()} - Click for Details & Force Reload">
                 <i class="fa-solid fa-wand-magic-sparkles text-amber-500 text-[10px]"></i>
-                <span>v${window.PORTAL_VERSION}</span>
+                <span>v${window.getCurrentPageVersion()}</span>
                 <span class="text-[9px] font-mono opacity-85 hidden sm:inline border-l border-emerald-500/30 pl-1.5 text-slate-600 dark:text-slate-300"><i class="fa-regular fa-clock text-[8px] mr-0.5"></i>${window.getFormattedPageLastModified()}</span>
               </button>
 
@@ -458,7 +540,7 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
 
               <!-- Logout Button -->
               <button onclick="handleLogout()" class="bg-red-500/10 hover:bg-red-650 border border-red-500/30 hover:border-red-600 text-red-600 hover:text-white px-2.5 py-1 rounded-full text-[10px] font-bold transition duration-300 cursor-pointer flex items-center gap-1 shadow-sm">
-                <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Logout</span>
+                <i class="fa-solid fa-arrow-right-from-bracket text-[10px]"></i> <span class="hidden sm:inline">Logout</span>
               </button>
 
               <!-- Hamburger menu button -->
@@ -509,9 +591,9 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
               </div>
 
               <!-- Version Badge Button -->
-              <button type="button" onclick="window.openWhatsNewModal()" class="flex items-center justify-between w-full bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-indigo-500/10 hover:from-amber-500/20 hover:to-indigo-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold px-3 py-1.5 rounded-xl text-xs transition cursor-pointer shadow-xs" title="Version ${window.PORTAL_VERSION} • Updated: ${window.getFormattedPageLastModified()}">
+              <button type="button" onclick="window.openWhatsNewModal()" class="flex items-center justify-between w-full bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-indigo-500/10 hover:from-amber-500/20 hover:to-indigo-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold px-3 py-1.5 rounded-xl text-xs transition cursor-pointer shadow-xs" title="Page: ${window.getCurrentPageName()} • Version: v${window.getCurrentPageVersion()} • Updated: ${window.getFormattedPageLastModified()}">
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-amber-400 text-xs"></i> ನೂತನ ಅಪ್‌ಡೇಟ್</span>
-                <span class="px-1.5 py-0.5 bg-emerald-500/30 text-emerald-300 rounded-full text-[9px] font-mono font-bold">v${window.PORTAL_VERSION}</span>
+                <span class="px-1.5 py-0.5 bg-emerald-500/30 text-emerald-300 rounded-full text-[9px] font-mono font-bold">v${window.getCurrentPageVersion()}</span>
               </button>
             </div>
 
@@ -2655,127 +2737,140 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
 
   window.openWhatsNewModal = function() {
     let modal = document.getElementById('whats-new-modal');
+    const curPage = window.getCurrentPageName();
+    const curVer = window.getCurrentPageVersion();
+    const curDate = window.getFormattedPageLastModified();
+
+    const pageRowsHtml = Object.entries(window.PAGE_VERSION_REGISTRY || {})
+      .filter(([k]) => k !== 'default')
+      .map(([page, ver]) => {
+        const isCurrent = page === curPage;
+        return `
+          <tr class="${isCurrent ? 'bg-indigo-50/80 dark:bg-indigo-950/40 font-bold border-l-4 border-l-indigo-600' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'} border-b border-slate-100 dark:border-slate-800">
+            <td class="p-2 text-slate-900 dark:text-white flex items-center gap-1.5">
+              ${isCurrent ? '<i class="fa-solid fa-arrow-right text-indigo-600 text-[10px]"></i>' : '<i class="fa-regular fa-file text-slate-400 text-[10px]"></i>'}
+              <span class="font-mono text-xs">${page}</span>
+              ${isCurrent ? '<span class="px-1.5 py-0.2 rounded bg-indigo-600 text-white text-[9px] font-black">ಪ್ರಸ್ತುತ ಪುಟ</span>' : ''}
+            </td>
+            <td class="p-2 text-center">
+              <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-black ${isCurrent ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">v${ver}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'whats-new-modal';
       modal.className = 'fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md transition-all duration-300';
-      modal.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 border border-indigo-500/30 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 text-left">
-          <!-- Header -->
-          <div class="bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 p-5 text-white flex justify-between items-center border-b border-indigo-500/30">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-2xl bg-indigo-600/30 border border-indigo-400/40 flex items-center justify-center text-amber-400 text-lg shadow-inner">
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <h2 class="text-base font-black uppercase tracking-wider flex items-center gap-2 m-0 text-white">
-                    <span>Portal Release Version ${window.PORTAL_VERSION}</span>
-                    <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] rounded-full font-bold">LATEST BUILD</span>
-                  </h2>
-                </div>
-                <p class="text-xs text-indigo-200/80 font-medium m-0 mt-0.5">ಪುಟ ಪರಿಷ್ಕೃತ ಸಮಯ / Last Updated: <strong class="text-emerald-300 font-mono">${window.getFormattedPageLastModified()}</strong></p>
-              </div>
-            </div>
-            <button onclick="window.closeWhatsNewModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border-0 cursor-pointer transition">
-              <i class="fa-solid fa-xmark text-sm"></i>
-            </button>
-          </div>
-
-          <!-- Content Body -->
-          <div class="p-6 max-h-[70vh] overflow-y-auto space-y-4 text-xs font-semibold text-slate-700 dark:text-slate-200">
-
-            <!-- Live Page & Reload Banner -->
-            <div class="bg-gradient-to-r from-emerald-500/10 via-indigo-500/10 to-purple-500/10 border border-emerald-500/30 p-3.5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div>
-                <div class="font-extrabold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-code text-indigo-500 text-sm"></i>
-                  <span>ಪ್ರಸ್ತುತ ಪುಟ / Current Page: <strong class="text-indigo-600 dark:text-indigo-400 font-mono">${location.pathname.split('/').pop() || 'index.html'}</strong></span>
-                </div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
-                  ಕಡತ ನವೀಕರಣ (Updated Date & Time): <strong class="font-mono text-emerald-700 dark:text-emerald-300">${window.getFormattedPageLastModified()}</strong>
-                </div>
-              </div>
-              <button type="button" onclick="window.location.href = window.location.pathname + '?v=' + Date.now()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold border-0 cursor-pointer shadow-sm flex items-center gap-1.5 shrink-0 transition active:scale-95">
-                <i class="fa-solid fa-arrows-rotate"></i> <span>ಕ್ಯಾಶ್ ಕ್ಲಿಯರ್ & ರೀಲೋಡ್</span>
-              </button>
-            </div>
-
-            <!-- Cache Warning Note -->
-            <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-900/60 p-3.5 rounded-2xl flex items-start gap-3">
-              <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base shrink-0 mt-0.5"></i>
-              <div>
-                <div class="font-extrabold text-amber-900 dark:text-amber-200 text-xs">ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಗುರುತಿಸುವುದು ಹೇಗೆ? (How to verify new version):</div>
-                <div class="text-[11px] text-amber-800 dark:text-amber-300 font-medium leading-relaxed mt-0.5">
-                  ಪ್ರಸ್ತುತ ವೆಬ್‌ಸೈಟ್‌ ಹೆಡರ್‌ನಲ್ಲಿ <strong class="text-indigo-600 dark:text-indigo-400 font-extrabold">v${window.PORTAL_VERSION}</strong> ಮತ್ತು ಅಪ್‌ಡೇಟ್ ದಿನಾಂಕ ಕಾಣಿಸುತ್ತಿದ್ದರೆ ನೀವು ನೂತನ ಆವೃತ್ತಿಯನ್ನು ಬಳಸುತ್ತಿದ್ದೀರಿ. ಹಳೆಯ ಲೇಔಟ್ ಅಥವಾ ಮೊಬೈಲ್ ಕ್ಯಾಶ್ ತೆರೆದಿದ್ದರೆ ಮೇಲಿನ <strong>"ಕ್ಯಾಶ್ ಕ್ಲಿಯರ್ & ರೀಲೋಡ್"</strong> ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಿ.
-                </div>
-              </div>
-            </div>
-
-            <!-- Feature Cards Grid -->
-            <div class="space-y-3">
-              <h3 class="text-xs font-black uppercase text-slate-800 dark:text-slate-100 tracking-wider flex items-center gap-1.5 pt-1">
-                <i class="fa-solid fa-rocket text-indigo-500"></i>
-                <span>v${window.PORTAL_VERSION} ನಲ್ಲಿ ಸೇರಿಸಲಾದ ನೂತನ ಫೀಚರ್‌ಗಳು (New Features in Version ${window.PORTAL_VERSION}):</span>
-              </h3>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                
-                <!-- Card 1 -->
-                <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
-                  <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
-                    <i class="fa-solid fa-graduation-cap text-indigo-500"></i>
-                    <span>LBA Assessment Studio (LbaAssessment.html)</span>
-                  </div>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal m-0">ಕಲಿಕಾ ಚೇತರಿಕೆ ಘಟಕವಾರು ಅಂಕ ದಾಖಲಾತಿ, Supabase ಕ್ಲೌಡ್ ಆಟೋ-ಸಿಂಕ್ ಮತ್ತು ಎಕ್ಸೆಲ್ ಆಮದು/ರಫ್ತು ಬೆಂಬಲ.</p>
-                </div>
-
-                <!-- Card 2 -->
-                <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
-                  <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
-                    <i class="fa-solid fa-clock-rotate-left text-sky-500"></i>
-                    <span>ಆಟೋಮ್ಯಾಟಿಕ್ ಆವೃತ್ತಿ & ದಿನಾಂಕ ಟ್ರ್ಯಾಕಿಂಗ್ (Auto Version Stamp)</span>
-                  </div>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal m-0">ಪ್ರತಿಯೊಂದು ಪುಟದಲ್ಲೂ ನವೀಕೃತ ದಿನಾಂಕ & ಸಮಯ ಪ್ರದರ್ಶನ ಹಾಗೂ 1-ಕ್ಲಿಕ್ ಕ್ಯಾಶ್ ಕ್ಲಿಯರ್ & ರೀಲೋಡ್ ಸೌಲಭ್ಯ.</p>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
-                  <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
-                    <i class="fa-solid fa-right-left text-emerald-500"></i>
-                    <span>SATS Compare Studio (SatsCompare.html)</span>
-                  </div>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal m-0">SATS ಎಕ್ಸೆಲ್ ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ, ಪೋರ್ಟಲ್ ಡೇಟಾದೊಂದಿಗೆ ಪಕ್ಕದಲ್ಲೇ (Side-by-Side) ಹೋಲಿಸಿ 1-ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಆಟೋ-ಸಿಂಕ್ ಮಾಡಿ.</p>
-                </div>
-
-                <!-- Card 4 -->
-                <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
-                  <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
-                    <i class="fa-solid fa-file-invoice text-rose-500"></i>
-                    <span>SATS 25-Field Official TC Format</span>
-                  </div>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal m-0">ಅಧಿಕೃತ 25-ಫೀಲ್ಡ್ SATS TC ಟೆಂಪ್ಲೇಟ್‌ನಲ್ಲಿ ವರ್ಗಾವಣೆ ಪ್ರಮಾಣ ಪತ್ರ ಮುದ್ರಿಸಿ (certificates.html).</p>
-                </div>
-
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Footer -->
-          <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
-            <span class="text-[10px] text-slate-400 font-bold uppercase">System: v${window.PORTAL_VERSION} • ${window.getFormattedPageLastModified()}</span>
-            <button onclick="window.closeWhatsNewModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition border-0 cursor-pointer shadow-sm">
-              Got It! / ಅರ್ಥವಾಯಿತು
-            </button>
-          </div>
-              Got It! / ಅರ್ಥವಾಯಿತು
-            </button>
-          </div>
-        </div>
-      `;
       document.body.appendChild(modal);
     }
+
+    modal.innerHTML = `
+      <div class="bg-white dark:bg-slate-900 border border-indigo-500/30 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 text-left">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 p-5 text-white flex justify-between items-center border-b border-indigo-500/30">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-600/30 border border-indigo-400/40 flex items-center justify-center text-amber-400 text-lg shadow-inner">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-black uppercase tracking-wider flex items-center gap-2 m-0 text-white">
+                  <span>${curPage} — v${curVer}</span>
+                  <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] rounded-full font-bold">LATEST PAGE BUILD</span>
+                </h2>
+              </div>
+              <p class="text-xs text-indigo-200/80 font-medium m-0 mt-0.5">ಕೊನೆಯ ಪರಿಷ್ಕರಣೆ (Last Updated): <strong class="text-emerald-300 font-mono">${curDate}</strong></p>
+            </div>
+          </div>
+          <button onclick="window.closeWhatsNewModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border-0 cursor-pointer transition">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Content Body -->
+        <div class="p-6 max-h-[70vh] overflow-y-auto space-y-4 text-xs font-semibold text-slate-700 dark:text-slate-200">
+
+          <!-- Live Page & Reload Banner -->
+          <div class="bg-gradient-to-r from-emerald-500/10 via-indigo-500/10 to-purple-500/10 border border-emerald-500/30 p-3.5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <div class="font-extrabold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-file-code text-indigo-500 text-sm"></i>
+                <span>ಪ್ರಸ್ತುತ ಪುಟ / Current Page: <strong class="text-indigo-600 dark:text-indigo-400 font-mono">${curPage}</strong> (ಆವೃತ್ತಿ: v${curVer})</span>
+              </div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
+                ಕಡತ ನವೀಕರಣ (Updated Date & Time): <strong class="font-mono text-emerald-700 dark:text-emerald-300">${curDate}</strong>
+              </div>
+            </div>
+            <button type="button" onclick="window.location.href = window.location.pathname + '?v=' + Date.now()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold border-0 cursor-pointer shadow-sm flex items-center gap-1.5 shrink-0 transition active:scale-95">
+              <i class="fa-solid fa-arrows-rotate"></i> <span>ಕ್ಯಾಶ್ ಕ್ಲಿಯರ್ & ರೀಲೋಡ್</span>
+            </button>
+          </div>
+
+          <!-- Page-wise Version Registry Table -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-black uppercase text-slate-800 dark:text-slate-100 tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-list-check text-indigo-500"></i>
+                <span>ಪುಟವಾರು ನೂತನ ಆವೃತ್ತಿಗಳ ಪಟ್ಟಿ (Page-wise Version Tracker):</span>
+              </h3>
+              <span class="text-[10px] text-slate-400 font-mono">Total ${Object.keys(window.PAGE_VERSION_REGISTRY || {}).length - 1} Modules</span>
+            </div>
+            <div class="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+                  <tr>
+                    <th class="p-2">ಪುಟದ ಹೆಸರು / Page Filename</th>
+                    <th class="p-2 text-center w-28">ಆವೃತ್ತಿ / Version</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${pageRowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Feature Cards Grid -->
+          <div class="space-y-2.5 pt-1">
+            <h3 class="text-xs font-black uppercase text-slate-800 dark:text-slate-100 tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-rocket text-indigo-500"></i>
+              <span>ಇತ್ತೀಚಿನ ನವೀಕರಣಗಳು (Recent Highlights):</span>
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Card 1 -->
+              <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
+                <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
+                  <i class="fa-solid fa-table-cells text-indigo-500"></i>
+                  <span>5-ಕಾರ್ಡ್ ಕಾಂಪ್ಯಾಕ್ಟ್ ಗ್ರಿಡ್ (Compact 5-Column Cards)</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal m-0">CCE, LBA, FLN & Part-B ಮೌಲ್ಯಮಾಪನಗಳಲ್ಲಿ ಪ್ರತಿ ಸಾಲಿಗೆ 5 ಕಾರ್ಡ್‌ಗಳ ಕಾಂಪ್ಯಾಕ್ಟ್ ಲೇಔಟ್.</p>
+              </div>
+
+              <!-- Card 2 -->
+              <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
+                <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
+                  <i class="fa-solid fa-chart-column text-emerald-500"></i>
+                  <span>ದಾಖಲಾದ / ಬಾಕಿ ಅಂಕಿಅಂಶ ಬಾರ್ (Filled & Unfilled Stats)</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal m-0">ಒಟ್ಟು ಮಕ್ಕಳು, ಅಂಕ ದಾಖಲಾದವರು & ಬಾಕಿ ಇರುವವರ ನಿಖರ ಸಂಖ್ಯೆ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಪ್ರದರ್ಶನ.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+          <span class="text-[10px] text-slate-400 font-bold uppercase">${curPage}: v${curVer} • ${curDate}</span>
+          <button onclick="window.closeWhatsNewModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition border-0 cursor-pointer shadow-sm">
+            Got It! / ಅರ್ಥವಾಯಿತು
+          </button>
+        </div>
+      </div>
+    `;
     modal.classList.remove('hidden');
   };
 
@@ -2784,20 +2879,97 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
     if (modal) modal.classList.add('hidden');
   };
 
-  // Auto Version Sync & Notification Engine
-  function checkVersionAutoUpdate() {
-    const CURRENT_VERSION = window.PORTAL_VERSION || "2.5.1";
-    const installedVersion = localStorage.getItem('portal_installed_version');
+  // Auto Version Sync & Live Change Detection Engine
+  let lastServerModified = null;
+  let lastServerEtag = null;
+  let isCheckingUpdate = false;
 
-    if (installedVersion !== CURRENT_VERSION) {
-      localStorage.setItem('portal_installed_version', CURRENT_VERSION);
-      // Auto open Release Notes modal on new version update
-      setTimeout(() => {
-        if (typeof window.openWhatsNewModal === 'function') {
-          window.openWhatsNewModal();
+  async function checkServerForPageUpdates() {
+    if (isCheckingUpdate || window.location.protocol === 'file:') return;
+    isCheckingUpdate = true;
+    try {
+      const res = await fetch(window.location.href, {
+        method: 'HEAD',
+        cache: 'no-store',
+        headers: { 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' }
+      });
+      if (res.ok) {
+        const curModified = res.headers.get('last-modified');
+        const curEtag = res.headers.get('etag');
+
+        if (lastServerModified && curModified && curModified !== lastServerModified) {
+          console.log("New page build detected on server:", curModified);
+          notifyPageAutoUpdate(curModified);
+        } else if (lastServerEtag && curEtag && curEtag !== lastServerEtag) {
+          console.log("New page etag detected on server:", curEtag);
+          notifyPageAutoUpdate(curEtag);
         }
-      }, 800);
+
+        if (curModified) lastServerModified = curModified;
+        if (curEtag) lastServerEtag = curEtag;
+      }
+    } catch(e) {
+      // Offline or network error
+    } finally {
+      isCheckingUpdate = false;
     }
+  }
+
+  function notifyPageAutoUpdate(updateIdentifier) {
+    if (document.getElementById('portal-auto-update-toast')) return;
+    const toast = document.createElement('div');
+    toast.id = 'portal-auto-update-toast';
+    toast.className = 'fixed top-4 right-4 z-[999999] bg-slate-900/95 text-white border-2 border-emerald-400 p-3.5 rounded-2xl shadow-2xl backdrop-blur-md flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300 max-w-sm';
+    toast.innerHTML = `
+      <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 text-base">
+        <i class="fa-solid fa-cloud-arrow-down animate-bounce"></i>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="font-extrabold text-xs text-white">ನೂತನ ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ!</div>
+        <div class="text-[10px] text-slate-300">ಕೋಡ್ ಬದಲಾವಣೆಯಾಗಿದೆ. 3 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಸ್ವಯಂ ನವೀಕರಣಗೊಳ್ಳಲಿದೆ...</div>
+      </div>
+      <button type="button" onclick="window.location.href = window.location.pathname + '?v=' + Date.now()" class="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs rounded-lg border-0 cursor-pointer shrink-0">
+        ರೀಲೋಡ್
+      </button>
+    `;
+    document.body.appendChild(toast);
+
+    // Auto reload after 3.5 seconds
+    setTimeout(() => {
+      window.location.href = window.location.pathname + '?v=' + Date.now();
+    }, 3500);
+  }
+
+  function checkVersionAutoUpdate() {
+    const curPage = window.getCurrentPageName();
+    const curVer = window.getCurrentPageVersion();
+    const curStamp = `${curPage}_v${curVer}`;
+    const installedStamp = localStorage.getItem('portal_installed_page_stamp_' + curPage);
+
+    if (installedStamp !== curStamp) {
+      localStorage.setItem('portal_installed_page_stamp_' + curPage, curStamp);
+      console.log(`Page updated: ${curPage} -> v${curVer}`);
+    }
+
+    // Start background polling for real-time live server updates
+    checkServerForPageUpdates();
+    setInterval(checkServerForPageUpdates, 30000); // Check every 30s
+
+    // Check on tab focus
+    window.addEventListener('focus', checkServerForPageUpdates);
+
+    // Cross-tab broadcast sync
+    try {
+      if ('BroadcastChannel' in window) {
+        const syncChannel = new BroadcastChannel('ghps_portal_sync');
+        syncChannel.onmessage = (event) => {
+          if (event.data && event.data.type === 'PAGE_UPDATED') {
+            console.log("Broadcast received: page updated elsewhere");
+            notifyPageAutoUpdate(event.data.version);
+          }
+        };
+      }
+    } catch(e) {}
   }
 
   window.loadAndApplySchoolConfig = async function() {
@@ -2884,11 +3056,24 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
         if (!footer.querySelector('.portal-build-stamp')) {
           const stamp = document.createElement('div');
           stamp.className = 'portal-build-stamp text-[10px] text-slate-400 dark:text-slate-500 mt-1.5 font-mono tracking-tight flex items-center justify-center gap-2 flex-wrap';
-          stamp.innerHTML = `<span>ಆವೃತ್ತಿ / Version: <strong class="text-indigo-600 dark:text-indigo-400 font-bold">v${window.PORTAL_VERSION}</strong></span><span>•</span><span>ಪರಿಷ್ಕೃತ ಸಮಯ (Updated): <strong class="text-slate-600 dark:text-slate-300 font-bold">${window.getFormattedPageLastModified()}</strong></span>`;
+          stamp.innerHTML = `<span>ಪುಟ / Page: <strong class="text-indigo-600 dark:text-indigo-400 font-bold">${window.getCurrentPageName()}</strong> (v${window.getCurrentPageVersion()})</span><span>•</span><span>ಪರಿಷ್ಕೃತ ಸಮಯ (Updated): <strong class="text-slate-600 dark:text-slate-300 font-bold">${window.getFormattedPageLastModified()}</strong></span>`;
           footer.appendChild(stamp);
         }
       });
     } catch(e) {}
+  }
+
+  // Progressive Web App (PWA) Service Worker Auto-Registration
+  function registerServiceWorker() {
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').then(reg => {
+          // SW registered successfully
+        }).catch(err => {
+          // Ignore registration issues on non-https / localhost
+        });
+      });
+    }
   }
 
   // Run on Document Load
@@ -2899,6 +3084,7 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
       injectPrintDrawerHTML();
       checkVersionAutoUpdate();
       window.loadAndApplySchoolConfig();
+      registerServiceWorker();
       setTimeout(attachFooterBuildStamp, 300);
     });
   } else {
@@ -2907,6 +3093,7 @@ window.showPortalToast = function(message, type = 'info', duration = 3000) {
     injectPrintDrawerHTML();
     checkVersionAutoUpdate();
     window.loadAndApplySchoolConfig();
+    registerServiceWorker();
     setTimeout(attachFooterBuildStamp, 300);
   }
 })();

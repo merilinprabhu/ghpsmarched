@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="kn">
 <head>
   <meta charset="UTF-8">
@@ -6,6 +6,7 @@
   <title>Transfer Certificate Studio - GHPS MARCHED</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="supabase.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
@@ -773,8 +774,8 @@
         </div>
 
         <div class="flex items-center gap-2 w-full sm:w-auto">
-          <button onclick="exportLogsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition border-0 cursor-pointer shadow-sm flex items-center gap-1.5">
-            <i class="fa-solid fa-file-csv"></i> Excel/CSV ಡೌನ್‌ಲೋಡ್
+          <button onclick="exportLogsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition border-0 cursor-pointer shadow-sm flex items-center gap-1.5" title="Excel ಡೌನ್‌ಲೋಡ್ / Export Excel">
+            <i class="fa-solid fa-file-excel"></i> Excel ಡೌನ್‌ಲೋಡ್
           </button>
         </div>
       </div>
@@ -1579,24 +1580,32 @@
       }
     }
 
-    function exportLogsCSV() {
+    function exportLogsExcel() {
       const logs = JSON.parse(localStorage.getItem('tc_print_logs') || '[]');
       if (logs.length === 0) {
         alert("ಡೌನ್ಲೋಡ್ ಮಾಡಲು ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.");
         return;
       }
 
-      let csv = "Student Name,STS Number,TC Number,Class,Printed Date\n";
-      logs.forEach(l => {
-        csv += `"${l.name || ''}","${l.sts || ''}","${l.tcNo || ''}","${l.enrollClass || ''}","${l.date || ''}"\n`;
-      });
+      const headers = ["Sl. No", "Student Name", "STS Number", "TC Number", "Class", "Printed Date"];
+      const rows = logs.map((l, idx) => [
+        idx + 1,
+        l.name || '',
+        l.sts || '',
+        l.tcNo || '',
+        l.enrollClass || '',
+        l.date || ''
+      ]);
 
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.setAttribute('href', url);
-      a.setAttribute('download', `TC_Printed_Register_${new Date().toISOString().slice(0,10)}.csv`);
-      a.click();
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      ws['!cols'] = [{ wch: 8 }, { wch: 22 }, { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 22 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "TC_Logs");
+      XLSX.writeFile(wb, `TC_Printed_Register_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function exportLogsCSV() {
+      exportLogsExcel();
     }
 
     // DOM Ready Listener

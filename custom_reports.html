@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="kn">
 <head>
   <meta charset="UTF-8">
@@ -236,13 +236,13 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 no-print">
-              <!-- Export CSV -->
-              <button onclick="exportToCSV()" title="ಸಿಎಸ್ವಿ ರಫ್ತು / Export CSV" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
-                <i class="fa-solid fa-file-csv text-teal-600 text-lg md:text-xl"></i>
+              <!-- Download Template -->
+              <button onclick="downloadExcelTemplate()" title="ಎಕ್ಸೆಲ್ ನಮೂನೆ ಪಡೆ / Download Excel Template" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
+                <i class="fa-solid fa-file-arrow-down text-emerald-600 text-lg md:text-xl"></i>
               </button>
-              <!-- Import CSV -->
-              <input type="file" id="csvFileInput" class="hidden" accept=".csv" onchange="handleCSVUpload(event)">
-              <button onclick="document.getElementById('csvFileInput').click()" title="ಸಿಎಸ್ವಿ ಆಮದು / Import CSV" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
+              <!-- Import Excel / CSV -->
+              <input type="file" id="csvFileInput" class="hidden" accept=".xlsx, .xls, .csv" onchange="handleCSVUpload(event)">
+              <button onclick="document.getElementById('csvFileInput').click()" title="ಎಕ್ಸೆಲ್/ಸಿಎಸ್ವಿ ಆಮದು / Import Excel & CSV" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
                 <i class="fa-solid fa-file-import text-amber-600 text-lg md:text-xl"></i>
               </button>
               <!-- Excel -->
@@ -1431,28 +1431,41 @@
       document.title = originalTitle;
     }
 
-    // CSV and PDF actions
-    function exportToCSV() {
-      if (!selectedTemplate) return;
-      const table = document.getElementById('recordsTable');
-      const clone = table.cloneNode(true);
-      const originalInputs = table.querySelectorAll('input, select');
-      const clonedInputs = clone.querySelectorAll('input, select');
+    function downloadExcelTemplate() {
+      if (!selectedTemplate) {
+        alert("ದಯವಿಟ್ಟು ಮೊದಲು ವರದಿಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. / Please select a report first.");
+        return;
+      }
+      const cols = typeof selectedTemplate.columns === 'string' ? JSON.parse(selectedTemplate.columns) : selectedTemplate.columns;
+      const headers = ['STS No', 'Student Name', 'Father Name'];
+      const sampleRow = ['STS2026001', 'Chaitra G', 'Girishappa'];
       
-      originalInputs.forEach((orig, idx) => {
-        const replacement = document.createElement('span');
-        if (orig.type === 'checkbox') {
-          replacement.innerText = orig.checked ? 'Yes' : 'No';
+      cols.forEach(col => {
+        const headerName = col.parentHeader ? `${col.parentHeader} - ${col.name}` : col.name;
+        headers.push(headerName);
+        if (col.type === 'checkbox') {
+          sampleRow.push('Yes');
+        } else if (col.type === 'number') {
+          sampleRow.push(10);
         } else {
-          replacement.innerText = orig.value || '';
+          sampleRow.push('Sample Value');
         }
-        clonedInputs[idx].parentNode.replaceChild(replacement, clonedInputs[idx]);
       });
 
-      const ws = XLSX.utils.table_to_sheet(clone);
+      const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
+      ws['!cols'] = headers.map(h => ({ wch: 20 }));
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Report");
-      XLSX.writeFile(wb, `${selectedTemplate.name}_Report_Class_${document.getElementById('classSelector').value}.csv`, { bookType: 'csv' });
+      XLSX.utils.book_append_sheet(wb, ws, "Template");
+      const fileName = `${selectedTemplate.name.replace(/\s+/g, '_')}_Template.xlsx`;
+      XLSX.writeFile(wb, fileName);
+    }
+
+    function downloadCSVTemplate() {
+      downloadExcelTemplate();
+    }
+
+    function exportToCSV() {
+      exportToExcel();
     }
 
     async function handleCSVUpload(event) {

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="kn">
 <head>
   <meta charset="UTF-8">
@@ -503,15 +503,20 @@
             <option value="clear_both">Clear Selections</option>
           </select>
 
+          <!-- Template -->
+          <button onclick="downloadExcelTemplate()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="ಎಕ್ಸೆಲ್ ನಮೂನೆ ಡೌನ್‌ಲೋಡ್ / Download Excel Template">
+            <i class="fa-solid fa-file-arrow-down text-emerald-400"></i> ಎಕ್ಸೆಲ್ ನಮೂನೆ / Template
+          </button>
+
           <!-- Export -->
-          <button onclick="exportToCSV()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm">
-            <i class="fa-solid fa-file-csv text-indigo-400"></i> CSV Export
+          <button onclick="exportToExcel()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="ಎಕ್ಸೆಲ್ ರಫ್ತು / Export Excel">
+            <i class="fa-solid fa-file-excel text-emerald-400"></i> Excel Export
           </button>
 
           <!-- Import -->
-          <input type="file" id="shoeSocksImportFile" class="hidden" accept=".csv, .xlsx, .xls" onchange="handleShoeSocksImport(event)">
-          <button onclick="document.getElementById('shoeSocksImportFile').click()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="Import Egg and Banana distribution Excel or CSV data directly to Supabase">
-            <i class="fa-solid fa-file-import text-amber-500"></i> ಆಮದು / Import CSV/Excel
+          <input type="file" id="shoeSocksImportFile" class="hidden" accept=".xlsx, .xls, .csv" onchange="handleShoeSocksImport(event)">
+          <button onclick="document.getElementById('shoeSocksImportFile').click()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="ಎಕ್ಸೆಲ್ ಅಥವಾ ಸಿಎಸ್ವಿ ಆಮದು / Import Excel or CSV">
+            <i class="fa-solid fa-file-import text-amber-500"></i> ಆಮದು / Import Excel/CSV
           </button>
 
           <!-- Print Class Report -->
@@ -1417,8 +1422,34 @@
       }
     }
 
-    // Export current loaded view as CSV
-    function exportToCSV() {
+    function downloadExcelTemplate() {
+      const headers = [
+        "SATS No",
+        "Student Name",
+        "Gender",
+        "Food Preference (Egg/Banana)",
+        "Distribution Status (Distributed/Pending)"
+      ];
+      const sampleRow = [
+        "STS2026001",
+        "Chaitra G",
+        "Girl",
+        "Egg",
+        "Distributed"
+      ];
+      const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
+      ws['!cols'] = [{ wch: 16 }, { wch: 22 }, { wch: 10 }, { wch: 28 }, { wch: 30 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "EggBanana_Template");
+      XLSX.writeFile(wb, "Egg_Banana_Template.xlsx");
+    }
+
+    function downloadCSVTemplate() {
+      downloadExcelTemplate();
+    }
+
+    // Export current loaded view as Excel (.xlsx)
+    function exportToExcel() {
       if (activeRenderedStudents.length === 0) {
         alert("ರಫ್ತು ಮಾಡಲು ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ. / No records to export.");
         return;
@@ -1449,18 +1480,16 @@
         ];
       });
 
-      let csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
-        + [headers.join(","), ...rows.map(e => e.map(val => `"${String(val).replace(/"/g, '""')}"`).join(","))].join("\n");
-      
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      ws['!cols'] = [{ wch: 8 }, { wch: 16 }, { wch: 24 }, { wch: 10 }, { wch: 18 }, { wch: 20 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Egg_Banana");
       const cls = document.getElementById('entryClassFilter').value;
-      link.setAttribute("download", `Egg_Banana_Report_Class_${cls}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      XLSX.writeFile(wb, `Egg_Banana_Report_Class_${cls}.xlsx`);
+    }
+
+    function exportToCSV() {
+      exportToExcel();
     }
 
     // Recalculate and update dashboard cards and matrix tables

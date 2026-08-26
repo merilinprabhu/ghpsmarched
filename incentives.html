@@ -605,12 +605,12 @@
               <button id="recoverBackupBtn" onclick="importRecoveredHeightWeight()" title="ಬ್ಯಾಕಪ್ ಮರುಸ್ಥಾಪಿಸಿ / Recover Local Backup" class="hidden bg-transparent hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
                 <i class="fa-solid fa-rotate-left text-amber-500 text-lg md:text-xl"></i>
               </button>
-              <!-- Export CSV -->
-              <button onclick="exportToCSV()" title="ಸಿಎಸ್ವಿ ರಫ್ತು / Export CSV" class="bg-transparent hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
-                <i class="fa-solid fa-file-csv text-teal-500 text-lg md:text-xl"></i>
+              <!-- Download Template -->
+              <button onclick="downloadExcelTemplate()" title="ಎಕ್ಸೆಲ್ ನಮೂನೆ ಪಡೆ / Download Excel Template" class="bg-transparent hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
+                <i class="fa-solid fa-file-arrow-down text-emerald-500 text-lg md:text-xl"></i>
               </button>
               <!-- Import Excel / CSV -->
-              <input type="file" id="csvFileInput" class="hidden" accept=".csv, .xlsx, .xls" onchange="handleCSVUpload(event)">
+              <input type="file" id="csvFileInput" class="hidden" accept=".xlsx, .xls, .csv" onchange="handleCSVUpload(event)">
               <button onclick="document.getElementById('csvFileInput').click()" title="ಎಕ್ಸೆಲ್ / ಸಿಎಸ್ವಿ ಆಮದು / Import Excel or CSV" class="bg-transparent hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
                 <i class="fa-solid fa-file-import text-amber-500 text-lg md:text-xl"></i>
               </button>
@@ -3719,50 +3719,42 @@
       window.location.href = "index.html";
     }
 
-    // CSV and PDF actions
-    function exportToCSV() {
-      if (students.length === 0) return;
-      const cls = document.getElementById('classSelector').value;
+    // Excel Template and Exports
+    function downloadExcelTemplate() {
+      if (!selectedTemplate) {
+        alert("ದಯವಿಟ್ಟು ಮೊದಲು ಯೋಜನೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. / Please select a scheme first.");
+        return;
+      }
       const cols = typeof selectedTemplate.columns === 'string' ? JSON.parse(selectedTemplate.columns) : selectedTemplate.columns;
+      const headers = ['STS No', 'Student Name', 'Father Name'];
+      const sampleRow = ['STS2026001', 'Chaitra G', 'Girishappa'];
       
-      const dataRows = students.map((s, index) => {
-        const row = {
-          'Sl.No': index + 1,
-          'STS No': s.app_no,
-          'Student Name': s.student_name,
-          'Father Name': s.father_name_kn || ''
-        };
-        cols.forEach(col => {
-          let val;
-          if (col.linked === true || col.linked === 'true') {
-            if (col.linkSource === 'admissions') {
-              val = s[col.linkColumn] !== undefined && s[col.linkColumn] !== null ? s[col.linkColumn] : '';
-            } else if (col.linkSource === 'cce') {
-              val = resolveCceValue(s.id, cls, col.linkExam, col.linkSubject, col.linkValueType);
-            } else {
-              val = '';
-            }
-          } else {
-            val = (incentiveData[s.id] || {})[col.name];
-          }
-          
-          const headerName = col.parentHeader ? `${col.parentHeader} - ${col.name}` : col.name;
-          
-          if (col.type === 'boolean' && col.linked !== true && col.linked !== 'true') {
-            row[headerName] = (val === true || val === 'true') ? 'Distributed' : 'Pending';
-          } else {
-            row[headerName] = val !== undefined && val !== null ? val : '';
-          }
-        });
-        return row;
+      cols.forEach(col => {
+        const headerName = col.parentHeader ? `${col.parentHeader} - ${col.name}` : col.name;
+        headers.push(headerName);
+        if (col.type === 'boolean') {
+          sampleRow.push('Distributed');
+        } else if (col.type === 'number') {
+          sampleRow.push(10);
+        } else {
+          sampleRow.push('Sample Value');
+        }
       });
 
-      const ws = XLSX.utils.json_to_sheet(dataRows);
+      const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
+      ws['!cols'] = headers.map(h => ({ wch: 20 }));
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, `Class ${cls}`);
-      
-      const fileName = `${selectedTemplate.name.replace(/\s+/g, '_')}_Class_${cls}_Distribution.csv`;
-      XLSX.writeFile(wb, fileName, { bookType: 'csv' });
+      XLSX.utils.book_append_sheet(wb, ws, "Template");
+      const fileName = `${selectedTemplate.name.replace(/\s+/g, '_')}_Template.xlsx`;
+      XLSX.writeFile(wb, fileName);
+    }
+
+    function downloadCSVTemplate() {
+      downloadExcelTemplate();
+    }
+
+    function exportToCSV() {
+      exportToExcel();
     }
 
     async function handleCSVUpload(event) {

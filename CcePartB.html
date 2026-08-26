@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-version" content="2.6.0">
   <title>CCE Part-B Entry Studio - GHPS MARCHED</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="supabase.js"></script>
@@ -123,7 +124,7 @@
     <div id="navbar-placeholder"></div>
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main class="flex-grow p-3 sm:p-5 max-w-[1600px] w-full mx-auto space-y-4">
+    <main class="flex-grow p-2 sm:p-3 max-w-[99%] lg:max-w-[1780px] 2xl:max-w-[1920px] w-full mx-auto space-y-4">
       
       <!-- BANNER HEADER -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-amber-900 via-slate-900 to-indigo-950 p-6 text-white shadow-xl border border-amber-500/20">
@@ -143,6 +144,15 @@
           </div>
           
           <div class="flex items-center gap-2 flex-wrap">
+            <!-- Return to TAR button (when teacher is active) -->
+            <a id="teacher-return-tar-btn" href="TeacherAssessmentRegister.html" class="hidden items-center gap-1.5 px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-black transition shadow-md border border-indigo-400/40 text-decoration-none active:scale-95">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>ಶಿಕ್ಷಕರ ವಹಿಗೆ ಹಿಂತಿರುಗಿ (TAR)</span>
+            </a>
+            <div id="teacher-active-badge" class="hidden items-center gap-1.5 px-3 py-1.5 bg-amber-500/20 border border-amber-400/30 rounded-xl text-xs font-bold text-amber-200">
+              <i class="fa-solid fa-chalkboard-user text-amber-300"></i>
+              <span id="teacher-active-name">ಶಿಕ್ಷಕರು</span>
+            </div>
             <a href="CceConsolidatedReport.html" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition border border-indigo-400/30 flex items-center gap-2 shadow-sm no-underline">
               <i class="fa-solid fa-table"></i> Marks Register Log
             </a>
@@ -243,8 +253,74 @@
         </div>
       </div>
 
-      <!-- CARDS SECTION -->
-      <div id="partb-cards-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <!-- Summary Grade & Status Stat Cards (Total, Filled, Unfilled, A+, A, B+, B) -->
+      <div id="stats-bar" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 no-print">
+        <!-- Total Pupils -->
+        <div class="bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center gap-2">
+          <div class="p-1.5 bg-indigo-50 dark:bg-indigo-950/50 rounded-lg text-indigo-600 dark:text-indigo-400 shrink-0"><i class="fa-solid fa-users text-xs"></i></div>
+          <div class="min-w-0">
+            <div class="text-[8px] text-slate-500 font-bold uppercase tracking-wider truncate">ಒಟ್ಟು ಮಕ್ಕಳು</div>
+            <div id="stat-partb-total" class="text-sm font-black text-slate-850 dark:text-slate-100 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- Filled Pupils -->
+        <div class="bg-emerald-50/50 dark:bg-emerald-950/30 p-2 rounded-xl border border-emerald-200/70 dark:border-emerald-900/50 shadow-xs flex items-center gap-2">
+          <div class="p-1.5 bg-emerald-100 dark:bg-emerald-900/60 rounded-lg text-emerald-700 dark:text-emerald-300 shrink-0"><i class="fa-solid fa-circle-check text-xs"></i></div>
+          <div class="min-w-0">
+            <div class="text-[8px] text-emerald-800 dark:text-emerald-300 font-extrabold uppercase tracking-wider truncate">ದಾಖಲಾದವರು</div>
+            <div id="stat-partb-filled" class="text-sm font-black text-emerald-800 dark:text-emerald-200 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- Unfilled Pupils -->
+        <div class="bg-amber-50/50 dark:bg-amber-950/30 p-2 rounded-xl border border-amber-200/70 dark:border-amber-900/50 shadow-xs flex items-center gap-2">
+          <div class="p-1.5 bg-amber-100 dark:bg-amber-900/60 rounded-lg text-amber-700 dark:text-amber-300 shrink-0"><i class="fa-solid fa-clock text-xs"></i></div>
+          <div class="min-w-0">
+            <div class="text-[8px] text-amber-800 dark:text-amber-300 font-extrabold uppercase tracking-wider truncate">ಬಾಕಿ (Unfilled)</div>
+            <div id="stat-partb-unfilled" class="text-sm font-black text-amber-800 dark:text-amber-200 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- A+ Grade -->
+        <div class="bg-emerald-50/40 dark:bg-emerald-950/20 p-2 rounded-xl border border-emerald-200/60 dark:border-emerald-900/40 shadow-xs flex items-center gap-2">
+          <div class="w-6 h-6 bg-emerald-100 dark:bg-emerald-900/50 rounded-lg text-emerald-700 dark:text-emerald-300 font-black text-[10px] flex items-center justify-center shrink-0">A+</div>
+          <div class="min-w-0">
+            <div class="text-[8px] text-emerald-800 dark:text-emerald-300 font-extrabold uppercase tracking-wider truncate">A+ ಶ್ರೇಣಿ</div>
+            <div id="stat-partb-ap" class="text-sm font-black text-emerald-800 dark:text-emerald-200 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- A Grade -->
+        <div class="bg-teal-50/40 dark:bg-teal-950/20 p-2 rounded-xl border border-teal-200/60 dark:border-teal-900/40 shadow-xs flex items-center gap-2">
+          <div class="w-6 h-6 bg-teal-100 dark:bg-teal-900/50 rounded-lg text-teal-700 dark:text-teal-300 font-black text-[10px] flex items-center justify-center shrink-0">A</div>
+          <div class="min-w-0">
+            <div class="text-[8px] text-teal-800 dark:text-teal-300 font-extrabold uppercase tracking-wider truncate">A ಶ್ರೇಣಿ</div>
+            <div id="stat-partb-a" class="text-sm font-black text-teal-800 dark:text-teal-200 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- B+ Grade -->
+        <div class="bg-sky-50/40 dark:bg-sky-950/20 p-2 rounded-xl border border-sky-200/60 dark:border-sky-900/40 shadow-xs flex items-center gap-2">
+          <div class="w-6 h-6 bg-sky-100 dark:bg-sky-900/50 rounded-lg text-sky-700 dark:text-sky-300 font-black text-[10px] flex items-center justify-center shrink-0">B+</div>
+          <div class="min-w-0">
+            <div class="text-[8px] text-sky-800 dark:text-sky-300 font-extrabold uppercase tracking-wider truncate">B+ ಶ್ರೇಣಿ</div>
+            <div id="stat-partb-bp" class="text-sm font-black text-sky-800 dark:text-sky-200 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- B Grade -->
+        <div class="bg-indigo-50/40 dark:bg-indigo-950/20 p-2 rounded-xl border border-indigo-200/60 dark:border-indigo-900/40 shadow-xs flex items-center gap-2">
+          <div class="w-6 h-6 bg-indigo-100 dark:bg-indigo-900/50 rounded-lg text-indigo-700 dark:text-indigo-300 font-black text-[10px] flex items-center justify-center shrink-0">B</div>
+          <div class="min-w-0">
+            <div class="text-[8px] text-indigo-800 dark:text-indigo-300 font-extrabold uppercase tracking-wider truncate">B ಶ್ರೇಣಿ</div>
+            <div id="stat-partb-b" class="text-sm font-black text-indigo-800 dark:text-indigo-200 leading-tight">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARDS SECTION (Compact 5-column layout) -->
+      <div id="partb-cards-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-5 gap-2.5 max-h-[75vh] overflow-y-auto custom-scrollbar p-1">
         <!-- Dynamically Rendered -->
       </div>
 
@@ -469,7 +545,78 @@
       });
     }
 
+    let activeTeacherContext = null;
+
+    function initTeacherContext() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const tId = urlParams.get('teacher_id');
+      const schoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+      
+      const savedSession = localStorage.getItem(`active_teacher_session_${schoolId}`) || localStorage.getItem('active_teacher_session');
+      if (savedSession) {
+        try { activeTeacherContext = JSON.parse(savedSession); } catch(e) {}
+      }
+
+      if (tId && (!activeTeacherContext || activeTeacherContext.id !== tId)) {
+        let allotMap = {};
+        try {
+          allotMap = JSON.parse(localStorage.getItem(`teacher_allotments_${schoolId}`) || localStorage.getItem('teacher_allotments') || '{}');
+        } catch(e) {}
+        if (allotMap[tId]) {
+          activeTeacherContext = { id: tId, ...allotMap[tId] };
+        } else {
+          let tList = [];
+          try {
+            tList = JSON.parse(localStorage.getItem(`teachers_list_${schoolId}`) || localStorage.getItem('teachers_list') || '[]');
+          } catch(e) {}
+          const found = tList.find(t => t.id === tId || t.name === tId);
+          if (found) activeTeacherContext = found;
+        }
+      }
+
+      const retBtn = document.getElementById('teacher-return-tar-btn');
+      const badge = document.getElementById('teacher-active-badge');
+      const nameSpan = document.getElementById('teacher-active-name');
+      if (activeTeacherContext && activeTeacherContext.name) {
+        if (retBtn) {
+          retBtn.classList.remove('hidden');
+          retBtn.classList.add('inline-flex');
+        }
+        if (badge) {
+          badge.classList.remove('hidden');
+          badge.classList.add('inline-flex');
+        }
+        if (nameSpan) nameSpan.innerText = activeTeacherContext.name;
+      }
+
+      // Filter classes
+      if (activeTeacherContext && activeTeacherContext.allocations) {
+        const validClasses = Object.keys(activeTeacherContext.allocations).filter(c => {
+          const subs = activeTeacherContext.allocations[c];
+          return Array.isArray(subs) && subs.length > 0;
+        }).sort((a,b) => {
+          const order = ['LKG', 'UKG', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+          const idxA = order.indexOf(a), idxB = order.indexOf(b);
+          if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+          const na = parseInt(a), nb = parseInt(b);
+          if (!isNaN(na) && !isNaN(nb)) return na - nb;
+          return a.localeCompare(b);
+        });
+
+        if (validClasses.length > 0) {
+          const cf = document.getElementById('dd-class');
+          if (cf) {
+            cf.innerHTML = validClasses.map(c => `<option value="${c}">ತರಗತಿ ${c}</option>`).join('');
+            const reqCls = urlParams.get('class');
+            if (reqCls && validClasses.includes(reqCls)) cf.value = reqCls;
+            else cf.value = validClasses[0];
+          }
+        }
+      }
+    }
+
     window.onload = async function() {
+      try { initTeacherContext(); } catch(e) {}
       await loadPartBData();
     };
 
@@ -610,11 +757,11 @@
         partBKeys.forEach(subKey => {
           const val = studentGrades[subKey] || defaultGrades[subKey] || 'A';
           subCardsHtml += `
-            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate max-w-[170px]">${partBKeyLabels[subKey]}</span>
-              <div class="flex items-center gap-1">
+            <div class="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate max-w-[110px]">${partBKeyLabels[subKey]}</span>
+              <div class="flex items-center gap-0.5 shrink-0">
                 ${['A+', 'A', 'B+', 'B'].map(g => `
-                  <button type="button" onclick="onGradeChange('${sId}', '${subKey}', '${g}')" class="px-1.5 py-0.5 rounded text-[10px] font-black transition cursor-pointer border-0 ${val === g ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-indigo-500 hover:text-white'}">${g}</button>
+                  <button type="button" onclick="onGradeChange('${sId}', '${subKey}', '${g}')" class="px-1 py-0.2 rounded text-[9px] font-black transition cursor-pointer border-0 ${val === g ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-indigo-500 hover:text-white'}">${g}</button>
                 `).join('')}
               </div>
             </div>
@@ -622,41 +769,91 @@
         });
 
         html += `
-          <div class="rounded-2xl p-4 transition-all duration-300 flex flex-col justify-between space-y-3.5 ${getStudentCardClasses(overallGrade)}" data-partb-card-id="${sId}">
+          <div class="rounded-xl p-2.5 transition-all duration-200 flex flex-col justify-between space-y-1.5 ${getStudentCardClasses(overallGrade)}" data-partb-card-id="${sId}">
             <!-- Header -->
-            <div class="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs ${isBoy ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300' : 'bg-pink-100 text-pink-700 dark:bg-pink-900/50 dark:text-pink-300'} shadow-xs">
+            <div class="flex items-start justify-between gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <div class="w-6 h-6 rounded-lg flex items-center justify-center font-black text-[10px] shrink-0 ${isBoy ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300' : 'bg-pink-100 text-pink-700 dark:bg-pink-900/50 dark:text-pink-300'} shadow-xs">
                   ${idx + 1}
                 </div>
-                <div>
-                  <h4 class="text-xs font-black text-slate-900 dark:text-white leading-tight">${s.name}</h4>
-                  <p class="text-[10px] text-slate-500 font-semibold mt-0.5">ತಂದೆ: ${s.father || '-'}</p>
+                <div class="min-w-0">
+                  <h4 class="text-[11px] font-black text-slate-900 dark:text-white leading-tight truncate" title="${s.name}">${s.name}</h4>
+                  <p class="text-[9px] text-slate-500 font-semibold truncate">ತಂದೆ: ${s.father || '-'}</p>
                 </div>
               </div>
-              <div class="flex flex-col items-end gap-1">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-black ${isBoy ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400' : 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-400'}">
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span class="px-1.5 py-0.2 rounded text-[9px] font-black ${isBoy ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400' : 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-400'}">
                   ${isBoy ? '👦 ಬಾಲಕ' : '👧 ಬಾಲಕಿ'}
                 </span>
-                <span class="text-[10px] font-mono text-slate-400 font-semibold">STS: ${s.sts_no || s.id}</span>
+                <span class="text-[9px] font-mono text-slate-400 font-bold">STS: ${s.sts_no || s.id}</span>
               </div>
             </div>
 
             <!-- Subject Cards -->
-            <div class="space-y-1.5 flex-1">
+            <div class="space-y-1 flex-1">
               ${subCardsHtml}
             </div>
 
             <!-- Footer -->
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-              <span class="text-[10px] text-slate-500 font-bold">ಒಟ್ಟಾರೆ ಗ್ರೇಡ್:</span>
-              <span class="${getGradeBadgeClass(overallGrade)}">${overallGrade}</span>
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px]">
+              <span class="text-[9px] text-slate-500 font-bold">ಒಟ್ಟಾರೆ ಗ್ರೇಡ್:</span>
+              <span class="${getGradeBadgeClass(overallGrade)} text-[10px] px-1.5 py-0.2">${overallGrade}</span>
             </div>
           </div>
         `;
       });
 
       container.innerHTML = html;
+      updatePartBStats();
+    }
+
+    function updatePartBStats() {
+      let filledCount = 0;
+      let unfilledCount = 0;
+      let apCount = 0, aCount = 0, bpCount = 0, bCount = 0;
+      const sem = document.getElementById('dd-semester')?.value || 'SEM1';
+      const defaultGrades = sem === 'SEM1' ? defaultGradesSem1 : defaultGradesSem2;
+      const filtered = getFilteredStudents ? getFilteredStudents() : currentStudents;
+
+      currentStudents.forEach(s => {
+        const sId = s.id;
+        const studentGrades = partBData[sId];
+        const overall = getOverallStudentGrade(sId);
+
+        if (overall === 'A+') apCount++;
+        else if (overall === 'A') aCount++;
+        else if (overall === 'B+') bpCount++;
+        else if (overall === 'B') bCount++;
+
+        if (studentGrades && Object.keys(studentGrades).length > 0) {
+          filledCount++;
+        } else {
+          unfilledCount++;
+        }
+      });
+
+      const statTotal = document.getElementById('stat-partb-total');
+      if (statTotal) {
+        if (filtered.length !== currentStudents.length) {
+          statTotal.innerHTML = `${currentStudents.length} <span class="text-[10px] opacity-75 font-normal">(${filtered.length} ಪ್ರದರ್ಶನ)</span>`;
+        } else {
+          statTotal.innerText = currentStudents.length;
+        }
+      }
+
+      const statFilled = document.getElementById('stat-partb-filled');
+      const statUnfilled = document.getElementById('stat-partb-unfilled');
+      const statAP = document.getElementById('stat-partb-ap');
+      const statA = document.getElementById('stat-partb-a');
+      const statBP = document.getElementById('stat-partb-bp');
+      const statB = document.getElementById('stat-partb-b');
+
+      if (statFilled) statFilled.innerText = filledCount;
+      if (statUnfilled) statUnfilled.innerText = unfilledCount;
+      if (statAP) statAP.innerText = apCount;
+      if (statA) statA.innerText = aCount;
+      if (statBP) statBP.innerText = bpCount;
+      if (statB) statB.innerText = bCount;
     }
 
     function renderTable() {
@@ -716,6 +913,7 @@
       });
 
       tbody.innerHTML = html;
+      updatePartBStats();
     }
 
     function onGradeChange(sId, subKey, val) {

@@ -799,13 +799,13 @@
               <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-indigo-500/20 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-2">
                 <span class="block text-[9px] font-bold text-slate-400 uppercase text-center border-b pb-1">ಕ್ರಿಯೆಗಳು ಮತ್ತು ರಫ್ತು / Actions & Exports</span>
                 <div class="flex items-center justify-center gap-2">
-                  <!-- CSV Template -->
-                  <button onclick="downloadCSVTemplate()" title="ಸಿಎಸ್ವಿ ನಮೂನೆ ಪಡೆ / CSV Template" class="bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center w-8 h-8 shadow-sm">
-                    <i class="fa-solid fa-file-arrow-down text-indigo-600 dark:text-indigo-400 text-sm"></i>
+                  <!-- Excel Template -->
+                  <button onclick="downloadExcelTemplate()" title="ಎಕ್ಸೆಲ್ ನಮೂನೆ ಪಡೆ / Excel Template" class="bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center w-8 h-8 shadow-sm">
+                    <i class="fa-solid fa-file-arrow-down text-emerald-600 dark:text-emerald-400 text-sm"></i>
                   </button>
-                  <!-- Import CSV -->
-                  <input type="file" id="csvFileInput" class="hidden" accept=".csv" onchange="handleCSVUpload(event)">
-                  <button onclick="document.getElementById('csvFileInput').click()" title="ಸಿಎಸ್ವಿ ಆಮದು / Import CSV" class="bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center w-8 h-8 shadow-sm">
+                  <!-- Import Excel/CSV -->
+                  <input type="file" id="csvFileInput" class="hidden" accept=".xlsx, .xls, .csv" onchange="handleExcelUpload(event)">
+                  <button onclick="document.getElementById('csvFileInput').click()" title="ಎಕ್ಸೆಲ್/ಸಿಎಸ್ವಿ ಆಮದು / Import Excel or CSV" class="bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center w-8 h-8 shadow-sm">
                     <i class="fa-solid fa-file-import text-amber-600 dark:text-amber-500 text-sm"></i>
                   </button>
                   <!-- Export CSV -->
@@ -2641,22 +2641,61 @@
       document.body.removeChild(link);
     }
 
-    function downloadCSVTemplate() {
-      const headers = ["STS Number", "Student Name", "Father Name", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"];
-      const sampleRow = ["STS2026001", "Chaitra G", "Girishappa", "A", "B", "B", "A", "B", "A", "B", "A", "B", "A"];
-      
-      let csvContent = "\uFEFF"; 
-      csvContent += headers.map(h => `"${h.replace(/"/g, '""')}"`).join(",") + "\r\n";
-      csvContent += sampleRow.map(r => `"${r.replace(/"/g, '""')}"`).join(",") + "\r\n";
+    function downloadExcelTemplate() {
+      const headers = ["Sl. No", "STS Number", "Student Name", "Father Name", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"];
+      const rows = [];
+      const targetStudents = selectedStudents && selectedStudents.length > 0 ? selectedStudents : [];
 
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", "Bridge_Course_Template.csv");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      if (targetStudents.length > 0) {
+        targetStudents.forEach((st, idx) => {
+          const sId = st.id;
+          const evalData = evaluations[sId] || { c1: 'B', c2: 'B', c3: 'B', c4: 'B', c5: 'B', c6: 'B', c7: 'B', c8: 'B', c9: 'B', c10: 'B' };
+          const stName = st.name_english || st.student_name_kn || st.student_name || st.name || '';
+          const stFather = st.father_name_kn || st.father_name || '';
+          const stsNum = st.adminNo || st.student_sts || st.app_no || st.sts_no || st.id || '';
+
+          const rowData = [
+            idx + 1,
+            stsNum,
+            stName,
+            stFather,
+            evalData.c1 || 'B',
+            evalData.c2 || 'B',
+            evalData.c3 || 'B',
+            evalData.c4 || 'B',
+            evalData.c5 || 'B',
+            evalData.c6 || 'B',
+            evalData.c7 || 'B',
+            evalData.c8 || 'B',
+            evalData.c9 || 'B',
+            evalData.c10 || 'B'
+          ];
+          rows.push(rowData);
+        });
+      } else {
+        const sampleRow = [1, "256604934", "AKSHAYA", "VENKATESH", "A", "B", "B", "A", "B", "A", "B", "A", "B", "A"];
+        rows.push(sampleRow);
+      }
+      
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      ws['!cols'] = headers.map((h, i) => ({ wch: i === 0 ? 8 : (i === 1 ? 16 : (i === 2 || i === 3 ? 22 : 6)) }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "BridgeCourse_Template");
+      const cls = classFilter.value || "1";
+      const sub = subjectFilter.value || "Kannada";
+      XLSX.writeFile(wb, `Bridge_Course_${cls.replace(/\s+/g, '_')}_${sub}_Template.xlsx`);
+    }
+
+    function downloadCSVTemplate() {
+      downloadExcelTemplate();
+    }
+
+    async function handleExcelUpload(event) {
+      return handleCSVUpload(event);
+    }
+
+    function cleanNormText(txt) {
+      return String(txt || '').replace(/[^a-zA-Z0-9\u0C80-\u0CFF]/g, '').toLowerCase();
     }
 
     function exportToExcel() {
@@ -2723,34 +2762,72 @@
           const workbook = XLSX.read(data, { type: 'binary' });
           const firstSheet = workbook.SheetNames[0];
           const sheet = workbook.Sheets[firstSheet];
-          const json = XLSX.utils.sheet_to_json(sheet);
+          const json = XLSX.utils.sheet_to_json(sheet, { defval: '' });
           
           if (json.length === 0) {
-            alert('CSV file is empty.');
+            alert('ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಫೈಲ್ ಖಾಲಿಯಾಗಿದೆ. / Uploaded file is empty.');
             return;
           }
           
-          const headers = Object.keys(json[0] || {});
-          const stsKey = headers.find(h => {
-            const norm = h.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-            return norm === 'stsno' || norm === 'sts' || norm === 'appno' || norm === 'studentno' || norm === 'stsnumber' || norm === 'ಎಸ್ಟಿಎಸ್ಸಂಖ್ಯೆ';
-          }) || 'STS Number';
+          const rawHeaders = Object.keys(json[0] || {});
+          const stsKey = rawHeaders.find(h => {
+            const n = cleanNormText(h);
+            return n.includes('sts') || n.includes('sats') || n.includes('appno') || n.includes('adminno') || n.includes('ಎಸ್ಟಿಎಸ್');
+          }) || rawHeaders[1] || 'STS Number';
+
+          const nameKey = rawHeaders.find(h => {
+            const n = cleanNormText(h);
+            return (n.includes('name') || n.includes('ಹೆಸರು') || n.includes('student')) && !n.includes('father');
+          }) || rawHeaders[2] || 'Student Name';
+
+          const slNoKey = rawHeaders.find(h => {
+            const n = cleanNormText(h);
+            return n === 'slno' || n === 'sl' || n === 'no' || n === 'ಕ್ರಮಸಂಖ್ಯೆ';
+          }) || rawHeaders[0];
           
           const cls = classFilter.value;
           const sub = subjectFilter.value;
           const type = testTypeFilter.value;
           const { data: { session } } = await supabaseClient.auth.getSession();
           const rawSchoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id")) || null;
-        const schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) ? rawSchoolId : null;
+          const schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) ? rawSchoolId : null;
           
           let changedCount = 0;
           const upsertPayloads = [];
           
-          json.forEach(row => {
-            const stsVal = (row[stsKey] || '').toString().trim();
-            if (!stsVal) return;
+          json.forEach((row, rowIdx) => {
+            const stsVal = (row[stsKey] !== undefined ? String(row[stsKey]) : '').trim();
+            const nameVal = (row[nameKey] !== undefined ? String(row[nameKey]) : '').trim();
+            const slVal = (row[slNoKey] !== undefined ? parseInt(row[slNoKey]) : NaN);
+
+            if (!cleanSts && !cleanName) return;
             
-            const student = selectedStudents.find(s => s.adminNo === stsVal);
+            let student = null;
+
+            if (cleanSts && cleanSts.length >= 3) {
+              student = selectedStudents.find(s => {
+                const sAdmin = cleanNormText(s.adminNo);
+                const sSts = cleanNormText(s.student_sts);
+                const sApp = cleanNormText(s.app_no);
+                const sStsNo = cleanNormText(s.sts_no);
+                const sId = cleanNormText(s.id);
+                return (sAdmin && sAdmin === cleanSts) ||
+                       (sSts && sSts === cleanSts) ||
+                       (sApp && sApp === cleanSts) ||
+                       (sStsNo && sStsNo === cleanSts) ||
+                       (sId && sId === cleanSts);
+              });
+            }
+
+            if (!student && cleanName && cleanName.length >= 2) {
+              student = selectedStudents.find(s => {
+                const sEn = cleanNormText(s.name_english || s.student_name);
+                const sKn = cleanNormText(s.student_name_kn);
+                return (sEn && (sEn === cleanName || sEn.includes(cleanName) || cleanName.includes(sEn))) ||
+                       (sKn && (sKn === cleanName || sKn.includes(cleanName) || cleanName.includes(sKn)));
+              });
+            }
+
             if (!student) return;
             
             let eval = evaluations[student.id];
@@ -2760,8 +2837,13 @@
             
             let studentChanged = false;
             for (let i = 1; i <= 10; i++) {
-              const csvVal = row[`C${i}`];
-              if (csvVal !== undefined) {
+              const cKey = rawHeaders.find(h => {
+                const nh = cleanNormText(h);
+                return nh === `c${i}` || nh.endsWith(`c${i}`);
+              }) || `C${i}`;
+
+              const csvVal = row[cKey];
+              if (csvVal !== undefined && csvVal !== '') {
                 const cleanVal = csvVal.toString().trim().toUpperCase();
                 if (cleanVal === 'A' || cleanVal === 'B') {
                   if (eval[`c${i}`] !== cleanVal) {
