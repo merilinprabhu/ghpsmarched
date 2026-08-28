@@ -193,9 +193,13 @@
       body, body[data-theme] { background: white !important; color: black !important; }
       body > *:not(#printArea) { display: none !important; }
       #printArea { display: block !important; }
-      table { width: 100% !important; border-collapse: collapse !important; border: 1.5px solid #000 !important; }
-      th, td { border: 1px solid #000 !important; padding: 6px 4px !important; text-align: center !important; color: black !important; }
-      th { background-color: #e2e8f0 !important; font-weight: bold !important; }
+      #printShoeRequirementSection { font-family: 'Plus Jakarta Sans', Arial, sans-serif !important; min-height: 96vh !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }
+      #printShoeRequirementSection table { width: 100% !important; border-collapse: collapse !important; border: 1.5px solid #000 !important; margin: 4px 0 !important; table-layout: fixed !important; }
+      #printShoeRequirementSection th { background-color: #f1f5f9 !important; font-weight: 900 !important; border: 1px solid #000 !important; padding: 5px 3px !important; text-align: center !important; color: black !important; font-size: 12px !important; }
+      #printShoeRequirementSection td { border: 1px solid #000 !important; padding: 3.5px 4px !important; text-align: center !important; color: black !important; font-size: 11.5px !important; }
+      #printClassListSection table { width: 100% !important; border-collapse: collapse !important; border: 1.5px solid #000 !important; }
+      #printClassListSection th, #printClassListSection td { border: 1px solid #000 !important; padding: 6px 4px !important; text-align: center !important; color: black !important; font-size: 11px !important; }
+      #printClassListSection th { background-color: #e2e8f0 !important; font-weight: bold !important; }
     }
   </style>
 </head>
@@ -436,10 +440,15 @@
                 <h4 class="font-bold text-sm">ಗಾತ್ರ ಮತ್ತು ಲಿಂಗವಾರು ವಿತರಣೆ / Size & Gender-wise Breakdown</h4>
                 <p class="text-[9px] text-slate-400 mt-0.5">ವಿತರಿಸಲಾದ ಶೂಗಳು ಮತ್ತು ಸಾಕ್ಸ್‌ಗಳ ಒಟ್ಟು ಲೆಕ್ಕ / Count of distributed shoes & socks by size and gender</p>
               </div>
-              <!-- Class Filter for Dashboard stats -->
-              <div class="flex items-center gap-2 bg-black/40 border border-white/5 px-3 py-1.5 rounded-xl">
-                <span class="text-[9px] font-bold text-slate-450 uppercase"><i class="fa-solid fa-filter text-indigo-400"></i> Class:</span>
-                <select id="dashClassFilter" onchange="updateDashboardStats()" class="bg-transparent border-0 text-xs font-bold focus:outline-none cursor-pointer text-indigo-300">
+              <div class="flex items-center gap-2 flex-wrap">
+                <!-- BEO / BRC Official Print Button -->
+                <button onclick="printShoeRequirementReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-md" title="BEO / BRC ಶೂ ಬೇಡಿಕೆ ನಮೂನೆ ಮುದ್ರಿಸು / Print Official BEO/BRC Shoe Requirement Report">
+                  <i class="fa-solid fa-file-invoice"></i> ಶೂ ಬೇಡಿಕೆ ವರದಿ (BEO/BRC)
+                </button>
+                <!-- Class Filter for Dashboard stats -->
+                <div class="flex items-center gap-2 bg-black/40 border border-white/5 px-3 py-1.5 rounded-xl">
+                  <span class="text-[9px] font-bold text-slate-450 uppercase"><i class="fa-solid fa-filter text-indigo-400"></i> Class:</span>
+                  <select id="dashClassFilter" onchange="updateDashboardStats()" class="bg-transparent border-0 text-xs font-bold focus:outline-none cursor-pointer text-indigo-300">
                   <option value="ALL">ALL / ಎಲ್ಲಾ ತರಗತಿ</option>
                   <option value="LKG">LKG</option>
                   <option value="UKG">UKG</option>
@@ -612,20 +621,30 @@
             <option value="clear_both">Clear both selections</option>
           </select>
 
+          <!-- Template -->
+          <button onclick="downloadExcelTemplate()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="ಎಕ್ಸೆಲ್ ನಮೂನೆ ಡೌನ್‌ಲೋಡ್ / Download Excel Template">
+            <i class="fa-solid fa-file-arrow-down text-emerald-400"></i> ಎಕ್ಸೆಲ್ ನಮೂನೆ / Template
+          </button>
+
           <!-- Export -->
-          <button onclick="exportToCSV()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm">
-            <i class="fa-solid fa-file-csv text-indigo-400"></i> CSV Export
+          <button onclick="exportToExcel()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="ಎಕ್ಸೆಲ್ ರಫ್ತು / Export Excel">
+            <i class="fa-solid fa-file-excel text-emerald-400"></i> Excel Export
           </button>
 
           <!-- Import -->
-          <input type="file" id="shoeSocksImportFile" class="hidden" accept=".csv, .xlsx, .xls" onchange="handleShoeSocksImport(event)">
-          <button onclick="document.getElementById('shoeSocksImportFile').click()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="Import Shoe and Socks distribution Excel or CSV data directly">
-            <i class="fa-solid fa-file-import text-amber-500"></i> ಆಮದು / Import CSV/Excel
+          <input type="file" id="shoeSocksImportFile" class="hidden" accept=".xlsx, .xls, .csv" onchange="handleShoeSocksImport(event)">
+          <button onclick="document.getElementById('shoeSocksImportFile').click()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="ಎಕ್ಸೆಲ್ ಅಥವಾ ಸಿಎಸ್ವಿ ಆಮದು / Import Excel or CSV">
+            <i class="fa-solid fa-file-import text-amber-500"></i> ಆಮದು / Import Excel/CSV
           </button>
 
           <!-- Print Class Report -->
-          <button onclick="printClassReport()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm">
-            <i class="fa-solid fa-print text-emerald-400"></i> ವರದಿ ಮುದ್ರಿಸು / Print Report
+          <button onclick="printClassReport()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="ತರಗತಿವಾರು ವಿವರ ಮುದ್ರಿಸು / Print Student Distribution List">
+            <i class="fa-solid fa-print text-emerald-400"></i> ವಿದ್ಯಾರ್ಥಿವಾರು ಮುದ್ರಿಸು
+          </button>
+
+          <!-- Official BEO/BRC Shoe Requirement Print -->
+          <button onclick="printShoeRequirementReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md" title="BEO / BRC ಶೂ ಬೇಡಿಕೆ ನಮೂನೆ ಮುದ್ರಿಸು / Print BEO-BRC Shoe Requirement Format">
+            <i class="fa-solid fa-file-invoice"></i> ಶೂ ಬೇಡಿಕೆ ವರದಿ (BEO/BRC)
           </button>
         </div>
       </div>
@@ -886,34 +905,98 @@
 
   <!-- Print template placeholder -->
   <div id="printArea" class="hidden">
-    <div class="text-center mb-6">
-      <h1 class="text-xl font-bold uppercase tracking-wider school-title-full">GHPS MARCHED</h1>
-      <h2 class="text-xs font-bold tracking-wider mt-1 uppercase">SHOE & SOCKS DISTRIBUTION REPORT / ಶೂ ಮತ್ತು ಸಾಕ್ಸ್ ವಿತರಣಾ ವರದಿ</h2>
-      <p class="text-[10px] text-slate-600 mt-1 font-bold">Class: <span id="printClassVal">All</span> | Date: <span id="printDateVal"></span></p>
+    <!-- Section A: Student-wise Class Distribution Report -->
+    <div id="printClassListSection">
+      <div class="text-center mb-6">
+        <h1 class="text-xl font-bold uppercase tracking-wider school-title-full">GHPS MARCHED</h1>
+        <h2 class="text-xs font-bold tracking-wider mt-1 uppercase">SHOE & SOCKS DISTRIBUTION REPORT / ಶೂ ಮತ್ತು ಸಾಕ್ಸ್ ವಿತರಣಾ ವರದಿ</h2>
+        <p class="text-[10px] text-slate-600 mt-1 font-bold">Class: <span id="printClassVal">All</span> | Date: <span id="printDateVal"></span></p>
+      </div>
+      <table class="w-full border-collapse text-xs text-center border-black">
+        <thead>
+          <tr class="bg-slate-200">
+            <th class="p-2 border border-black">Sl.No</th>
+            <th class="p-2 border border-black">STS No.</th>
+            <th class="p-2 border border-black text-left">Student Name</th>
+            <th class="p-2 border border-black text-left">Father Name</th>
+            <th class="p-2 border border-black">Gender</th>
+            <th class="p-2 border border-black">Foot (C.M.)</th>
+            <th class="p-2 border border-black">Shoe Size</th>
+            <th class="p-2 border border-black">Shoe Status</th>
+            <th class="p-2 border border-black">Socks Size</th>
+            <th class="p-2 border border-black">Socks Status</th>
+          </tr>
+        </thead>
+        <tbody id="printTableBody" class="divide-y border-black">
+          <!-- Loaded on demand -->
+        </tbody>
+      </table>
+      
+      <div class="flex justify-between mt-12 text-xs font-bold">
+        <div>Class Teacher Signature</div>
+        <div>Head Master Signature with Seal</div>
+      </div>
     </div>
-    <table class="w-full border-collapse text-xs text-center border-black">
-      <thead>
-        <tr class="bg-slate-200">
-          <th class="p-2 border border-black">Sl.No</th>
-          <th class="p-2 border border-black">STS No.</th>
-          <th class="p-2 border border-black text-left">Student Name</th>
-          <th class="p-2 border border-black text-left">Father Name</th>
-          <th class="p-2 border border-black">Gender</th>
-          <th class="p-2 border border-black">Foot (C.M.)</th>
-          <th class="p-2 border border-black">Shoe Size</th>
-          <th class="p-2 border border-black">Shoe Status</th>
-          <th class="p-2 border border-black">Socks Size</th>
-          <th class="p-2 border border-black">Socks Status</th>
-        </tr>
-      </thead>
-      <tbody id="printTableBody" class="divide-y border-black">
-        <!-- Loaded on demand -->
-      </tbody>
-    </table>
-    
-    <div class="flex justify-between mt-12 text-xs font-bold">
-      <div>Class Teacher Signature</div>
-      <div>Head Master Signature</div>
+
+    <!-- Section B: Official BEO / BRC Shoe Requirement by Foot Size (16 CMS to 32 CMS) -->
+    <div id="printShoeRequirementSection" class="hidden font-serif text-black p-2">
+      <!-- Official Header -->
+      <div class="text-center mb-2">
+        <h1 class="text-sm md:text-base font-black uppercase tracking-wider text-black">
+          BLOCK EDUCATION OFFICE AND BLOCK RESOURCE CENTER <span id="reqBlockName">RAICHUR</span>
+        </h1>
+        <h2 class="text-xs md:text-sm font-bold mt-1 text-black">
+          Requirement of Shoes of different sizes for Boys and Girls in the schools
+        </h2>
+        <div class="text-left font-black text-xs mt-3 flex justify-between">
+          <span>CLUSTER NAME: <span id="reqClusterName" class="font-bold border-b border-black px-1">MARCHED</span></span>
+        </div>
+        <div class="flex justify-between items-center text-xs font-black mt-2">
+          <div>School Name: <span id="reqSchoolName" class="font-bold border-b border-black px-1">GHPS MARCHED</span></div>
+          <div>U-DISE Code: <span id="reqUdiseCode" class="font-bold border-b border-black px-1">29060709801</span></div>
+        </div>
+      </div>
+
+      <!-- Official Table (16 CMS to 32 CMS) -->
+      <table class="w-full border-collapse text-xs text-center border-[1.5px] border-black my-1" style="table-layout: fixed; width: 100%;">
+        <thead>
+          <tr class="bg-slate-100 border-b-[1.5px] border-black font-black">
+            <th class="p-1 border-r border-black font-black" style="width: 12%;">Sl. No.</th>
+            <th class="p-1 border-r border-black font-black" style="width: 22%;">FOOT SIZE</th>
+            <th class="p-1 border-r border-black font-black" style="width: 18%;">GENDER</th>
+            <th class="p-1 border-r border-black font-black" style="width: 24%;">TOTAL NUMBER OF BOYS</th>
+            <th class="p-1 font-black" style="width: 24%;">TOTAL NUMBER OF GIRLS</th>
+          </tr>
+        </thead>
+        <tbody id="shoeRequirementTableBody">
+          <!-- 17 sizes (16 CMS to 32 CMS) generated dynamically -->
+        </tbody>
+        <tfoot>
+          <tr class="border-t-[1.5px] border-black font-black text-xs bg-slate-100">
+            <td colspan="3" class="p-1.5 border-r border-black text-center uppercase tracking-widest font-black">TOTAL</td>
+            <td id="reqTotalBoys" class="p-1.5 border-r border-black text-center font-black text-sm">0</td>
+            <td id="reqTotalGirls" class="p-1.5 text-center font-black text-sm">0</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <!-- Grand Total Summary Line -->
+      <div class="flex justify-between items-center text-[11px] font-bold mt-1 px-1 text-black">
+        <span>Grand Total (Boys + Girls): <span id="reqGrandTotal" class="font-black text-xs underline">0</span> Pairs</span>
+        <span>Date: <span id="reqDateVal"></span></span>
+      </div>
+
+      <!-- Signatures Footer -->
+      <div class="flex justify-between items-end mt-12 text-xs font-bold px-4 text-black">
+        <div class="text-left space-y-6">
+          <div>Place: <span id="reqPlaceVal">Marched</span></div>
+          <div>School Seal / ಶಾಲಾ ಮೊಹರು</div>
+        </div>
+        <div class="text-right space-y-6">
+          <div>&nbsp;</div>
+          <div class="border-t border-black pt-1">Signature of Head Master with Seal<br><span class="text-[10px] font-normal">(ಮುಖ್ಯ ಗುರುಗಳ ಸಹಿ ಮತ್ತು ಮೊಹರು)</span></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1760,6 +1843,14 @@
         return;
       }
 
+      const printArea = document.getElementById('printArea');
+      const classListSec = document.getElementById('printClassListSection');
+      const reqSec = document.getElementById('printShoeRequirementSection');
+
+      if (reqSec) reqSec.classList.add('hidden');
+      if (classListSec) classListSec.classList.remove('hidden');
+      if (printArea) printArea.classList.remove('hidden');
+
       const tbody = document.getElementById('printTableBody');
       const incentiveValuesMap = {};
       incentiveRecords.forEach(rec => {
@@ -1793,6 +1884,151 @@
       tbody.innerHTML = html;
       document.getElementById('printClassVal').textContent = classText;
       document.getElementById('printDateVal').textContent = new Date().toLocaleDateString('kn-IN');
+
+      window.print();
+    }
+
+    // Official BEO / BRC Shoe Requirement by Foot Size (16 CMS to 32 CMS) Print Report
+    function printShoeRequirementReport() {
+      const printArea = document.getElementById('printArea');
+      const classListSec = document.getElementById('printClassListSection');
+      const reqSec = document.getElementById('printShoeRequirementSection');
+
+      if (classListSec) classListSec.classList.add('hidden');
+      if (reqSec) reqSec.classList.remove('hidden');
+      if (printArea) printArea.classList.remove('hidden');
+
+      // Load School Metadata from Admin page settings
+      const schNameEn = localStorage.getItem('school_name_en') || localStorage.getItem('kdp_school_name') || 'GHPS MARCHED';
+      const schNameKn = localStorage.getItem('school_name_kn') || 'ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮಾರ್ಚೇಡ್';
+      const udise = localStorage.getItem('school_udise') || localStorage.getItem('udise_code') || '29060709801';
+      const cluster = localStorage.getItem('school_cluster') || localStorage.getItem('dbCluster') || 'MARCHED';
+      const block = localStorage.getItem('school_block') || localStorage.getItem('dbBlock') || 'RAICHUR';
+
+      const elSchoolName = document.getElementById('reqSchoolName');
+      const elUdiseCode = document.getElementById('reqUdiseCode');
+      const elClusterName = document.getElementById('reqClusterName');
+      const elBlockName = document.getElementById('reqBlockName');
+      const elDateVal = document.getElementById('reqDateVal');
+      const elPlaceVal = document.getElementById('reqPlaceVal');
+
+      const displaySchoolName = schNameEn ? (schNameKn ? `${schNameEn} / ${schNameKn}` : schNameEn) : (schNameKn || 'GHPS MARCHED');
+      if (elSchoolName) elSchoolName.textContent = displaySchoolName;
+      if (elUdiseCode) elUdiseCode.textContent = udise;
+      if (elClusterName) elClusterName.textContent = cluster;
+      if (elBlockName) elBlockName.textContent = block;
+      if (elDateVal) elDateVal.textContent = new Date().toLocaleDateString('en-GB');
+      if (elPlaceVal) elPlaceVal.textContent = cluster || 'Marched';
+
+      // Count boys and girls for foot sizes 16 to 32 CMS
+      const incentiveValuesMap = {};
+      incentiveRecords.forEach(rec => {
+        incentiveValuesMap[rec.student_id] = rec.values || {};
+      });
+
+      const targetStudents = (admissionsList && admissionsList.length > 0) ? admissionsList : activeRenderedStudents;
+      
+      const boysCounts = {};
+      const girlsCounts = {};
+      for (let sz = 16; sz <= 32; sz++) {
+        boysCounts[sz] = 0;
+        girlsCounts[sz] = 0;
+      }
+
+      const sizeToCmMap = {
+        '1': 16, 'B1': 16, 'G1': 16,
+        '2': 17, 'B2': 17, 'G2': 17,
+        '3': 19, 'B3': 19, 'G3': 19,
+        '4': 20, 'B4': 20, 'G4': 20,
+        '5': 22, 'B5': 22, 'G5': 22,
+        '6': 24,
+        '7': 25,
+        '8': 27,
+        '9': 28,
+        '10': 30
+      };
+
+      const defaultCmByClass = {
+        '1': 16, '2': 17, '3': 18, '4': 19, '5': 20,
+        '6': 22, '7': 23, '8': 25, '9': 26, '10': 27,
+        'LKG': 16, 'UKG': 16
+      };
+
+      targetStudents.forEach(st => {
+        const vals = incentiveValuesMap[st.id] || {};
+        const isGirl = st.gender === 'Girl' || st.gender === 'FEMALE' || st.gender === 'F' || (st.gender && st.gender.toLowerCase().includes('girl'));
+        
+        let footCm = null;
+        if (vals.foot_cm) {
+          const parsed = parseFloat(vals.foot_cm);
+          if (!isNaN(parsed) && parsed > 0) {
+            footCm = Math.round(parsed);
+          }
+        }
+        
+        if (!footCm && vals.shoe_size) {
+          const szStr = String(vals.shoe_size).trim();
+          if (sizeToCmMap[szStr]) {
+            footCm = sizeToCmMap[szStr];
+          } else {
+            const num = parseInt(szStr);
+            if (!isNaN(num) && num >= 16 && num <= 32) footCm = num;
+          }
+        }
+
+        if (!footCm) {
+          const clsKey = st.enroll_class ? st.enroll_class.toString().trim() : '1';
+          footCm = defaultCmByClass[clsKey] || 18;
+        }
+
+        if (footCm < 16) footCm = 16;
+        if (footCm > 32) footCm = 32;
+
+        if (isGirl) {
+          girlsCounts[footCm] = (girlsCounts[footCm] || 0) + 1;
+        } else {
+          boysCounts[footCm] = (boysCounts[footCm] || 0) + 1;
+        }
+      });
+
+      let tableHtml = '';
+      let totalBoys = 0;
+      let totalGirls = 0;
+
+      for (let sz = 16; sz <= 32; sz++) {
+        const slNo = sz - 15; // 1 to 17
+        const bCount = boysCounts[sz] || 0;
+        const gCount = girlsCounts[sz] || 0;
+
+        totalBoys += bCount;
+        totalGirls += gCount;
+
+        tableHtml += `
+          <tr class="border-t border-black">
+            <td rowspan="2" class="p-1 border-r border-black align-middle font-bold text-center">${slNo}</td>
+            <td rowspan="2" class="p-1 border-r border-black align-middle font-bold text-center">${sz} CMS</td>
+            <td class="p-1 border-r border-black border-b border-black font-semibold text-center">BOYS</td>
+            <td class="p-1 border-r border-black border-b border-black font-bold text-center">${bCount > 0 ? bCount : ''}</td>
+            <td class="p-1 border-b border-black text-center"></td>
+          </tr>
+          <tr class="border-b border-black">
+            <td class="p-1 border-r border-black font-semibold text-center">GIRLS</td>
+            <td class="p-1 border-r border-black text-center"></td>
+            <td class="p-1 font-bold text-center">${gCount > 0 ? gCount : ''}</td>
+          </tr>
+        `;
+      }
+
+      const tbody = document.getElementById('shoeRequirementTableBody');
+      if (tbody) tbody.innerHTML = tableHtml;
+
+      const elTotalBoys = document.getElementById('reqTotalBoys');
+      const elTotalGirls = document.getElementById('reqTotalGirls');
+      const elGrandTotal = document.getElementById('reqGrandTotal');
+
+      if (elTotalBoys) elTotalBoys.textContent = totalBoys;
+      if (elTotalGirls) elTotalGirls.textContent = totalGirls;
+      if (elGrandTotal) elGrandTotal.textContent = totalBoys + totalGirls;
 
       window.print();
     }
@@ -2602,8 +2838,40 @@
       });
     }
 
-    // Export to Excel / CSV
-    function exportToCSV() {
+    function downloadExcelTemplate() {
+      const headers = [
+        "STS Number",
+        "Student Name",
+        "Gender",
+        "Foot Size (C.M.)",
+        "Shoe Size",
+        "Shoe Status",
+        "Socks Size",
+        "Socks Status"
+      ];
+      const sampleRow = [
+        "STS2026001",
+        "Chaitra G",
+        "Girl",
+        "20.5",
+        "1",
+        "Distributed",
+        "4",
+        "Distributed"
+      ];
+      const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
+      ws['!cols'] = [{ wch: 15 }, { wch: 22 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 14 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "ShoeSocks_Template");
+      XLSX.writeFile(wb, "Shoe_Socks_Template.xlsx");
+    }
+
+    function downloadCSVTemplate() {
+      downloadExcelTemplate();
+    }
+
+    // Export to Excel (.xlsx)
+    function exportToExcel() {
       const cls = document.getElementById('entryClassFilter').value;
       if (admissionsList.length === 0) return;
 
@@ -2646,8 +2914,12 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, `ShoeSocks Class ${cls}`);
       
-      const fileName = `Shoe_Socks_Class_${cls}_Distribution.csv`;
-      XLSX.writeFile(wb, fileName, { bookType: 'csv' });
+      const fileName = `Shoe_Socks_Class_${cls}_Distribution.xlsx`;
+      XLSX.writeFile(wb, fileName);
+    }
+
+    function exportToCSV() {
+      exportToExcel();
     }
   </script>
   <script src="navbar.js"></script>

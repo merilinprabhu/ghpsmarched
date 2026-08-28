@@ -296,13 +296,13 @@
 
           <!-- Right: Action Panel -->
           <div class="flex flex-wrap items-center gap-1.5 w-full xl:w-auto xl:justify-end border-t xl:border-t-0 pt-3 xl:pt-0 border-slate-200">
-            <!-- Download CSV Template -->
-            <button onclick="downloadCSVTemplate()" title="ಎಕ್ಸೆಲ್ ನಮೂನೆ ಪಡೆ / Download Excel Template" class="bg-white hover:bg-slate-100 border border-slate-200 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center">
+            <!-- Download Excel Template -->
+            <button onclick="downloadExcelTemplate()" title="ಎಕ್ಸೆಲ್ ನಮೂನೆ ಪಡೆ / Download Excel Template" class="bg-white hover:bg-slate-100 border border-slate-200 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center">
               <i class="fa-solid fa-file-arrow-down text-emerald-600 text-base md:text-lg"></i>
             </button>
             <!-- Import CSV / Excel -->
-            <input type="file" id="csv-file-input" class="hidden" accept=".csv, .xlsx, .xls" onchange="handleCSVFileSelect(this)">
-            <button onclick="triggerCSVImport()" title="ಸಿಎಸ್ವಿ/ಎಕ್ಸೆಲ್ ಆಮದು / Import CSV & Excel" class="bg-white hover:bg-slate-100 border border-slate-200 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center">
+            <input type="file" id="csv-file-input" class="hidden" accept=".xlsx, .xls, .csv" onchange="handleCSVFileSelect(this)">
+            <button onclick="triggerExcelImport()" title="ಎಕ್ಸೆಲ್/ಸಿಎಸ್ವಿ ಆಮದು / Import Excel & CSV" class="bg-white hover:bg-slate-100 border border-slate-200 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center">
               <i class="fa-solid fa-file-import text-amber-600 text-base md:text-lg"></i>
             </button>
             <!-- Export CSV -->
@@ -3037,8 +3037,8 @@ function loadColumnOrder() {
       { id: 'student_sts', label: 'STS Number (ಎಸ್.ಟಿ.ಎಸ್ ಸಂಖ್ಯೆ)', default: '' }
     ];
 
-    // CSV Functions
-    function downloadCSVTemplate() {
+    // Excel & CSV Functions
+    function downloadExcelTemplate() {
       if (typeof XLSX === 'undefined') {
         showToast("ದೋಷ: ಎಕ್ಸೆಲ್ ಲೈಬ್ರರಿ ಲೋಡ್ ಆಗಿಲ್ಲ. / Excel library not loaded.", "error");
         return;
@@ -3050,14 +3050,23 @@ function loadColumnOrder() {
       const data = [headers, sampleRow];
       
       const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = headers.map(h => ({ wch: 25 }));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "AdmissionTemplate");
       
       XLSX.writeFile(wb, "GHPS_New_Admission_Template.xlsx");
     }
 
-    function triggerCSVImport() {
+    function downloadCSVTemplate() {
+      downloadExcelTemplate();
+    }
+
+    function triggerExcelImport() {
       document.getElementById('csv-file-input').click();
+    }
+
+    function triggerCSVImport() {
+      triggerExcelImport();
     }
 
     function handleCSVFileSelect(input) {

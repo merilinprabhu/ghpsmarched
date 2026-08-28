@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transfer Certificate Studio - GHPS MARCHED</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="supabase.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif; background-color: #f8fafc; }
+    
+    .certificate-box {
+      border: 2px solid #000;
+      padding: 16px;
+      position: relative;
+      background: #fff;
+    }
+
+    /* Embedded Interactive Inputs Inside Certificate Canvas - Clean & Borderless */
+    .cert-input {
+      background-color: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 1px 3px !important;
+      font-weight: 700;
+      color: #000000 !important;
+      font-size: 11px;
+      line-height: 1.3;
+      font-family: inherit;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+    .cert-input:focus, .cert-input:hover {
+      background-color: #f0fdf4 !important;
+      border-bottom: 1px dashed #16a34a !important;
+    }
+    .cert-input::placeholder {
+      color: #a1a1aa;
+      font-weight: 500;
+    }
+
+    select.cert-input {
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      background-image: none !important;
+      background-color: transparent !important;
+      border: none !important;
+      padding: 1px 3px !important;
+      cursor: pointer !important;
+      color: #000000 !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+    }
+
+    /* Blank Lines Under Inputs for Blank/Pen Writing */
+    .write-space-line {
+      border-bottom: 1px dotted #000;
+      display: inline-block;
+      width: 100%;
+      min-height: 16px;
+    }
+
+    /* 📄 BLANK MODE ON SCREEN & ALL PRINT MODES: 100% CLEAN WHITE, ZERO UI CLUTTER */
+    body.blank-mode-active .cert-input {
+      background-color: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      background-image: none !important;
+      color: transparent !important;
+    }
+
+    body.blank-mode-active select.cert-input {
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      background-image: none !important;
+      background-color: transparent !important;
+      border: none !important;
+      color: transparent !important;
+    }
+
+    body.blank-mode-active input[type="date"].cert-input::-webkit-calendar-picker-indicator,
+    body.blank-mode-active input[type="date"].cert-input::-webkit-inner-spin-button,
+    body.blank-mode-active input[type="date"].cert-input::-webkit-clear-button {
+      display: none !important;
+      -webkit-appearance: none !important;
+      opacity: 0 !important;
+    }
+
+    /* Hide native browser date picker placeholder 'dd-mm-yyyy' when empty or in blank mode */
+    input[type="date"].date-empty::-webkit-datetime-edit,
+    input[type="date"].date-empty::-webkit-datetime-edit-fields-wrapper,
+    input[type="date"].date-empty::-webkit-datetime-edit-text,
+    input[type="date"].date-empty::-webkit-datetime-edit-month-field,
+    input[type="date"].date-empty::-webkit-datetime-edit-day-field,
+    input[type="date"].date-empty::-webkit-datetime-edit-year-field,
+    body.blank-mode-active input[type="date"]::-webkit-datetime-edit,
+    body.blank-mode-active input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+    body.blank-mode-active input[type="date"]::-webkit-datetime-edit-text,
+    body.blank-mode-active input[type="date"]::-webkit-datetime-edit-month-field,
+    body.blank-mode-active input[type="date"]::-webkit-datetime-edit-day-field,
+    body.blank-mode-active input[type="date"]::-webkit-datetime-edit-year-field {
+      color: transparent !important;
+    }
+
+    body.blank-mode-active .cert-input::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+
+    .green-text {
+      color: #008000;
+    }
+
+    .dotted-line {
+      display: inline-block;
+      min-width: 160px;
+      border-bottom: 1px dotted #000;
+    }
+
+    /* 🖨️ PRINT CUSTOM STYLES - GUARANTEED 1-PAGE FIT WITH SOLID BLACK BORDER */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 4mm 6mm;
+      }
+      body { 
+        background: white !important; 
+        color: black !important; 
+        -webkit-print-color-adjust: exact !important; 
+        print-color-adjust: exact !important; 
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      .no-print, button, #navbar-placeholder, .settings-panel, header, aside, footer { 
+        display: none !important; 
+      }
+
+      .cert-input, input, select {
+        background-color: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        color: #000000 !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        background-image: none !important;
+        font-weight: 700 !important;
+      }
+
+      select::-ms-expand {
+        display: none !important;
+      }
+
+      input[type="date"]::-webkit-calendar-picker-indicator,
+      input[type="date"]::-webkit-inner-spin-button,
+      input[type="date"]::-webkit-clear-button {
+        display: none !important;
+        -webkit-appearance: none !important;
+        opacity: 0 !important;
+      }
+
+      main, .max-w-\[98\%\], .lg\:col-span-4, .shadow-lg, .shadow-sm {
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: transparent !important;
+      }
+
+      /* Force 1-Page A4 Container & Solid 2px Black Outer Border */
+      .page-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+      }
+
+      .certificate-box {
+        border: 2px solid #000000 !important;
+        padding: 8px 10px !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        background: #ffffff !important;
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+      }
+
+      .school-header {
+        margin-bottom: 6px !important;
+      }
+      .school-header .school-name-primary {
+        font-size: 13px !important;
+      }
+      .school-header .main-title {
+        font-size: 14px !important;
+        margin-top: 3px !important;
+      }
+
+      .details-table {
+        margin-bottom: 8px !important;
+      }
+      .details-table td {
+        padding: 3px 5px !important;
+        font-size: 9.5px !important;
+        line-height: 1.2 !important;
+        border: 1.5px solid #000000 !important;
+      }
+
+      .footer-dates {
+        margin-bottom: 10px !important;
+        font-size: 10.5px !important;
+      }
+
+      .seal-container {
+        margin-top: 4px !important;
+        margin-bottom: 4px !important;
+      }
+
+      .school-seal {
+        width: 75px !important;
+        height: 75px !important;
+        font-size: 10px !important;
+        border: 2px solid #000000 !important;
+      }
+
+      .footer-signatures {
+        margin-top: 6px !important;
+        font-size: 10px !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-700 bg-[#f8fafc] min-h-screen flex flex-col justify-between">
+
+  <!-- Top Shared Navigation Component -->
+  <div class="no-print">
+    <div id="navbar-placeholder"></div>
+  </div>
+
+  <!-- Main App Container -->
+  <main class="flex-grow">
+    <div class="max-w-[98%] lg:max-w-[1500px] mx-auto w-full p-4 lg:p-6">
+      
+      <!-- Top Title Bar with History Log & Settings -->
+      <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <i class="fa-solid fa-file-contract text-indigo-600"></i>
+            <span>ವರ್ಗಾವಣೆ ಪ್ರಮಾಣ ಪತ್ರ ಸ್ಟುಡಿಯೋ / Transfer Certificate (TC) Studio</span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ವಿದ್ಯಾರ್ಥಿಗಳ ಅಧಿಕೃತ STS ವರ್ಗಾವಣೆ ಪ್ರಮಾಣ ಪತ್ರವನ್ನು ಸ್ವಯಂಚಾಲಿತ, ಮ್ಯಾನುವಲ್ ಅಥವಾ ಖಾಲಿ ನಮೂನೆಯಲ್ಲಿ ಮುದ್ರಿಸಿ.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openHistoryModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm flex items-center gap-2 border-0 cursor-pointer">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>TC ಮುದ್ರಿತ ಇತಿಹಾಸ / TC Out Logs</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Layout Grid: Left Sidebar Control Panel (1 col) + Right A4 Certificate Canvas (3 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        <!-- LEFT CONTROL PANEL (no-print) -->
+        <div id="left-sidebar-panel" class="lg:col-span-1 space-y-4 no-print sticky top-20 self-start">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            
+            <div class="border-b border-slate-100 dark:border-slate-800 pb-3 flex justify-between items-center">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 text-[10px] font-extrabold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 rounded-full mb-1">
+                  <i class="fa-solid fa-sliders"></i> ನಿಯಂತ್ರಣ ಪಟ್ಟಿ / CONTROLS
+                </span>
+                <h4 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">STS TRANSFER CERTIFICATE</h4>
+              </div>
+            </div>
+
+            <!-- 1. THREE PROMINENT MODE TOGGLE BUTTONS -->
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                <i class="fa-solid fa-toggle-on text-indigo-500"></i>
+                <span>ಆಯ್ಕೆ ವಿಧಾನಗಳು / Select Mode (3 Types):</span>
+              </label>
+              <div class="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                <button type="button" onclick="setFillMode('auto')" id="mode-btn-auto" class="text-center py-2 rounded-lg font-bold text-[11px] border-0 cursor-pointer transition bg-white text-indigo-700 shadow-sm">
+                  ⚡ 1. ಆಟೋ
+                </button>
+                <button type="button" onclick="setFillMode('manual')" id="mode-btn-manual" class="text-center py-2 rounded-lg font-bold text-[11px] border-0 cursor-pointer transition text-slate-500 hover:text-slate-800 dark:text-slate-400">
+                  ✍️ 2. ಮ್ಯಾನುವಲ್
+                </button>
+                <button type="button" onclick="setFillMode('blank')" id="mode-btn-blank" class="text-center py-2 rounded-lg font-bold text-[11px] border-0 cursor-pointer transition text-slate-500 hover:text-slate-800 dark:text-slate-400">
+                  📄 3. ಖಾಲಿ ಟಿಸಿ
+                </button>
+              </div>
+              <p id="mode-description" class="text-[10px] text-indigo-600 font-semibold pt-1">
+                ⚡ <b>ಆಟೋ ಮೋಡ್:</b> ಡೇಟಾಬೇಸ್‌ನಿಂದ ವಿದ್ಯಾರ್ಥಿ ಹೆಸರು ಆಯ್ಕೆ ಮಾಡಿ, ವಿವರ ಸ್ವಯಂಚಾಲಿತ ತುಂಬಲ್ಪಡುತ್ತದೆ.
+              </p>
+            </div>
+
+            <!-- 2. Medium Filter Dropdown -->
+            <div id="medium-selector-container" class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                <i class="fa-solid fa-language text-indigo-500"></i>
+                <span>ಮಾಧ್ಯಮ / Medium Filter:</span>
+              </label>
+              <select id="mediumSelector" onchange="filterStudentsList()" class="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-white cursor-pointer">
+                <option value="">ಎಲ್ಲಾ ಮಾಧ್ಯಮ / All Mediums</option>
+                <option value="ಕನ್ನಡ">Kannada / ಕನ್ನಡ</option>
+                <option value="English">English / ಇಂಗ್ಲಿಷ್</option>
+              </select>
+            </div>
+
+            <!-- 3. Class Filter Dropdown -->
+            <div id="class-selector-container" class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                <i class="fa-solid fa-school text-indigo-500"></i>
+                <span>ತರಗತಿ / Class Filter:</span>
+              </label>
+              <select id="classSelector" onchange="filterStudentsList()" class="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-white cursor-pointer">
+                <option value="">ಎಲ್ಲಾ ತರಗತಿ / All Classes</option>
+                <option value="LKG">LKG/KG1</option>
+                <option value="UKG">UKG/KG2</option>
+                <option value="1">Class 1</option>
+                <option value="2">Class 2</option>
+                <option value="3">Class 3</option>
+                <option value="4">Class 4</option>
+                <option value="5">Class 5</option>
+                <option value="6">Class 6</option>
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+                <option value="10">Class 10</option>
+              </select>
+            </div>
+
+            <!-- 4. Student Search & Select Dropdown (Auto Mode) -->
+            <div id="student-selector-container" class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                <i class="fa-solid fa-user-graduate text-indigo-500"></i>
+                <span>ವಿದ್ಯಾರ್ಥಿ ಆಯ್ಕೆ / Select Student:</span>
+              </label>
+              <div class="space-y-1">
+                <input type="text" id="studentSearchInput" oninput="filterStudentSelector(this.value)" placeholder="ಹೆಸರು ಅಥವಾ STS ನಂಬರ್ ಹುಡುಕಿ..." class="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-white">
+                <select id="studentSelector" onchange="handleStudentSelect(this.value)" class="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-white cursor-pointer">
+                  <option value="">-- ಲೋಡ್ ಆಗುತ್ತಿದೆ / Loading --</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 5. Subject Preset Preset Switcher (Manual Mode) -->
+            <div id="manual-subject-preset-container" class="space-y-1.5 hidden">
+              <label class="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                <i class="fa-solid fa-book-open text-indigo-500"></i>
+                <span>विषಯಗಳ ಮಾದರಿ (Subjects Preset):</span>
+              </label>
+              <select id="subjectPresetSelector" onchange="applySubjectPreset(this.value)" class="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-white cursor-pointer">
+                <option value="auto">Class 1-5 (KANNADA, ENG | MATHS, EVS)</option>
+                <option value="upper" selected>Class 6-10 (KANNADA, ENG, HINDI | MATHS, SS, SCI)</option>
+              </select>
+            </div>
+
+            <!-- Action Buttons Block -->
+            <div class="pt-2 space-y-2">
+              <button type="button" onclick="triggerPrintAndLog()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs transition border-0 cursor-pointer shadow-md flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-export text-sm"></i>
+                <span>GENERATE & PRINT TC / ವರ್ಗಾವಣೆ ಪತ್ರ ಮುದ್ರಿಸಿ</span>
+              </button>
+
+              <button type="button" onclick="printBlankTcForm()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-2 px-4 rounded-xl text-xs transition border-0 cursor-pointer shadow-sm flex items-center justify-center gap-2">
+                <i class="fa-solid fa-print text-sm"></i>
+                <span>PRINT BLANK TC / ಖಾಲಿ ಟಿಸಿ ಮುದ್ರಿಸಿ</span>
+              </button>
+
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+                  <input type="checkbox" id="duplicateTcCheck" onchange="toggleDuplicateTc(this.checked)" class="rounded border-slate-300 dark:border-slate-700 accent-indigo-600 cursor-pointer">
+                  <span>Duplicate TC Header</span>
+                </label>
+
+                <button type="button" onclick="clearRosterSelection()" class="text-slate-500 hover:text-slate-800 dark:text-slate-400 text-[11px] font-bold underline border-0 bg-transparent cursor-pointer">
+                  Clear Form
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsible Settings Panel -->
+            <div class="border-t border-slate-100 dark:border-slate-800 pt-3">
+              <details class="group">
+                <summary class="flex justify-between items-center font-bold text-[11px] text-slate-500 hover:text-slate-800 dark:text-slate-400 cursor-pointer list-none select-none">
+                  <span class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-gears text-indigo-500"></i>
+                    <span>TC ಸಂಖ್ಯೆ ಸರಣಿ ಸಂಯೋಜನೆ / Settings</span>
+                  </span>
+                  <span class="transition group-open:rotate-180">
+                    <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                  </span>
+                </summary>
+                
+                <div class="mt-3 space-y-2.5 text-[11px]">
+                  <div>
+                    <label class="block font-semibold text-[10px] text-slate-500 mb-0.5">Prefix / ಆರಂಭಿಕ ಅಕ್ಷರ:</label>
+                    <input type="text" id="settingsPrefix" placeholder="ಉದಾ. GHPS/M/2025-26/" class="w-full p-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[10px] text-slate-500 mb-0.5">Next Serial No / ಮುಂದಿನ ನಂಬರ್:</label>
+                    <input type="text" id="settingsSerial" placeholder="ಉದಾ. 001" class="w-full p-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold focus:outline-none">
+                  </div>
+                  <button type="button" onclick="saveNumberingSettings()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 rounded-lg text-[10px] transition border-0 cursor-pointer shadow-sm">
+                    ಸೇವ್ ಮಾಡಿ / Save Settings
+                  </button>
+                </div>
+              </details>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT MAIN STAGE: Live A4 Document Canvas Preview Panel (3 cols) -->
+        <div id="right-canvas-panel" class="lg:col-span-3">
+          <div class="bg-white p-6 border border-slate-300 shadow-xl text-black rounded-2xl print-card-border-none relative min-h-[842px]">
+
+            <!-- OFFICIAL STS TRANSFER CERTIFICATE DOCUMENT CANVAS -->
+            <div id="canvas-TC" class="space-y-4 text-xs text-black select-text">
+              <div class="page-container p-0 mx-auto w-full max-w-[800px] bg-white">
+                
+                <!-- Outer Top Header Bar -->
+                <div class="top-bar flex justify-between text-[11px] mb-3 text-slate-700 font-sans">
+                  <div id="tc-current-timestamp">6/18/26, 8:22 PM</div>
+                  <div>STS | Education</div>
+                </div>
+
+                <!-- Certificate Box -->
+                <div class="certificate-box border-2 border-black p-3.5 relative bg-white">
+                  
+                  <!-- Duplicate TC Banner (Optional) -->
+                  <div class="doc-title font-bold text-[13px] uppercase tracking-wide">
+                    <span id="tc-type-header" class="canvasVal-tc_type hidden underline text-rose-700">DUPLICATE TRANSFER CERTIFICATE</span>
+                  </div>
+                  
+                  <!-- Top Details Row: TC No / Academic Year on left, School Code on right (Exact Official STS Header) -->
+                  <div class="flex items-start justify-between mb-2">
+                    <div class="space-y-0.5 text-left font-bold text-[#008000] text-[11.5px]">
+                      <div class="flex items-center gap-1">
+                        <span>TC No. :</span>
+                        <input type="text" id="tc_no_input" oninput="syncInputsToCanvas()" class="cert-input green-text font-extrabold text-[11.5px] w-48 uppercase" placeholder="26061028553724">
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <span>Academic year :</span>
+                        <input type="text" id="tc_year_input" oninput="syncInputsToCanvas()" class="cert-input green-text font-extrabold text-[11.5px] w-28 uppercase" placeholder="2026-2027">
+                      </div>
+                    </div>
+                    
+                    <div class="font-extrabold text-[#008000] text-[11.5px] tracking-tight">
+                      <span>School Code : </span>
+                      <span id="tc_school_code_display">2909709801</span>
+                    </div>
+                  </div>
+
+                  <!-- Red Official School Header -->
+                  <div class="school-header text-center text-[#d32f2f] font-bold mb-3">
+                    <div class="school-name-primary text-[14px] font-extrabold uppercase">GOVT.HIGHER PRIMARY SCHOOL MARCHED</div>
+                    <div class="school-name-secondary text-[13px] mt-0.5 font-bold">Government Higher Primary School Marched ,Marched</div>
+                    <div class="school-location text-[12px] mt-1 font-bold">MARCHED / , RAICHUR / , RAICHUR / ರಾಯಚೂರು, KARNATAKA- 584134</div>
+                    <div class="main-title text-[15px] mt-2 font-black tracking-wide uppercase">SCHOOL TRANSFER CERTIFICATE</div>
+                  </div>
+
+                  <!-- Details Grid Table (25 STS Items) -->
+                  <table class="details-table w-full border-collapse mb-6 text-[10.5px]">
+                    <tbody>
+                      <tr>
+                        <td class="w-1/2 border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">1. Admission No.</span> / <span class="label-kn">ಪ್ರವೇಶ ದಾಖಲಾತಿ ಸಂಖ್ಯೆ</span><br>
+                          <input type="text" id="tc_adm_no" oninput="syncInputsToCanvas()" class="cert-input font-extrabold w-full mt-1" placeholder="ಉದಾ. 189558038">
+                        </td>
+                        <td class="w-1/2 border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">14. Standard in which the student is studying at the time of leaving the School /</span><br>
+                          <span class="label-kn">ಶಾಲೆ ಬಿಡುವಾಗ ವಿದ್ಯಾರ್ಥಿ ಓದುತ್ತಿದ್ದ ತರಗತಿ</span><br>
+                          <select id="tc_class" onchange="handleClassChange(this.value)" class="cert-input font-bold w-full mt-1">
+                            <option value=""></option>
+                            <option value="Class 1">Class 1 / 1 ನೇ ತರಗತಿ</option>
+                            <option value="Class 2">Class 2 / 2 ನೇ ತರಗತಿ</option>
+                            <option value="Class 3">Class 3 / 3 ನೇ ತರಗತಿ</option>
+                            <option value="Class 4">Class 4 / 4 ನೇ ತರಗತಿ</option>
+                            <option value="Class 5">Class 5 / 5 ನೇ ತರಗತಿ</option>
+                            <option value="Class 6">Class 6 / 6 ನೇ ತರಗತಿ</option>
+                            <option value="Class 7">Class 7 / 7 ನೇ ತರಗತಿ</option>
+                            <option value="Class 8">Class 8 / 8 ನೇ ತರಗತಿ</option>
+                            <option value="Class 9">Class 9 / 9 ನೇ ತರಗತಿ</option>
+                            <option value="Class 10">Class 10 / 10 ನೇ ತರಗತಿ</option>
+                          </select>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="w-1/2 border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">2. Cumulative Record No. / Enrollment No./</span><br>
+                          <span class="label-kn">ಸಂಚಿತ ದಾಖಲಾತಿ ಸಂಖ್ಯೆ</span><br>
+                          <input type="text" id="tc_app_no" oninput="syncInputsToCanvas()" class="cert-input font-extrabold w-full mt-1" placeholder="ಉದಾ. 189558038">
+                        </td>
+                        <td class="w-1/2 border-[1.5px] border-black p-1.5 align-top" rowspan="2">
+                          <span class="label-en">15.Student opted Subject's / ಹೈಯರ್ ಗುಣಮಟ್ಟವನ್ನು ಶಿಷ್ಯ ಸಂದರ್ಭದಲ್ಲಿ ಬಡ್ತಿ</span><br>
+                          <div class="pt-0.5">a) Languages Studied / ಎ) ಅಭ್ಯಾಸ ಮಾಡಿದ ಭಾಷೆ</div>
+                          <input type="text" id="tc_languages" oninput="syncInputsToCanvas()" class="cert-input font-bold w-full mt-0.5 uppercase" value="KANNADA, ENGLISH, HINDI">
+                          <div class="pt-1">b) Elective Studied / ಬಿ) ಅಧ್ಯಯನ ಮಾಡಿದ ಐಚ್ಛಿಕ ವಿಷಯಗಳು</div>
+                          <input type="text" id="tc_electives" oninput="syncInputsToCanvas()" class="cert-input font-bold w-full mt-0.5 uppercase" value="MATHEMATICS ,SOCIAL SCIENCE ,SCIENCE">
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="w-1/2 border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">3. Date of Admission to School / ಶಾಲೆಗೆ ದಾಖಲಾದ ದಿನಾಂಕ</span><br>
+                          <input type="date" id="tc_date_of_admission" onchange="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1 cursor-pointer">
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">4. Name of the Student in full / ವಿದ್ಯಾರ್ಥಿಯ ಪೂರ್ಣ ಹೆಸರು</span><br>
+                          <input type="text" id="tc_student_name" oninput="syncInputsToCanvas()" class="cert-input font-extrabold w-full mt-1 uppercase" placeholder="ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು">
+                        </td>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">16. Medium of Instructions / ಬೋಧನಾ ಮಾಧ್ಯಮ</span><br>
+                          <select id="tc_medium" onchange="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1">
+                            <option value="Kannada / ಕನ್ನಡ" selected>Kannada / ಕನ್ನಡ</option>
+                            <option value="English / ಇಂಗ್ಲಿಷ್">English / ಇಂಗ್ಲಿಷ್</option>
+                            <option value="Urdu / ಉರ್ದು">Urdu / ಉರ್ದು</option>
+                          </select>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">5. Sex / ಲಿಂಗ</span><br>
+                          <select id="tc_gender" onchange="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1">
+                            <option value="Girl / ಸ್ತ್ರೀ">Girl / ಸ್ತ್ರೀ</option>
+                            <option value="Boy / ಹುಡುಗ">Boy / ಹುಡುಗ</option>
+                          </select>
+                        </td>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">17. Whether the Student has paid all the fees due to School ? / ಶಾಲೆಗೆ ಬಾಕಿ ಇರುವ ಎಲ್ಲಾ ಶುಲ್ಕಗಳನ್ನು ವಿದ್ಯಾರ್ಥಿಯು ಪಾವತಿ ಮಾಡಿದ್ದಾನೆಯೇ</span><br>
+                          <select id="tc_fees_paid" onchange="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1">
+                            <option value="YES" selected>YES / ಹೌದು</option>
+                            <option value="NO">NO / ಇಲ್ಲ</option>
+                          </select>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">6. Nationality / ರಾಷ್ಟ್ರೀಯತೆ</span><br>
+                          <input type="text" id="tc_nationality" oninput="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1" value="Indian / ಭಾರತೀಯ">
+                        </td>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">18. Fee Concession, if any (Nature and period to be specified) / ಶುಲ್ಕ ರಿಯಾಯಿತಿ ಯಾವುದಾದರೂ ಇದ್ದಲ್ಲಿ (ಸ್ವರೂಪ ಮತ್ತು ಅವಧಿಯನ್ನು ನಿರ್ದಿಷ್ಟಪಡಿಸತಕ್ಕದ್ದು)</span><br>
+                          <input type="text" id="tc_fee_concession" oninput="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1" value="NIL">
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">7. Religion / ಧರ್ಮ</span><br>
+                          <select id="tc_religion" onchange="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1">
+                            <option value="Hindu / ಹಿಂದೂ" selected>Hindu / ಹಿಂದೂ</option>
+                            <option value="Muslim / ಮುಸ್ಲಿಂ">Muslim / ಮುಸ್ಲಿಂ</option>
+                            <option value="Christian / ಕ್ರಿಶ್ಚಿಯನ್">Christian / ಕ್ರಿಶ್ಚಿಯನ್</option>
+                            <option value="Jain / ಜೈನ">Jain / ಜೈನ</option>
+                            <option value="Other">Other / ಇತರೆ</option>
+                          </select>
+                        </td>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">19. Scholarship if any (Nature and period to be specified) / ವಿದ್ಯಾರ್ಥಿ ವೇತನ ಯಾವುದಾದರೂ ಇದ್ದಲ್ಲಿ (ಸ್ವರೂಪ ಮತ್ತು ಅವಧಿಯನ್ನು ನಿರ್ದಿಷ್ಟಪಡಿಸತಕ್ಕದ್ದು)</span><br>
+                          <input type="text" id="tc_scholarship" oninput="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1" value="NIL">
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">8. Name of the Father / ತಂದೆಯ ಹೆಸರು</span><br>
+                          <input type="text" id="tc_father_name" oninput="syncInputsToCanvas()" class="cert-input font-extrabold w-full mt-1 uppercase" placeholder="ತಂದೆಯ ಹೆಸರು">
+                        </td>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">20. Whether Medically Examined or not / ವೈದ್ಯಕೀಯ ಪರೀಕ್ಷೆ ಮಾಡಲಾಗಿದೆಯೇ / ಇಲ್ಲವೇ</span><br>
+                          <select id="tc_medically_examined" onchange="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1">
+                            <option value=""></option>
+                            <option value="YES">YES / ಹೌದು</option>
+                            <option value="NO">NO / ಇಲ್ಲ</option>
+                          </select>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">9. Name of the Mother / ತಾಯಿಯ ಹೆಸರು</span><br>
+                          <input type="text" id="tc_mother_name" oninput="syncInputsToCanvas()" class="cert-input font-extrabold w-full mt-1 uppercase" placeholder="ತಾಯಿಯ ಹೆಸರು">
+                        </td>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">21. Month of student last attendance at the School / ಶಾಲೆಗೆ ವಿದ್ಯಾರ್ಥಿಯು ಕಡೆಯ ಬಾರಿ ಹಾಜರಾಗಿದ್ದ ದಿನಾಂಕ / ತಿಂಗಳು</span><br>
+                          <input type="date" id="tc_last_att_date" onchange="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1 cursor-pointer">
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">10. Whether the candidate belongs to Schedule Caste or Schedule Tribe ? /</span><br>
+                          <span class="label-kn">ವಿದ್ಯಾರ್ಥಿಯು ಪರಿಶಿಷ್ಟ ಜಾತಿ ಅಥವಾ ಪರಿಶಿಷ್ಟ ಪಂಗಡಕ್ಕೆ ಸೇರಿದವನಾಗಿದ್ದಾನೆಯೇ</span><br>
+                          <div class="flex items-center gap-1 mt-1">
+                            <select id="tc_social_class" onchange="syncInputsToCanvas()" class="cert-input font-bold w-1/2">
+                              <option value="SC / ಎಸ್ಸಿ /">SC / ಎಸ್ಸಿ</option>
+                              <option value="ST / ಎಸ್ಟಿ /">ST / ಎಸ್ಟಿ</option>
+                              <option value="Cat-1">Cat-1</option>
+                              <option value="2A">2A</option>
+                              <option value="2B">2B</option>
+                              <option value="3A">3A</option>
+                              <option value="3B">3B</option>
+                              <option value="General">General / ಸಾಮಾನ್ಯ</option>
+                            </select>
+                            <input type="text" id="tc_caste" oninput="syncInputsToCanvas()" class="cert-input font-bold w-1/2" placeholder="ಜಾತಿ ಉದಾ. VALMIKI / NAYAKA">
+                          </div>
+                        </td>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">22. Date on which the application for the Transfer Certificate was received /</span><br>
+                          <span class="label-kn">ವರ್ಗಾವಣೆ ಪ್ರಮಾಣ ಪತ್ರಕ್ಕಾಗಿ ಅರ್ಜಿಯನ್ನು ಸ್ವೀಕರಿಸಿದ ದಿನಾಂಕ</span><br>
+                          <input type="date" id="tc_app_date" onchange="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1 cursor-pointer">
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">11. Whether qualified for promotion to a Higher Standard ? / ಉನ್ನತ ಶಿಕ್ಷಣಕ್ಕಾಗಿ ಬಡ್ತಿ ಪಡೆಯಲು ಅರ್ಹತೆ ಇದೆಯೇ</span><br>
+                          <select id="tc_promotion" onchange="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1">
+                            <option value="YES">YES / ಹೌದು</option>
+                            <option value="NO" selected>NO / ಇಲ್ಲ</option>
+                          </select>
+                        </td>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">23. Number of School Days up to the date of leaving in academic year / ಶಾಲೆ ಬಿಟ್ಟ ದಿನಾಂಕದವರೆಗಿನ ದಿನಗಳ ಸಂಖ್ಯೆ</span><br>
+                          <input type="number" id="tc_working_days" oninput="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1" value="240">
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">12. Student Date of Birth / ವಿದ್ಯಾರ್ಥಿಯ ಹುಟ್ಟಿದ ದಿನಾಂಕ (ಅಕ್ಷರಗಳಲ್ಲಿ)</span><br>
+                          <input type="date" id="tc_dob" onchange="handleTcDobChange(this.value)" class="cert-input font-bold w-full mt-1 cursor-pointer">
+                          <div id="tc_dob_words_display" class="font-bold text-[8.5px] text-black uppercase pt-1 min-h-[14px]"></div>
+                        </td>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">24. Number of Total Days the student attended in academic year / ವಿದ್ಯಾರ್ಥಿಯು ಹಾಜರಾಗಿದ್ದ ಶಾಲೆಗಳ ದಿನಗಳ ಸಂಖ್ಯೆ</span><br>
+                          <input type="number" id="tc_days_attended" oninput="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1" value="145">
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <div class="space-y-1 text-[10.5px]">
+                            <div class="flex items-center gap-1">
+                              <span class="label-en font-bold whitespace-nowrap">13. District / ಜಿಲ್ಲೆ :</span>
+                              <select id="tc_district" onchange="handleDistrictChange(this.value)" class="cert-input font-bold flex-1">
+                                <option value="RAICHUR" selected>RAICHUR / ರಾಯಚೂರು</option>
+                                <option value="KALABURAGI">KALABURAGI / ಕಲಬುರಗಿ</option>
+                                <option value="YADGIR">YADGIR / ಯಾದಗಿರಿ</option>
+                                <option value="KOPPAL">KOPPAL / ಕೊಪ್ಪಳ</option>
+                                <option value="BALLARI">BALLARI / ಬಳ್ಳಾರಿ</option>
+                                <option value="VIJAYANAGARA">VIJAYANAGARA / ವಿಜಯನಗರ</option>
+                              </select>
+                            </div>
+                            
+                            <div class="flex items-center gap-1">
+                              <span class="label-en font-bold whitespace-nowrap">Taluka / ತಾಲೂಕು :</span>
+                              <select id="tc_taluka" onchange="syncInputsToCanvas()" class="cert-input font-bold flex-1">
+                                <option value="Raichur" selected>Raichur</option>
+                                <option value="Manvi">Manvi</option>
+                                <option value="Devadurga">Devadurga</option>
+                                <option value="Sindhanur">Sindhanur</option>
+                                <option value="Maski">Maski</option>
+                                <option value="Sirwar">Sirwar</option>
+                              </select>
+                            </div>
+                            
+                            <div class="flex items-center gap-1">
+                              <span class="label-en font-bold whitespace-nowrap">Village / ಗ್ರಾಮ :</span>
+                              <input type="text" id="tc_village" oninput="syncInputsToCanvas()" class="cert-input font-bold flex-1 uppercase" value="Merched">
+                            </div>
+                          </div>
+                        </td>
+                        <td class="border-[1.5px] border-black p-1.5 align-top">
+                          <span class="label-en">25. Character and Conduct / ನಡತೆ ಮತ್ತು ಚಾರಿತ್ರ್ಯ</span><br>
+                          <select id="tc_conduct" onchange="syncInputsToCanvas()" class="cert-input font-bold w-full mt-1">
+                            <option value="Good" selected>Good / ಉತ್ತಮವಾಗಿದೆ</option>
+                            <option value="Very Good">Very Good / ಅತ್ಯಂತ ಉತ್ತಮವಾಗಿದೆ</option>
+                            <option value="Excellent">Excellent / ಅತ್ಯುತ್ತಮವಾಗಿದೆ</option>
+                            <option value="Satisfactory">Satisfactory / ತೃಪ್ತಿಕರವಾಗಿದೆ</option>
+                            <option value="Exemplary">Exemplary / ಮಾದರಿಯಾಗಿದೆ</option>
+                          </select>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                  <!-- Footer Signatures & Seals (Exact Match to Image 2) -->
+                  <div class="footer-dates flex flex-wrap justify-between text-[11px] mb-8 font-bold text-black gap-4 items-center">
+                    <div class="flex items-center gap-1">
+                      <span>Date of Entry :</span>
+                      <input type="date" id="tc_date_entry" onchange="syncInputsToCanvas()" class="cert-input font-bold cursor-pointer border-b border-dotted border-black min-w-[180px]">
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <span>Date of Issue :</span>
+                      <input type="date" id="tc_date_issue" onchange="syncInputsToCanvas()" class="cert-input font-bold cursor-pointer border-b border-dotted border-black min-w-[180px]">
+                    </div>
+                  </div>
+
+                  <div class="seal-container flex justify-center my-4">
+                    <div class="school-seal w-[90px] h-[90px] border-2 border-black rounded-full flex items-center justify-center text-center text-[11px] font-bold">School Seal</div>
+                  </div>
+
+                  <div class="footer-signatures flex flex-wrap justify-between text-[11px] mt-4 font-bold text-black gap-2">
+                    <div>Data Entry operator Sign : <span class="dotted-line border-b border-dotted border-black min-w-[140px] inline-block"></span></div>
+                    <div>Headmaster Sign : <span class="dotted-line border-b border-dotted border-black min-w-[140px] inline-block"></span></div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- HISTORY & LOGS MODAL (no-print) -->
+  <div id="historyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-600/10 text-indigo-600 flex items-center justify-center text-lg font-bold">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-800 dark:text-white">ಮುದ್ರಿತ TC ಇತಿಹಾಸ / Printed TC Register</h3>
+            <p id="modal-summary-text" class="text-xs text-slate-500 dark:text-slate-400 font-medium">ಒಟ್ಟು ಮುದ್ರಿತ TC ದಾಖಲೆಗಳು</p>
+          </div>
+        </div>
+        <button onclick="closeHistoryModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition border-0 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Search Controls -->
+      <div class="p-4 bg-slate-50 dark:bg-slate-950/50 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-3 items-center justify-between">
+        <div class="relative w-full sm:w-72">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input type="text" id="modalSearchInput" oninput="applyModalFilter()" placeholder="ಹೆಸರು ಅಥವಾ STS ಶೋಧಿಸಿ..." class="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none text-slate-800 dark:text-white">
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button onclick="exportLogsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition border-0 cursor-pointer shadow-sm flex items-center gap-1.5" title="Excel ಡೌನ್‌ಲೋಡ್ / Export Excel">
+            <i class="fa-solid fa-file-excel"></i> Excel ಡೌನ್‌ಲೋಡ್
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Table Body -->
+      <div class="p-4 overflow-y-auto flex-grow">
+        <div class="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-extrabold uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="p-3 px-4">#</th>
+                <th class="p-3 px-4">ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು</th>
+                <th class="p-3 px-4">STS ನಂಬರ್</th>
+                <th class="p-3 px-4">ತರಗತಿ</th>
+                <th class="p-3 px-4">TC ನಂಬರ್</th>
+                <th class="p-3 px-4">ದಿನಾಂಕ</th>
+                <th class="p-3 px-4 text-center">ಕ್ರಿಯೆ</th>
+              </tr>
+            </thead>
+            <tbody id="modal-tcout-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 flex justify-end bg-slate-50 dark:bg-slate-950">
+        <button onclick="closeHistoryModal()" class="px-5 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold rounded-xl text-xs transition border-0 cursor-pointer">
+          ಮುಚ್ಚಿ / Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    let allStudentsData = [];
+    let filteredStudentsListCache = [];
+    let currentStudent = null;
+    let currentFillMode = 'auto'; // 'auto', 'manual', 'blank'
+
+    let supabaseClient = null;
+
+    function setupSupabase() {
+      if (typeof window.supabase !== 'undefined' && typeof window.SUPABASE_URL !== 'undefined' && typeof window.SUPABASE_ANON_KEY !== 'undefined') {
+        try {
+          supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+        } catch (e) {
+          console.warn("Supabase init fallback:", e);
+        }
+      }
+    }
+
+    // Initialize Page
+    async function initTcPage() {
+      setupSupabase();
+      if (window.loadAndApplySchoolConfig) await window.loadAndApplySchoolConfig();
+      updateTimestamp();
+      initNumberingSettings();
+      await loadStudents();
+      setFillMode('auto');
+    }
+
+    function updateTimestamp() {
+      const now = new Date();
+      const options = { year: '2-digit', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true };
+      const formatted = now.toLocaleString('en-US', options);
+      const tsEl = document.getElementById('tc-current-timestamp');
+      if (tsEl) tsEl.innerText = formatted;
+    }
+
+    // Numbering Settings
+    function initNumberingSettings() {
+      const prefix = localStorage.getItem('tc_prefix') || '';
+      const serial = localStorage.getItem('tc_next_serial') || '001';
+      const prefixInput = document.getElementById('settingsPrefix');
+      const serialInput = document.getElementById('settingsSerial');
+      
+      if (prefixInput) prefixInput.value = prefix;
+      if (serialInput) serialInput.value = serial;
+    }
+
+    function saveNumberingSettings() {
+      const prefix = document.getElementById('settingsPrefix')?.value.trim() || '';
+      const serial = document.getElementById('settingsSerial')?.value.trim() || '';
+      
+      localStorage.setItem('tc_prefix', prefix);
+      localStorage.setItem('tc_next_serial', serial);
+      alert("ಟಿಸಿ ಸಂಖ್ಯೆ ಸರಣಿ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ!\nTC numbering settings saved successfully!");
+      if (currentStudent && currentFillMode === 'auto') {
+        fillFormFields(currentStudent);
+      }
+    }
+
+    // Three Mode Switcher
+    function setFillMode(mode) {
+      currentFillMode = mode;
+      const btnAuto = document.getElementById('mode-btn-auto');
+      const btnManual = document.getElementById('mode-btn-manual');
+      const btnBlank = document.getElementById('mode-btn-blank');
+      const medContainer = document.getElementById('medium-selector-container');
+      const clsContainer = document.getElementById('class-selector-container');
+      const selectorContainer = document.getElementById('student-selector-container');
+      const presetContainer = document.getElementById('manual-subject-preset-container');
+      const modeDesc = document.getElementById('mode-description');
+      
+      const activeBtnClass = "text-center py-2 rounded-lg font-bold text-[11px] border-0 cursor-pointer transition bg-white text-indigo-700 shadow-sm ring-2 ring-indigo-500/20";
+      const inactiveBtnClass = "text-center py-2 rounded-lg font-bold text-[11px] border-0 cursor-pointer transition text-slate-500 hover:text-slate-800 dark:text-slate-400";
+      
+      if (mode === 'auto') {
+        document.body.classList.remove('blank-mode-active');
+        if (btnAuto) btnAuto.className = activeBtnClass;
+        if (btnManual) btnManual.className = inactiveBtnClass;
+        if (btnBlank) btnBlank.className = inactiveBtnClass;
+        if (medContainer) medContainer.classList.remove('hidden');
+        if (clsContainer) clsContainer.classList.remove('hidden');
+        if (selectorContainer) selectorContainer.classList.remove('hidden');
+        if (presetContainer) presetContainer.classList.add('hidden');
+        if (modeDesc) modeDesc.innerHTML = '⚡ <b>ಆಟೋ ಮೋಡ್:</b> ಡೇಟಾಬೇಸ್‌ನಿಂದ ವಿದ್ಯಾರ್ಥಿ ಹೆಸರು ಆಯ್ಕೆ ಮಾಡಿ, ವಿವರ ಸ್ವಯಂಚಾಲಿತ ತುಂಬಲ್ಪಡುತ್ತದೆ.';
+        
+        const val = document.getElementById('studentSelector')?.value;
+        if (val) handleStudentSelect(val);
+      } else if (mode === 'manual') {
+        document.body.classList.remove('blank-mode-active');
+        if (btnAuto) btnAuto.className = inactiveBtnClass;
+        if (btnManual) btnManual.className = activeBtnClass;
+        if (btnBlank) btnBlank.className = inactiveBtnClass;
+        if (medContainer) medContainer.classList.add('hidden');
+        if (clsContainer) clsContainer.classList.add('hidden');
+        if (selectorContainer) selectorContainer.classList.add('hidden');
+        if (presetContainer) presetContainer.classList.remove('hidden');
+        if (modeDesc) modeDesc.innerHTML = '✍️ <b>ಮ್ಯಾನುವಲ್ ಮೋಡ್:</b> ಫಾರ್ಮ್‌ನಲ್ಲಿರುವ ಎಲ್ಲಾ 25 ಡ್ರಾಪ್‌ಡೌನ್, ದಿನಾಂಕ ಮತ್ತು ವಿಷಯಗಳನ್ನು ನೇರವಾಗಿ ಬರೆಯಬಹುದು.';
+        
+        const firstInput = document.getElementById('tc_student_name');
+        if (firstInput) firstInput.focus();
+      } else { // Blank Mode
+        document.body.classList.add('blank-mode-active');
+        if (btnAuto) btnAuto.className = inactiveBtnClass;
+        if (btnManual) btnManual.className = inactiveBtnClass;
+        if (btnBlank) btnBlank.className = activeBtnClass;
+        if (medContainer) medContainer.classList.add('hidden');
+        if (clsContainer) clsContainer.classList.add('hidden');
+        if (selectorContainer) selectorContainer.classList.add('hidden');
+        if (presetContainer) presetContainer.classList.add('hidden');
+        if (modeDesc) modeDesc.innerHTML = '📄 <b>ಖಾಲಿ ಟಿಸಿ ಮೋಡ್:</b> ಎಲ್ಲಾ ಮಾಹಿತಿಯನ್ನು ತೆರವುಗೊಳಿಸಿ, ಪೆನ್‌ನಿಂದ ಬರೆಯಲು 100% ಶುದ್ಧ ಖಾಲಿ ಪ್ರಿಂಟ್‌ಔಟ್ ನೀಡುತ್ತದೆ.';
+        
+        clearRosterSelection();
+      }
+    }
+
+    // Load Students from Database (IndexedDB / Supabase)
+    async function loadStudents() {
+      try {
+        let session = null;
+        try {
+          if (supabaseClient && supabaseClient.auth) {
+            const { data } = await supabaseClient.auth.getSession();
+            if (data && data.session) session = data.session;
+          }
+        } catch (e) {}
+
+        const schoolId = session?.user?.user_metadata?.school_id || localStorage.getItem('school_id');
+        let data = null;
+
+        if (schoolId && supabaseClient) {
+          try {
+            const { data: res1, error: err1 } = await supabaseClient.from('admissions').select('*').eq('school_id', schoolId);
+            if (!err1 && res1 && res1.length > 0) data = res1;
+          } catch (e) {}
+        }
+
+        if ((!data || data.length === 0) && supabaseClient) {
+          try {
+            const { data: res2, error: err2 } = await supabaseClient.from('admissions').select('*');
+            if (!err2 && res2) data = res2;
+          } catch (e) {}
+        }
+
+        if (!data) data = [];
+
+        // Check IndexedDB fallback if available
+        if (data.length === 0 && window.indexedDB) {
+          data = await getStudentsFromIndexedDB();
+        }
+
+        const trashed = JSON.parse(localStorage.getItem('trashed_students_list') || '[]');
+        const trashedStsList = trashed.map(t => String(t.app_no || t.student_sts || t.sts_no || t.id || '').replace(/\s+/g, '').toLowerCase());
+
+        const tcLogs = JSON.parse(localStorage.getItem('tc_print_logs') || '[]').filter(l => (l.type || '').toLowerCase() === 'tc');
+        const tcLogsStsList = tcLogs.map(l => String(l.sts || '').replace(/\s+/g, '').toLowerCase());
+
+        allStudentsData = (data || []).filter(s => {
+          const isDbOut = s.status === 'TC_OUT' || s.status === 'DELETED' || s.status === 'REMOVED';
+          const sIdClean = String(s.id || '').toLowerCase();
+          const sStsClean = String(s.app_no || s.student_sts || s.sts_no || '').replace(/\s+/g, '').toLowerCase();
+
+          const isLocalOut = (sIdClean && (trashedStsList.includes(sIdClean) || tcLogsStsList.includes(sIdClean))) ||
+                             (sStsClean && (trashedStsList.includes(sStsClean) || tcLogsStsList.includes(sStsClean)));
+
+          return !isDbOut && !isLocalOut;
+        });
+
+        filterStudentsList();
+      } catch (err) {
+        console.error("Failed to load students:", err);
+      }
+    }
+
+    function getStudentsFromIndexedDB() {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open("SchoolDB", 1);
+          req.onsuccess = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("students")) {
+              resolve([]);
+              return;
+            }
+            const tx = db.transaction("students", "readonly");
+            const store = tx.objectStore("students");
+            const getAll = store.getAll();
+            getAll.onsuccess = () => resolve(getAll.result || []);
+            getAll.onerror = () => resolve([]);
+          };
+          req.onerror = () => resolve([]);
+        } catch (e) {
+          resolve([]);
+        }
+      });
+    }
+
+    function filterStudentsList() {
+      const selectedMedium = document.getElementById('mediumSelector')?.value || '';
+      const selectedClass = document.getElementById('classSelector')?.value || '';
+      const selector = document.getElementById('studentSelector');
+      if (!selector) return;
+
+      selector.innerHTML = '<option value="">-- ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಆರಿಸಿ / Choose Student --</option>';
+      
+      const filtered = allStudentsData.filter(s => {
+        let matchMed = true;
+        let matchCls = true;
+        if (selectedMedium) {
+          let normMed = (s.medium || '').trim();
+          if (normMed.toUpperCase() === 'KANNADA' || normMed === 'ಕನ್ನಡ' || normMed === 'KN') {
+            normMed = 'ಕನ್ನಡ';
+          } else if (normMed.toUpperCase() === 'ENGLISH' || normMed.toLowerCase() === 'english' || normMed === 'EN') {
+            normMed = 'English';
+          }
+          matchMed = normMed === selectedMedium;
+        }
+        if (selectedClass) {
+          matchCls = normalizeClass(s.enroll_class || s.className) === selectedClass;
+        }
+        return matchMed && matchCls;
+      });
+      
+      filtered.sort((a, b) => (a.student_name || a.name_english || '').localeCompare(b.student_name || b.name_english || ''));
+      filteredStudentsListCache = filtered;
+      
+      const printLogs = JSON.parse(localStorage.getItem('tc_print_logs') || '[]');
+
+      filtered.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id || s.app_no;
+        const stsNum = s.app_no || s.sts_no || '';
+        const existingTc = printLogs.find(l => (l.sts && l.sts === stsNum) && (l.type === 'tc' || !l.type));
+        const tcBadge = existingTc ? ` [🚩 TC ISSUED: ${existingTc.tcNo || 'YES'}]` : '';
+        
+        opt.innerText = `${s.student_name || s.name_english || 'No Name'} (${stsNum || 'No STS'}) - Cls ${s.enroll_class || s.className || ''}${tcBadge}`;
+        if (existingTc) {
+          opt.style.color = '#e11d48';
+          opt.style.fontWeight = 'bold';
+        }
+        selector.appendChild(opt);
+      });
+
+      if (selector.options.length > 1 && currentFillMode === 'auto') {
+        selector.selectedIndex = 1;
+        handleStudentSelect(selector.value);
+      }
+    }
+
+    function filterStudentSelector(query) {
+      const q = (query || '').toLowerCase().trim();
+      const selector = document.getElementById('studentSelector');
+      if (!selector) return;
+
+      selector.innerHTML = '<option value="">-- ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಆರಿಸಿ / Choose Student --</option>';
+      const matched = filteredStudentsListCache.filter(s => 
+        (s.student_name || '').toLowerCase().includes(q) ||
+        (s.name_english || '').toLowerCase().includes(q) ||
+        (s.app_no || '').toLowerCase().includes(q) ||
+        (s.sts_no || '').toLowerCase().includes(q)
+      );
+
+      matched.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id || s.app_no;
+        const stsNum = s.app_no || s.sts_no || '';
+        opt.innerText = `${s.student_name || s.name_english || 'No Name'} (${stsNum || 'No STS'}) - Cls ${s.enroll_class || ''}`;
+        selector.appendChild(opt);
+      });
+
+      if (matched.length > 0 && currentFillMode === 'auto') {
+        selector.selectedIndex = 1;
+        handleStudentSelect(selector.value);
+      }
+    }
+
+    function normalizeClass(classStr) {
+      if (!classStr) return "";
+      let clean = classStr.toString().trim().toLowerCase();
+      if (clean.includes("lkg") || clean.includes("kg1")) return "LKG";
+      if (clean.includes("ukg") || clean.includes("kg2")) return "UKG";
+      if (clean === "1" || clean === "1st" || clean.includes("class 1")) return "1";
+      if (clean === "2" || clean === "2nd" || clean.includes("class 2")) return "2";
+      if (clean === "3" || clean === "3rd" || clean.includes("class 3")) return "3";
+      if (clean === "4" || clean === "4th" || clean.includes("class 4")) return "4";
+      if (clean === "5" || clean === "5th" || clean.includes("class 5")) return "5";
+      if (clean === "6" || clean === "6th" || clean.includes("class 6")) return "6";
+      if (clean === "7" || clean === "7th" || clean.includes("class 7")) return "7";
+      if (clean === "8" || clean === "8th" || clean.includes("class 8")) return "8";
+      if (clean === "9" || clean === "9th" || clean.includes("class 9")) return "9";
+      if (clean === "10" || clean === "10th" || clean.includes("class 10")) return "10";
+      return classStr.toString().trim();
+    }
+
+    function handleStudentSelect(id) {
+      if (!id) {
+        clearRosterSelection();
+        return;
+      }
+      currentStudent = allStudentsData.find(s => String(s.id) === String(id) || String(s.app_no) === String(id));
+      if (currentStudent && currentFillMode === 'auto') {
+        fillFormFields(currentStudent);
+      }
+    }
+
+    // Auto Fill Student Data
+    async function fillFormFields(s) {
+      const tcPrefix = localStorage.getItem('tc_prefix') || '';
+      const tcSerial = localStorage.getItem('tc_next_serial') || '001';
+      
+      let academicYear = s.academic_year || '2025-2026';
+      const parts = academicYear.split('-');
+      if (parts.length === 2 && parts[1].length === 4) {
+        academicYear = parts[0] + '-' + parts[1].substring(2);
+      }
+      
+      let generatedTcNo = tcPrefix ? `${tcPrefix}${tcSerial}` : `260710277599${tcSerial}`;
+
+      setInputValue('tc_no_input', s.transfer_no || generatedTcNo);
+      setInputValue('tc_year_input', academicYear);
+      setInputValue('tc_adm_no', s.enrolment_no || s.admission_no || '189558038');
+      setInputValue('tc_app_no', s.app_no || s.sts_no || '189558038');
+      
+      let admDate = s.enrolment_date || s.admission_date || '2019-06-12';
+      setInputValue('tc_date_of_admission', formatDateForPicker(admDate));
+
+      setInputValue('tc_student_name', (s.name_english || s.student_name || 'BHOOMIKA').toUpperCase());
+
+      let gen = s.gender || '';
+      let genLabel = 'Girl / ಸ್ತ್ರೀ';
+      if (gen.toLowerCase() === 'boy' || gen.toLowerCase() === 'male' || gen.toLowerCase() === 'ಪುರುಷ') {
+        genLabel = 'Boy / ಹುಡುಗ';
+      }
+      setInputValue('tc_gender', genLabel);
+
+      setInputValue('tc_nationality', 'Indian / ಭಾರತೀಯ');
+      setInputValue('tc_religion', s.religion || 'Hindu / ಹಿಂದೂ');
+      setInputValue('tc_father_name', (s.father_name_az || s.father_name || 'YALLAPPA').toUpperCase());
+      setInputValue('tc_mother_name', (s.mother_name_az || s.mother_name || 'NARASAMMA').toUpperCase());
+
+      // 10th Caste & Category
+      let sc = (s.social_class || s.category || '').toUpperCase();
+      let socialClassVal = 'SC / ಎಸ್ಸಿ /';
+      if (sc.includes('ST')) socialClassVal = 'ST / ಎಸ್ಟಿ /';
+      else if (sc.includes('1') || sc.includes('CAT-1')) socialClassVal = 'Cat-1';
+      else if (sc.includes('2A')) socialClassVal = '2A';
+      else if (sc.includes('2B')) socialClassVal = '2B';
+      else if (sc.includes('3A')) socialClassVal = '3A';
+      else if (sc.includes('3B')) socialClassVal = '3B';
+      else if (sc.includes('GENERAL') || sc.includes('GM')) socialClassVal = 'General';
+      setInputValue('tc_social_class', socialClassVal);
+      setInputValue('tc_caste', s.caste || s.student_caste || 'VALMIKI');
+
+      let dobVal = s.dob || '2012-10-14';
+      setInputValue('tc_dob', formatDateForPicker(dobVal));
+      handleTcDobChange(dobVal);
+
+      let clsStr = s.enroll_class ? ('Class ' + s.enroll_class) : 'Class 7';
+      setInputValue('tc_class', clsStr);
+      
+      // Update Subjects dynamically according to Class (1-5 vs 6-10)
+      updateSubjectsByClass(clsStr);
+
+      let med = s.medium || 'Kannada';
+      const normMed = String(med).trim().toLowerCase();
+      if (normMed.includes('english') || normMed.includes('ಇಂಗ್ಲಿಷ್')) {
+        setInputValue('tc_medium', 'English / ಇಂಗ್ಲಿಷ್');
+      } else if (normMed.includes('urdu') || normMed.includes('ಉರ್ದು')) {
+        setInputValue('tc_medium', 'Urdu / ಉರ್ದು');
+      } else {
+        setInputValue('tc_medium', 'Kannada / ಕನ್ನಡ');
+      }
+
+      setInputValue('tc_fees_paid', s.fees_paid || 'YES');
+      setInputValue('tc_fee_concession', s.fee_concession || 'NIL');
+      setInputValue('tc_scholarship', s.scholarship || 'NIL');
+      setInputValue('tc_medically_examined', s.medically_examined || 'YES');
+
+      let todayStr = new Date().toISOString().split('T')[0];
+      setInputValue('tc_last_att_date', formatDateForPicker(s.last_att_date || todayStr));
+      setInputValue('tc_app_date', formatDateForPicker(s.tc_app_date || todayStr));
+      setInputValue('tc_date_entry', todayStr);
+      setInputValue('tc_date_issue', todayStr);
+
+      // Fetch Attendance days (Item 23 & 24) from Attendance record
+      const attData = await fetchStudentAttendance(s.id || s.app_no, s.app_no || s.sts_no);
+      setInputValue('tc_working_days', s.working_days || attData.workingDays);
+      setInputValue('tc_days_attended', s.days_attended || s.present_days || attData.presentDays);
+      setInputValue('tc_conduct', s.conduct || 'Good');
+
+      evaluatePromotion(s.transfer_date || todayStr);
+
+      // 13th Item: District / Taluka / Village from Database
+      setInputValue('tc_district', (s.district || 'RAICHUR').toUpperCase());
+      handleDistrictChange(s.district || 'RAICHUR');
+      setInputValue('tc_taluka', s.taluk || s.taluka || 'Raichur');
+      setInputValue('tc_village', s.address || s.village || 'Merched');
+    }
+
+    // Dynamic Subject Selector based on Class (1-5 vs 6-10)
+    function handleClassChange(clsVal) {
+      updateSubjectsByClass(clsVal);
+      syncInputsToCanvas();
+    }
+
+    function updateSubjectsByClass(classVal) {
+      const normCls = normalizeClass(classVal);
+      const isLower = ["1", "2", "3", "4", "5", "LKG", "UKG"].includes(normCls);
+      
+      const langInput = document.getElementById('tc_languages');
+      const elecInput = document.getElementById('tc_electives');
+      
+      if (isLower) {
+        if (langInput) langInput.value = "Kannada, English";
+        if (elecInput) elecInput.value = "EVS, Maths";
+      } else {
+        if (langInput) langInput.value = "Kannada, English, Hindi";
+        if (elecInput) elecInput.value = "Mathematics, Social Science, Science";
+      }
+    }
+
+    function applySubjectPreset(preset) {
+      const langInput = document.getElementById('tc_languages');
+      const elecInput = document.getElementById('tc_electives');
+      if (preset === 'auto') {
+        if (langInput) langInput.value = "KANNADA, ENGLISH";
+        if (elecInput) elecInput.value = "MATHEMATICS, EVS";
+      } else {
+        if (langInput) langInput.value = "KANNADA, ENGLISH, HINDI";
+        if (elecInput) elecInput.value = "MATHEMATICS ,SOCIAL SCIENCE ,SCIENCE";
+      }
+    }
+
+    // Fetch Attendance summary from Attendance management records
+    async function fetchStudentAttendance(studentId, stsNo) {
+      let workingDays = 240;
+      let presentDays = 145;
+      
+      if (supabaseClient && studentId) {
+        try {
+          const { data: attData } = await supabaseClient
+            .from('attendance')
+            .select('working_days, present_days, status')
+            .eq('student_id', studentId);
+            
+          if (attData && attData.length > 0) {
+            workingDays = attData.reduce((acc, r) => acc + (r.working_days || 1), 0);
+            presentDays = attData.reduce((acc, r) => acc + (r.present_days || (r.status === 'present' ? 1 : 0)), 0);
+          }
+        } catch(e) {}
+      }
+      
+      const localAtt = JSON.parse(localStorage.getItem('student_attendance_summary') || '{}');
+      if (localAtt[stsNo] || localAtt[studentId]) {
+        const rec = localAtt[stsNo] || localAtt[studentId];
+        if (rec.workingDays) workingDays = rec.workingDays;
+        if (rec.presentDays) presentDays = rec.presentDays;
+      }
+      
+      return { workingDays, presentDays };
+    }
+
+    function setInputValue(id, val) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = val !== undefined ? val : '';
+      if (el.type === 'date') {
+        if (!el.value) el.classList.add('date-empty');
+        else el.classList.remove('date-empty');
+      }
+    }
+
+    function formatDateForPicker(dateStr) {
+      if (!dateStr) return '';
+      if (dateStr.includes('/')) {
+        const parts = dateStr.split('/');
+        if (parts.length === 3) return `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+      }
+      return dateStr;
+    }
+
+    function handleTcDobChange(dobVal) {
+      const words = translateDobToWords(dobVal);
+      const disp = document.getElementById('tc_dob_words_display');
+      if (disp) disp.innerText = words;
+      const el = document.getElementById('tc_dob');
+      if (el) {
+        if (!dobVal) el.classList.add('date-empty');
+        else el.classList.remove('date-empty');
+      }
+    }
+
+    function translateDobToWords(dobStr) {
+      if (!dobStr) return '';
+      let date = new Date(dobStr);
+      if (isNaN(date.getTime())) return '';
+      const day = date.getDate();
+      const month = date.getMonth();
+      const year = date.getFullYear();
+
+      const daysToWords = [
+        "", "FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "EIGHTH", "NINTH", "TENTH",
+        "ELEVENTH", "TWELFTH", "THIRTEENTH", "FOURTEENTH", "FIFTEENTH", "SIXTEENTH", "SEVENTEENTH", "EIGHTEENTH", "NINETEENTH", "TWENTIETH",
+        "TWENTY-FIRST", "TWENTY-SECOND", "TWENTY-THIRD", "TWENTY-FOURTH", "TWENTY-FIFTH", "TWENTY-SIXTH", "TWENTY-SEVENTH", "TWENTY-EIGHTH", "TWENTY-NINTH", "THIRTIETH", "THIRTY-FIRST"
+      ];
+      const monthsToWords = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+
+      function numToWords(num) {
+        const ones = ["", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN",
+                      "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN", "SEVENTEEN", "EIGHTEEN", "NINETEEN"];
+        const tens = ["", "", "TWENTY", "THIRTY", "FORTY", "FIFTY", "SIXTY", "SEVENTY", "EIGHTY", "NINETY"];
+        if (num < 20) return ones[num];
+        if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 !== 0 ? " " + ones[num % 10] : "");
+        if (num < 1000) return ones[Math.floor(num / 100)] + " HUNDRED" + (num % 100 !== 0 ? " AND " + numToWords(num % 100) : "");
+        if (num < 100000) {
+          return numToWords(Math.floor(num / 1000)) + " THOUSAND" + (num % 1000 !== 0 ? " " + numToWords(num % 1000) : "");
+        }
+        return num.toString();
+      }
+
+      return `${daysToWords[day] || ""} ${monthsToWords[month] || ""} ${numToWords(year)}`;
+    }
+
+    function evaluatePromotion(transferDateStr) {
+      let promoVal = "NO";
+      if (transferDateStr) {
+        const d = new Date(transferDateStr);
+        if (!isNaN(d.getTime())) {
+          const month = d.getMonth() + 1;
+          if (month === 5) promoVal = "YES";
+        }
+      }
+      setInputValue('tc_promotion', promoVal);
+    }
+
+    const districtTalukasMap = {
+      'RAICHUR': ['Raichur', 'Manvi', 'Devadurga', 'Sindhanur', 'Maski', 'Sirwar', 'Lingsugur'],
+      'KALABURAGI': ['Kalaburagi', 'Aland', 'Afzalpur', 'Jevargi', 'Sedam', 'Chittapur', 'Chincholi'],
+      'YADGIR': ['Yadgir', 'Shahapur', 'Shorapur', 'Gurmatkal', 'Hunasagi'],
+      'KOPPAL': ['Koppal', 'Gangavathi', 'Kushtagi', 'Yelbarga', 'Karatagi', 'Kukanoor'],
+      'BALLARI': ['Ballari', 'Kurugodu', 'Kampli', 'Siruguppa'],
+      'VIJAYANAGARA': ['Hosapete', 'Kudligi', 'Hagaribommanahalli', 'Harapanahalli', 'Hoovina Hadagali']
+    };
+
+    function handleDistrictChange(distVal) {
+      const talukaSelect = document.getElementById('tc_taluka');
+      if (!talukaSelect) return;
+      const list = districtTalukasMap[(distVal || '').toUpperCase()] || ['Raichur', 'Manvi', 'Devadurga', 'Sindhanur', 'Maski', 'Sirwar'];
+      talukaSelect.innerHTML = '<option value=""></option>' + list.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    function syncInputsToCanvas() {
+      // Manage date empty classes on change
+      const dateIds = ['tc_date_of_admission', 'tc_dob', 'tc_last_att_date', 'tc_app_date', 'tc_date_entry', 'tc_date_issue'];
+      dateIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (!el.value) el.classList.add('date-empty');
+          else el.classList.remove('date-empty');
+        }
+      });
+    }
+
+    function clearRosterSelection() {
+      const tcInputIds = [
+        'tc_no_input', 'tc_year_input', 'tc_adm_no', 'tc_app_no', 'tc_student_name',
+        'tc_nationality', 'tc_caste', 'tc_father_name', 'tc_mother_name', 'tc_dob',
+        'tc_fee_concession', 'tc_scholarship', 'tc_last_att_date', 'tc_app_date',
+        'tc_working_days', 'tc_days_attended', 'tc_village', 'tc_date_entry', 'tc_date_issue',
+        'tc_languages', 'tc_electives', 'tc_date_of_admission'
+      ];
+      tcInputIds.forEach(id => setInputValue(id, ''));
+      
+      const tcSelectIds = [
+        'tc_class', 'tc_medium', 'tc_gender', 'tc_fees_paid', 'tc_religion',
+        'tc_social_class', 'tc_promotion', 'tc_district', 'tc_taluka', 'tc_conduct', 'tc_medically_examined'
+      ];
+      tcSelectIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      const dispWords = document.getElementById('tc_dob_words_display');
+      if (dispWords) dispWords.innerText = '';
+      
+      if (document.getElementById('studentSelector')) document.getElementById('studentSelector').value = '';
+    }
+
+    function toggleDuplicateTc(isChecked) {
+      const tcHeader = document.getElementById('tc-type-header');
+      if (tcHeader) {
+        if (isChecked) tcHeader.classList.remove('hidden');
+        else tcHeader.classList.add('hidden');
+      }
+    }
+
+    // Print Actions & History Logging
+    async function triggerPrintAndLog() {
+      const name = document.getElementById('tc_student_name')?.value || 'Unknown';
+      const sts = document.getElementById('tc_app_no')?.value || '';
+      const tcNo = document.getElementById('tc_no_input')?.value || '';
+      const today = new Date().toLocaleString();
+
+      if (currentStudent) {
+        const studentId = currentStudent.id || currentStudent.realId;
+        const logs = JSON.parse(localStorage.getItem('tc_print_logs') || '[]');
+        const existingTc = logs.find(l => String(l.sts) === String(sts) && l.type === 'tc');
+        const isAlreadyTcOut = (currentStudent.status === 'TC_OUT') || !!existingTc;
+
+        if (isAlreadyTcOut) {
+          alert(`ಸೂಚನೆ (Duplicate TC Warning):\nವಿದ್ಯಾರ್ಥಿ "${name}" (STS: ${sts}) ಅವರಿಗೆ ಈಗಾಗಲೇ TC ನೀಡಲಾಗಿದೆ (TC No: ${existingTc ? existingTc.tcNo : (currentStudent.transfer_no || tcNo)}).\n\nಈ ಪ್ರಮಾಣ ಪತ್ರವನ್ನು ಡುಪ್ಲಿಕೇಟ್ ಟಿಸಿ ಎಂದು ಮುದ್ರಿಸಲಾಗುತ್ತಿದೆ.`);
+          toggleDuplicateTc(true);
+        } else {
+          const confirmGen = confirm(`ವಿದ್ಯಾರ್ಥಿ: ${name}\nTC ಸಂಖ್ಯೆ: ${tcNo}\n\nಈ ವಿದ್ಯಾರ್ಥಿಗೆ TC ನೀಡಿ, ಸಕ್ರಿಯ ಪಟ್ಟಿಯಿಂದ BIN (TC Out Register) ಗೆ ವರ್ಗಾಯಿಸಬೇಕೇ?`);
+          if (!confirmGen) return;
+
+          // Update Supabase Admissions & TC Register
+          try {
+            if (supabaseClient && studentId) {
+              await supabaseClient
+                .from('admissions')
+                .update({
+                  status: 'TC_OUT',
+                  transfer_no: tcNo,
+                  transfer_date: new Date().toISOString().split('T')[0]
+                })
+                .eq('id', studentId);
+
+              await supabaseClient
+                .from('tc_register')
+                .insert([{
+                  student_id: studentId,
+                  tc_no: tcNo,
+                  sts_no: sts,
+                  student_name: name,
+                  enroll_class: document.getElementById('tc_class')?.value || '',
+                  academic_year: document.getElementById('tc_year_input')?.value || '2026-2027',
+                  date_of_entry: document.getElementById('tc_date_entry')?.value || new Date().toISOString().split('T')[0],
+                  date_of_issue: document.getElementById('tc_date_issue')?.value || new Date().toISOString().split('T')[0],
+                  conduct: document.getElementById('tc_conduct')?.value || 'Good / ಉತ್ತಮವಾಗಿದೆ',
+                  tc_type: 'TC'
+                }]);
+            }
+          } catch (e) {
+            console.error("Failed DB sync:", e);
+          }
+
+          // Update Local Bin Register
+          const trashed = JSON.parse(localStorage.getItem('trashed_students_list') || '[]');
+          const tcStudentObj = {
+            ...currentStudent,
+            id: studentId || `tc_${sts}`,
+            student_name: name,
+            app_no: sts,
+            status: 'TC_OUT',
+            transfer_no: tcNo,
+            transfer_date: new Date().toISOString().split('T')[0]
+          };
+
+          const existingIdx = trashed.findIndex(t => String(t.id) === String(studentId) || String(t.app_no) === String(sts));
+          if (existingIdx !== -1) trashed[existingIdx] = tcStudentObj;
+          else trashed.push(tcStudentObj);
+          localStorage.setItem('trashed_students_list', JSON.stringify(trashed));
+
+          // Increment Next Serial
+          let serial = localStorage.getItem('tc_next_serial') || '';
+          if (serial && !isNaN(serial)) {
+            let length = serial.length;
+            let nextNum = parseInt(serial, 10) + 1;
+            let nextSerial = String(nextNum).padStart(length, '0');
+            localStorage.setItem('tc_next_serial', nextSerial);
+            initNumberingSettings();
+          }
+        }
+      }
+
+      // Log print entry
+      const logs = JSON.parse(localStorage.getItem('tc_print_logs') || '[]');
+      logs.unshift({
+        name,
+        sts,
+        tcNo,
+        type: 'tc',
+        date: today,
+        enrollClass: document.getElementById('tc_class')?.value || ''
+      });
+      localStorage.setItem('tc_print_logs', JSON.stringify(logs));
+
+      window.print();
+
+      if (currentStudent) await loadStudents();
+    }
+
+    function printBlankTcForm() {
+      setFillMode('blank');
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    // Modal Functions
+    function openHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        renderModalTcOutTable();
+      }
+    }
+
+    function closeHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function applyModalFilter() {
+      renderModalTcOutTable();
+    }
+
+    function renderModalTcOutTable() {
+      const tbody = document.getElementById('modal-tcout-tbody');
+      const summaryText = document.getElementById('modal-summary-text');
+      const query = (document.getElementById('modalSearchInput')?.value || '').toLowerCase().trim();
+      const logs = JSON.parse(localStorage.getItem('tc_print_logs') || '[]').filter(l => (l.type || '').toLowerCase() === 'tc');
+
+      const filtered = logs.filter(l => 
+        (l.name || '').toLowerCase().includes(query) ||
+        (l.sts || '').toLowerCase().includes(query) ||
+        (l.tcNo || '').toLowerCase().includes(query)
+      );
+
+      if (summaryText) summaryText.innerText = `ಒಟ್ಟು ಟಿಸಿ ಪಡೆದ ವಿದ್ಯಾರ್ಥಿಗಳು: ${filtered.length}`;
+      if (!tbody) return;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400 font-bold">ಯಾವುದೇ ಟಿಸಿ ಪಡೆದ ವಿದ್ಯಾರ್ಥಿಗಳ ದಾಖಲೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((l, idx) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="p-3 px-4 font-bold text-slate-400">${idx + 1}</td>
+          <td class="p-3 px-4 font-bold text-slate-800 dark:text-slate-100">${l.name || 'N/A'}</td>
+          <td class="p-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">${l.sts || '--'}</td>
+          <td class="p-3 px-4"><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-bold">${l.enrollClass || 'Class 7'}</span></td>
+          <td class="p-3 px-4 text-rose-600 dark:text-rose-400 font-mono font-bold">${l.tcNo || '--'}</td>
+          <td class="p-3 px-4 text-slate-400 text-xs">${l.date || '--'}</td>
+          <td class="p-3 px-4 text-center">
+            <button onclick="reprintFromLog('${l.sts}')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1 rounded-lg text-[11px] transition shadow-sm border-0 cursor-pointer flex items-center gap-1 mx-auto">
+              <i class="fa-solid fa-file-invoice"></i> TC ಪ್ರಿಂಟ್
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function reprintFromLog(sts) {
+      closeHistoryModal();
+      setFillMode('auto');
+      const selector = document.getElementById('studentSelector');
+      if (selector && sts) {
+        const matched = allStudentsData.find(s => String(s.app_no) === String(sts) || String(s.sts_no) === String(sts) || String(s.id) === String(sts));
+        if (matched) {
+          selector.value = matched.id || matched.app_no;
+          handleStudentSelect(selector.value);
+        }
+      }
+    }
+
+    function exportLogsExcel() {
+      const logs = JSON.parse(localStorage.getItem('tc_print_logs') || '[]');
+      if (logs.length === 0) {
+        alert("ಡೌನ್ಲೋಡ್ ಮಾಡಲು ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.");
+        return;
+      }
+
+      const headers = ["Sl. No", "Student Name", "STS Number", "TC Number", "Class", "Printed Date"];
+      const rows = logs.map((l, idx) => [
+        idx + 1,
+        l.name || '',
+        l.sts || '',
+        l.tcNo || '',
+        l.enrollClass || '',
+        l.date || ''
+      ]);
+
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      ws['!cols'] = [{ wch: 8 }, { wch: 22 }, { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 22 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "TC_Logs");
+      XLSX.writeFile(wb, `TC_Printed_Register_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function exportLogsCSV() {
+      exportLogsExcel();
+    }
+
+    // DOM Ready Listener
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initTcPage);
+    } else {
+      initTcPage();
+    }
+  </script>
+  <script src="navbar.js"></script>
+</body>
+</html>

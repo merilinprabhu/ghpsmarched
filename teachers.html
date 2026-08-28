@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="kn">
 <head>
   <meta charset="UTF-8">
@@ -470,13 +470,13 @@
               <button onclick="printReport()" title="ವರದಿ ಮುದ್ರಣ / Print Report" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
                 <i class="fa-solid fa-print text-indigo-600 text-lg md:text-xl"></i>
               </button>
-              <!-- Export CSV -->
-              <button onclick="exportToCSV()" title="ಸಿಎಸ್ವಿ ರಫ್ತು / Export CSV" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
-                <i class="fa-solid fa-file-csv text-teal-600 text-lg md:text-xl"></i>
+              <!-- Download Template -->
+              <button onclick="downloadExcelTemplate()" title="ಎಕ್ಸೆಲ್ ನಮೂನೆ ಪಡೆ / Download Excel Template" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
+                <i class="fa-solid fa-file-arrow-down text-emerald-600 text-lg md:text-xl"></i>
               </button>
-              <!-- Import CSV -->
-              <input type="file" id="csvFileInput" class="hidden" accept=".csv" onchange="handleCSVUpload(event)">
-              <button onclick="document.getElementById('csvFileInput').click()" title="ಸಿಎಸ್ವಿ ಆಮದು / Import CSV" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
+              <!-- Import Excel / CSV -->
+              <input type="file" id="csvFileInput" class="hidden" accept=".xlsx, .xls, .csv" onchange="handleCSVUpload(event)">
+              <button onclick="document.getElementById('csvFileInput').click()" title="ಎಕ್ಸೆಲ್/ಸಿಎಸ್ವಿ ಆಮದು / Import Excel & CSV" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
                 <i class="fa-solid fa-file-import text-amber-600 text-lg md:text-xl"></i>
               </button>
               <!-- Excel -->
@@ -1346,37 +1346,30 @@
       XLSX.writeFile(workbook, "GHPS_Marched_Teachers_List.xlsx");
     }
 
+    function downloadExcelTemplate() {
+      const headers = [
+        "Teacher ID", "Teacher Name", "Gender", "Designation", "Qualification", "Teaching Subject",
+        "KGID", "Aadhaar No", "DOB (YYYY-MM-DD)", "DOJ Service", "DOJ School", "Bank Name",
+        "Account No", "IFSC", "GPF/PRAN No", "PAN No", "Contact No"
+      ];
+      const sampleRow = [
+        "TCH001", "Ramesh Kumar", "Male", "Assistant Teacher", "B.Sc, B.Ed", "Mathematics",
+        "1234567", "123456789012", "1985-05-15", "2010-06-01", "2015-08-10", "State Bank of India",
+        "12345678901", "SBIN0001234", "PRAN123456", "ABCDE1234F", "9876543210"
+      ];
+      const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
+      ws['!cols'] = headers.map(h => ({ wch: 18 }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Teachers_Template");
+      XLSX.writeFile(wb, "GHPS_Teachers_Template.xlsx");
+    }
+
+    function downloadCSVTemplate() {
+      downloadExcelTemplate();
+    }
+
     function exportToCSV() {
-      if (allTeachers.length === 0) {
-        alert("ರಫ್ತು ಮಾಡಲು ಯಾವುದೇ ಡೇಟಾ ಇಲ್ಲ! / No data to export!");
-        return;
-      }
-
-      const rows = allTeachers.map((t, idx) => ({
-        "SL.NO.": idx + 1,
-        "T. ID": t.teacher_id || "",
-        "TEACHER": t.name || "",
-        "ADHAR NO.": t.aadhaar || "",
-        "GENDER": t.gender || "",
-        "DESIGNATION": t.designation || "",
-        "QUALIFICATION": t.qualification || "",
-        "TEACHING SUBJECT": t.teaching_subject || "",
-        "KGID": t.kgid || "",
-        "DOB": t.dob || "",
-        "DOJ": t.doj_service || "",
-        "DOJ THIS SCHOOL": t.doj_school || "",
-        "BANK": t.bank_name || "",
-        "ACCOUNT NO": t.account_no || "",
-        "IFSC": t.ifsc || "",
-        "GPF/PRAN NO.": t.gpf_pran || "",
-        "PAN NO.": t.pan || "",
-        "CONTACT NO.": t.contact || ""
-      }));
-
-      const worksheet = XLSX.utils.json_to_sheet(rows);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Teachers");
-      XLSX.writeFile(workbook, "GHPS_Marched_Teachers_List.csv", { bookType: 'csv' });
+      exportToExcel();
     }
 
     async function handleCSVUpload(event) {

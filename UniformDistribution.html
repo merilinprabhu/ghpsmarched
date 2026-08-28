@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="kn">
 <head>
   <meta charset="UTF-8">
@@ -427,15 +427,20 @@
             <option value="clear_both">Clear both selections</option>
           </select>
 
+          <!-- Template -->
+          <button onclick="downloadExcelTemplate()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="ಎಕ್ಸೆಲ್ ನಮೂನೆ ಡೌನ್‌ಲೋಡ್ / Download Excel Template">
+            <i class="fa-solid fa-file-arrow-down text-emerald-400"></i> ಎಕ್ಸೆಲ್ ನಮೂನೆ / Template
+          </button>
+
           <!-- Export -->
-          <button onclick="exportToCSV()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm">
-            <i class="fa-solid fa-file-csv text-indigo-400"></i> CSV Export
+          <button onclick="exportToExcel()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="ಎಕ್ಸೆಲ್ ರಫ್ತು / Export Excel">
+            <i class="fa-solid fa-file-excel text-emerald-400"></i> Excel Export
           </button>
 
           <!-- Import -->
-          <input type="file" id="importFile" class="hidden" accept=".csv, .xlsx, .xls" onchange="handleImport(event)">
-          <button onclick="document.getElementById('importFile').click()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm">
-            <i class="fa-solid fa-file-import text-amber-500"></i> ಆಮದು / Import CSV/Excel
+          <input type="file" id="importFile" class="hidden" accept=".xlsx, .xls, .csv" onchange="handleImport(event)">
+          <button onclick="document.getElementById('importFile').click()" class="bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm" title="ಎಕ್ಸೆಲ್ ಅಥವಾ ಸಿಎಸ್ವಿ ಆಮದು / Import Excel or CSV">
+            <i class="fa-solid fa-file-import text-amber-500"></i> ಆಮದು / Import Excel/CSV
           </button>
 
           <!-- Print Class Report -->
@@ -1381,7 +1386,36 @@
       });
     }
 
-    function exportToCSV() {
+    function downloadExcelTemplate() {
+      const headers = [
+        "SATS No",
+        "Student Name",
+        "Gender",
+        "Uniform Size",
+        "Set 1 Status",
+        "Set 2 Status"
+      ];
+      const sampleRow = [
+        "STS2026001",
+        "Chaitra G",
+        "Girl",
+        "28",
+        "Distributed",
+        "Distributed"
+      ];
+      const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
+      ws['!cols'] = [{ wch: 15 }, { wch: 22 }, { wch: 10 }, { wch: 15 }, { wch: 15 }, { wch: 15 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Uniform_Template");
+      XLSX.writeFile(wb, "Uniform_Distribution_Template.xlsx");
+    }
+
+    function downloadCSVTemplate() {
+      downloadExcelTemplate();
+    }
+
+    // Export to Excel (.xlsx)
+    function exportToExcel() {
       if (activeRenderedStudents.length === 0) {
         alert("No records to export.");
         return;
@@ -1411,18 +1445,16 @@
         ];
       });
 
-      let csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
-        + [headers.join(","), ...rows.map(e => e.map(val => `"${String(val).replace(/"/g, '""')}"`).join(","))].join("\n");
-      
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      ws['!cols'] = [{ wch: 8 }, { wch: 16 }, { wch: 22 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Uniforms");
       const cls = document.getElementById('entryClassFilter').value;
-      link.setAttribute("download", `Uniform_Distribution_Class_${cls}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      XLSX.writeFile(wb, `Uniform_Distribution_Class_${cls}.xlsx`);
+    }
+
+    function exportToCSV() {
+      exportToExcel();
     }
 
     async function handleImport(event) {

@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GHPS Marched - Teachers Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="supabase.js"></script>
+  <script src="chart.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  
+  <!-- Diagnostic Overlay for Runtime Errors -->
+  <script>
+    (function() {
+      const errors = [];
+      function showErrors() {
+        if (!document.body) return;
+        errors.forEach(err => {
+          const div = document.createElement('div');
+          div.style.position = 'fixed';
+          div.style.bottom = err.type === 'promise' ? '100px' : '10px';
+          div.style.right = '10px';
+          div.style.backgroundColor = err.type === 'promise' ? '#ea580c' : '#dc2626';
+          div.style.color = '#ffffff';
+          div.style.padding = '15px';
+          div.style.borderRadius = '12px';
+          div.style.zIndex = '999999';
+          div.style.fontFamily = 'monospace';
+          div.style.fontSize = '12px';
+          div.style.maxWidth = '90%';
+          div.style.boxShadow = '0 10px 15px -3px rgba(0,0,0,0.3)';
+          div.style.border = '1px solid rgba(255,255,255,0.2)';
+          div.innerHTML = err.html;
+          document.body.appendChild(div);
+        });
+        errors.length = 0;
+      }
+      window.onerror = function(message, source, lineno, colno, error) {
+        const html = `<strong>JS Error:</strong> ${message}<br>at ${source.split('/').pop()}:${lineno}:${colno}`;
+        errors.push({ type: 'error', html: html });
+        showErrors();
+        return false;
+      };
+      window.onunhandledrejection = function(event) {
+        const html = `<strong>Promise Rejected:</strong> ${event.reason?.message || event.reason}`;
+        errors.push({ type: 'promise', html: html });
+        showErrors();
+      };
+      window.addEventListener('DOMContentLoaded', showErrors);
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body { font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif; background-color: #f8fafc; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    .tab-btn {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .tab-btn.active {
+      color: #059669;
+      font-weight: 700;
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: #059669;
+      border-radius: 99px;
+    }
+    .rotate-90 {
+      transform: rotate(90deg);
+    }
+
+    /* Print styling */
+    @media print {
+      body, body[data-theme="light"], body[data-theme="dark"], body[data-theme="gray"], body[data-theme="blue"], body[data-theme="green"] {
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif !important;
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; background: #ffffff !important; color: #000000 !important; position: absolute; left: 0; top: 0; width: 100%; }
+      #printArea table { width: 100% !important; border-collapse: collapse !important; font-size: 8px !important; margin-top: 15px !important; border: 1.5px solid #000000 !important; background-color: #ffffff !important; table-layout: auto !important; }
+      #printArea th, #printArea td { border: 1px solid #000000 !important; padding: 4px 2px !important; text-align: center !important; white-space: normal !important; word-break: break-word !important; }
+      #printArea th { font-weight: bold !important; background-color: #000000 !important; color: #ffffff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      #printArea td { background-color: #ffffff !important; color: #000000 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      #printArea .print-signatures-row { margin-top: 40px !important; display: flex !important; justify-content: space-between !important; align-items: center !important; font-size: 11px !important; font-weight: bold !important; color: #000000 !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+    }
+  
+        /* Sidebar Hover Collapsed Styles */
+    @media (min-width: 768px) {
+      aside {
+        width: 70px !important;
+        min-width: 70px !important;
+        transition: width 0.3s ease, min-width 0.3s ease, padding 0.3s ease;
+        overflow-x: hidden;
+      }
+      aside:hover {
+        width: 256px !important;
+        min-width: 256px !important;
+      }
+      
+      /* Hide elements by default */
+      aside .sidebar-text,
+      aside i.fa-chevron-right,
+      aside ul,
+      aside span.uppercase,
+      aside nav span,
+      aside .developer-info {
+        display: none !important;
+      }
+      
+      /* Show elements on hover */
+      aside:hover .sidebar-text,
+      aside:hover i.fa-chevron-right,
+      aside:hover span.uppercase,
+      aside:hover nav span,
+      aside:hover .developer-info {
+        display: inline !important;
+      }
+      aside:hover ul:not(.hidden) {
+        display: block !important;
+      }
+      aside:hover .nav-item button {
+        justify-content: space-between !important;
+      }
+      aside:hover nav a {
+        justify-content: flex-start !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+      }
+      
+      aside .nav-item button {
+        justify-content: center !important;
+      }
+      aside nav a {
+        justify-content: center !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+    }
+    
+    /* Theme Variables & Overrides */
+    body[data-theme="dark"] {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+    }
+    body[data-theme="dark"] .bg-white,
+    body[data-theme="dark"] aside,
+    body[data-theme="dark"] main,
+    body[data-theme="dark"] .form-container,
+    body[data-theme="dark"] .modal-content,
+    body[data-theme="dark"] .section-block {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    body[data-theme="dark"] td,
+    body[data-theme="dark"] th {
+      color: #cbd5e1 !important;
+      border-color: #334155 !important;
+    }
+    body[data-theme="dark"] .text-slate-700,
+    body[data-theme="dark"] .text-slate-800,
+    body[data-theme="dark"] .text-slate-600,
+    body[data-theme="dark"] .text-slate-550,
+    body[data-theme="dark"] .text-slate-500,
+    body[data-theme="dark"] label {
+      color: #cbd5e1 !important;
+    }
+    body[data-theme="dark"] input,
+    body[data-theme="dark"] select,
+    body[data-theme="dark"] textarea {
+      background-color: #0f172a !important;
+      color: #ffffff !important;
+      border-color: #475569 !important;
+    }
+    body[data-theme="dark"] .bg-slate-50,
+    body[data-theme="dark"] .bg-slate-100 {
+      background-color: #0f172a !important;
+    }
+    
+    /* Gray Theme */
+    body[data-theme="gray"] {
+      background-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    body[data-theme="gray"] .bg-white,
+    body[data-theme="gray"] aside,
+    body[data-theme="gray"] main,
+    body[data-theme="gray"] .form-container,
+    body[data-theme="gray"] .section-block {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+    }
+    
+    /* Blue Theme */
+    body[data-theme="blue"] {
+      background-color: #bae6fd !important;
+      color: #0c4a6e !important;
+    }
+    body[data-theme="blue"] .bg-white,
+    body[data-theme="blue"] aside,
+    body[data-theme="blue"] main,
+    body[data-theme="blue"] .form-container,
+    body[data-theme="blue"] .section-block {
+      background-color: #f0f9ff !important;
+      border-color: #93c5fd !important;
+    }
+    
+    /* Green Theme */
+    body[data-theme="green"] {
+      background-color: #bbf7d0 !important;
+      color: #14532d !important;
+    }
+    body[data-theme="green"] .section-block {
+      background-color: #f0fdf4 !important;
+      border-color: #86efac !important;
+    }
+
+    /* Floating Action Bar Styles */
+    #floatingActionBar {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+    }
+    
+    /* Custom Scrollbar for Modal */
+    #teacherProfileModal::-webkit-scrollbar {
+      width: 6px;
+    }
+    #teacherProfileModal::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    #teacherProfileModal::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 99px;
+    }
+    
+    /* Print Signatures row styling */
+    .print-signatures-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 50px;
+      padding: 0 40px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .print-signatures-row span {
+      border-top: 1px solid black;
+      padding-top: 5px;
+      width: 200px;
+      text-align: center;
+    }
+</style>
+</head>
+<body class="text-slate-700 min-h-screen flex flex-col justify-between">
+
+  <!-- Main printable area hidden from standard view but active during print -->
+  <div id="printArea" class="hidden">
+    <div class="text-center mb-6 border-b-2 border-black pb-2">
+      <h1 class="text-base font-bold uppercase tracking-wider text-black">Government Higher Primary School, Marched</h1>
+      <h2 class="text-xs font-semibold text-black mt-1">ಶಿಕ್ಷಕರ ವಿವರಗಳ ಪಟ್ಟಿ / Teaching Staff Directory</h2>
+      <div class="flex justify-between text-[10px] font-bold text-slate-700 mt-2">
+        <span>ಒಟ್ಟು ಶಿಕ್ಷಕರು / Total Teachers: <span id="printTotalCount">0</span></span>
+        <span>ದಿನಾಂಕ / Date: <span id="printDate"></span></span>
+      </div>
+    </div>
+    
+    <table class="w-full text-xs">
+      <thead>
+        <tr>
+          <th>SL.</th>
+          <th>T. ID</th>
+          <th>TEACHER</th>
+          <th>AADHAAR NO.</th>
+          <th>GENDER</th>
+          <th>DESIGNATION</th>
+          <th>QUALIFICATION</th>
+          <th>SUBJECT</th>
+          <th>KGID</th>
+          <th>DOB</th>
+          <th>DOJ</th>
+          <th>DOJ SCHOOL</th>
+          <th>BANK</th>
+          <th>ACCOUNT NO</th>
+          <th>IFSC</th>
+          <th>GPF/PRAN</th>
+          <th>PAN NO.</th>
+          <th>CONTACT</th>
+        </tr>
+      </thead>
+      <tbody id="printTableBody">
+        <!-- populated dynamically -->
+      </tbody>
+    </table>
+
+    <div class="mt-20 flex justify-between px-10">
+      <div class="text-center">
+        <p class="border-t border-black pt-1 w-40 font-bold text-xs">Prepared By</p>
+      </div>
+      <div class="text-center">
+        <p class="border-t border-black pt-1 w-48 font-bold text-xs">Head Master Signature</p>
+        <p class="text-[9px] text-slate-500 mt-0.5">(GHPS Marched)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-print">
+    <div id="navbar-placeholder"></div>
+
+    <!-- White Navigation Tabs Bar -->
+    <div class="w-full bg-white border-b border-slate-200/80 px-6 flex justify-center sm:justify-start gap-8 text-sm">
+      <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active py-4 px-1 text-slate-500 hover:text-emerald-600 transition font-semibold">Teachers Dashboard</button>
+      <button onclick="switchTab('data')" id="tab-data" class="tab-btn py-4 px-1 text-slate-500 hover:text-emerald-600 transition font-semibold">Teachers Data</button>
+      <button onclick="switchTab('update')" id="tab-update" class="tab-btn py-4 px-1 text-slate-500 hover:text-emerald-600 transition font-semibold">Update Teachers Data</button>
+    </div>
+
+    <!-- Main Outer Container with standard layout same as dashboard -->
+    <div class="max-w-[98%] lg:max-w-[1600px] mx-auto w-full p-6">
+      
+      <!-- Main Contents Container (Added min-w-0 for flex item viewport overflow fix) -->
+      <main class="flex-1 min-w-0 w-full space-y-5">
+        
+        <!-- Welcome Bar -->
+        <div class="relative overflow-hidden bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-center gap-4 shadow-lg border border-white/5 no-print">
+          <!-- Decorative radial glowing lights -->
+          <div class="absolute -left-16 -top-16 w-36 h-36 bg-indigo-500 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
+          
+          <div class="relative z-10 flex items-center gap-3">
+            <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl shadow-inner border border-white/10 backdrop-blur-md animate-pulse">
+              👋
+            </div>
+            <div>
+              <h2 class="text-base font-bold tracking-tight">
+                ನಮಸ್ಕಾರ, <span id="liveUser" class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 font-extrabold">Loading...</span>
+              </h2>
+              <p class="text-[10px] text-slate-350 font-medium">ದಾಖಲಾತಿ ಮತ್ತು ಶಿಕ್ಷಕರ ಪೋರ್ಟಲ್‌ಗೆ ಸುಸ್ವಾಗತ. / Welcome to teacher portal.</p>
+            </div>
+          </div>
+          <span class="relative z-10 text-xs bg-indigo-500/20 text-indigo-300 px-3.5 py-1.5 rounded-full font-bold border border-indigo-500/30 flex items-center gap-1.5 backdrop-blur-sm"><i class="fa-solid fa-graduation-cap"></i> ಶಿಕ್ಷಕರ ಪೋರ್ಟಲ್ / Teacher Portal</span>
+        </div>
+
+        <!-- 1. TEACHERS DASHBOARD TAB -->
+        <div id="view-dashboard" class="space-y-5">
+          <!-- Glassmorphic Stats Metrics -->
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <!-- Card 1 -->
+            <div class="group relative overflow-hidden bg-gradient-to-br from-indigo-50/80 to-white/90 dark:from-slate-800/80 dark:to-slate-900/90 border border-indigo-100 dark:border-slate-700/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+              <div class="absolute -right-4 -bottom-4 text-indigo-100 dark:text-slate-800 text-7xl opacity-50 group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-chalkboard-user"></i>
+              </div>
+              <div class="w-12 h-12 bg-gradient-to-tr from-indigo-600 to-indigo-400 text-white rounded-xl flex items-center justify-center text-xl shadow-md shadow-indigo-200 dark:shadow-none z-10">
+                <i class="fa-solid fa-chalkboard-user"></i>
+              </div>
+              <div class="z-10">
+                <p class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Total Teachers / ಒಟ್ಟು ಶಿಕ್ಷಕರು</p>
+                <h3 id="statTotal" class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight mt-1">0</h3>
+              </div>
+            </div>
+            
+            <!-- Card 2 -->
+            <div class="group relative overflow-hidden bg-gradient-to-br from-sky-50/80 to-white/90 dark:from-slate-800/80 dark:to-slate-900/90 border border-sky-100 dark:border-slate-700/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+              <div class="absolute -right-4 -bottom-4 text-sky-100 dark:text-slate-800 text-7xl opacity-50 group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-user-tie"></i>
+              </div>
+              <div class="w-12 h-12 bg-gradient-to-tr from-sky-500 to-sky-400 text-white rounded-xl flex items-center justify-center text-xl shadow-md shadow-sky-200 dark:shadow-none z-10">
+                <i class="fa-solid fa-user-tie"></i>
+              </div>
+              <div class="z-10">
+                <p class="text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">Male Teachers / ಪುರುಷ ಶಿಕ್ಷಕರು</p>
+                <h3 id="statMale" class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight mt-1">0</h3>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="group relative overflow-hidden bg-gradient-to-br from-pink-50/80 to-white/90 dark:from-slate-800/80 dark:to-slate-900/90 border border-pink-100 dark:border-slate-700/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+              <div class="absolute -right-4 -bottom-4 text-pink-100 dark:text-slate-800 text-7xl opacity-50 group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-user-doctor"></i>
+              </div>
+              <div class="w-12 h-12 bg-gradient-to-tr from-pink-600 to-pink-400 text-white rounded-xl flex items-center justify-center text-xl shadow-md shadow-pink-200 dark:shadow-none z-10">
+                <i class="fa-solid fa-user-doctor"></i>
+              </div>
+              <div class="z-10">
+                <p class="text-[10px] font-bold text-pink-600 dark:text-pink-400 uppercase tracking-wider">Female Teachers / ಮಹಿಳಾ ಶಿಕ್ಷಕರು</p>
+                <h3 id="statFemale" class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight mt-1">0</h3>
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="group relative overflow-hidden bg-gradient-to-br from-amber-50/80 to-white/90 dark:from-slate-800/80 dark:to-slate-900/90 border border-amber-100 dark:border-slate-700/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+              <div class="absolute -right-4 -bottom-4 text-amber-100 dark:text-slate-800 text-7xl opacity-50 group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-briefcase"></i>
+              </div>
+              <div class="w-12 h-12 bg-gradient-to-tr from-amber-600 to-amber-400 text-white rounded-xl flex items-center justify-center text-xl shadow-md shadow-amber-200 dark:shadow-none z-10">
+                <i class="fa-solid fa-briefcase"></i>
+              </div>
+              <div class="z-10">
+                <p class="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Designated Roles / ಒಟ್ಟು ಹುದ್ದೆಗಳು</p>
+                <h3 id="statRoles" class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight mt-1">0</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Panel (Doughnut & Bar) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition duration-300">
+              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4"><i class="fa-solid fa-chart-pie text-emerald-500 mr-1"></i> Gender Wise Distribution / ಲಿಂಗವಾರು ಹಂಚಿಕೆ</h4>
+              <div class="h-64 relative">
+                <canvas id="genderChart"></canvas>
+              </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition duration-300">
+              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4"><i class="fa-solid fa-chart-column text-indigo-500 mr-1"></i> Designation Breakdown / ಹುದ್ದೆವಾರು ಶಿಕ್ಷಕರು</h4>
+              <div class="h-64 relative">
+                <canvas id="designationChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. TEACHERS DATA TAB (TABLE VIEW) -->
+        <div id="view-data" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          
+          <!-- Filter Controls, Column Toggle & Export Buttons -->
+          <div class="flex flex-col lg:flex-row gap-4 justify-between items-center">
+            <div class="flex flex-wrap gap-2 w-full lg:w-auto">
+              <input type="text" id="tableSearch" oninput="filterTable()" placeholder="🔍 Search Teacher Name or Subject..." class="pl-3 pr-2 py-2 bg-slate-50 rounded-xl border text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+              
+              <!-- Column Visibility Button & Dropdown -->
+              <div class="relative inline-block text-left w-full sm:w-auto">
+                <button onclick="toggleColumnDropdown(event)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-inner border border-slate-200 w-full justify-center sm:justify-start">
+                  <i class="fa-solid fa-sliders"></i> Columns / ಕಾಲಮ್‌ಗಳು
+                </button>
+                <div id="columnDropdownMenu" class="hidden absolute left-0 mt-2 w-64 rounded-xl bg-white border border-slate-200 shadow-lg z-50 p-3 max-h-80 overflow-y-auto space-y-3">
+                  <div class="flex items-center justify-between border-b pb-1.5">
+                    <span class="text-[9px] font-bold text-slate-400 tracking-wider uppercase">Toggle Columns</span>
+                    <button onclick="resetColumnDefaults(event)" class="text-[9px] text-indigo-600 hover:text-indigo-800 font-bold transition">Reset</button>
+                  </div>
+                  <div class="flex gap-2 border-b pb-2">
+                    <button onclick="toggleAllColumns(true, event)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded text-[10px] font-bold transition flex-1 text-center">Show All</button>
+                    <button onclick="toggleAllColumns(false, event)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded text-[10px] font-bold transition flex-1 text-center">Hide All</button>
+                  </div>
+                  <div class="space-y-1.5 text-xs font-medium" id="columnCheckboxesContainer">
+                    <!-- Checkboxes rendered dynamically -->
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-1.5 w-full lg:w-auto justify-end">
+              <!-- Add Teacher -->
+              <button onclick="switchTab('update')" class="bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-700 hover:to-violet-600 text-white px-3.5 py-2 rounded-2xl text-xs font-bold transition-all duration-300 flex items-center gap-1.5 shadow-md hover:shadow-indigo-500/20 active:scale-[0.98] cursor-pointer border-0 mr-2">
+                Add <i class="fa-solid fa-plus"></i>
+              </button>
+              <!-- Print -->
+              <button onclick="printReport()" title="ವರದಿ ಮುದ್ರಣ / Print Report" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
+                <i class="fa-solid fa-print text-indigo-600 text-lg md:text-xl"></i>
+              </button>
+              <!-- Download Template -->
+              <button onclick="downloadExcelTemplate()" title="ಎಕ್ಸೆಲ್ ನಮೂನೆ ಪಡೆ / Download Excel Template" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
+                <i class="fa-solid fa-file-arrow-down text-emerald-600 text-lg md:text-xl"></i>
+              </button>
+              <!-- Import Excel / CSV -->
+              <input type="file" id="csvFileInput" class="hidden" accept=".xlsx, .xls, .csv" onchange="handleCSVUpload(event)">
+              <button onclick="document.getElementById('csvFileInput').click()" title="ಎಕ್ಸೆಲ್/ಸಿಎಸ್ವಿ ಆಮದು / Import Excel & CSV" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
+                <i class="fa-solid fa-file-import text-amber-600 text-lg md:text-xl"></i>
+              </button>
+              <!-- Excel -->
+              <button onclick="exportToExcel()" title="ಎಕ್ಸೆಲ್ ರಫ್ತು / Export Excel" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-all duration-300 transform hover:scale-110 active:scale-95 border-0 cursor-pointer flex items-center justify-center">
+                <i class="fa-solid fa-file-excel text-emerald-600 text-lg md:text-xl"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Modern Table Layout -->
+          <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-inner bg-slate-50/20">
+            <table id="teacher-table" class="w-full text-left text-xs whitespace-nowrap">
+              <thead>
+                <tr class="border-b bg-slate-100/80 text-slate-650 font-bold uppercase">
+                  <th class="py-3.5 px-4 text-center w-10">
+                    <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" class="rounded border-slate-350 text-emerald-600 focus:ring-emerald-400 cursor-pointer w-4 h-4">
+                  </th>
+                  <th class="py-3.5 px-4 text-center">SL.NO.</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('teacher_id')" data-sort-col="teacher_id" data-col="teacher_id">T. ID</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('name')" data-sort-col="name">TEACHER NAME</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('aadhaar')" data-sort-col="aadhaar" data-col="aadhaar">AADHAAR NO.</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('gender')" data-sort-col="gender" data-col="gender">GENDER</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('designation')" data-sort-col="designation" data-col="designation">DESIGNATION</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('qualification')" data-sort-col="qualification" data-col="qualification">QUALIFICATION</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('teaching_subject')" data-sort-col="teaching_subject" data-col="teaching_subject">TEACHING SUBJECT</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('kgid')" data-sort-col="kgid" data-col="kgid">KGID</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('dob')" data-sort-col="dob" data-col="dob">DOB</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('doj_service')" data-sort-col="doj_service" data-col="doj_service">DOJ SERVICE</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('doj_school')" data-sort-col="doj_school" data-col="doj_school">DOJ THIS SCHOOL</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('bank_name')" data-sort-col="bank_name" data-col="bank_name">BANK</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('account_no')" data-sort-col="account_no" data-col="account_no">ACCOUNT NO</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('ifsc')" data-sort-col="ifsc" data-col="ifsc">IFSC</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('gpf_pran')" data-sort-col="gpf_pran" data-col="gpf_pran">GPF/PRAN NO.</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('pan')" data-sort-col="pan" data-col="pan">PAN NO.</th>
+                  <th class="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-200/50 transition" onclick="sortTeachers('contact')" data-sort-col="contact" data-col="contact">CONTACT NO.</th>
+                </tr>
+              </thead>
+              <tbody id="teachersTableBody" class="divide-y divide-slate-100 font-medium text-slate-700 bg-white">
+                <tr>
+                  <td colspan="19" class="text-center py-6 text-slate-400">ಶಿಕ್ಷಕರ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ... / Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. UPDATE/ADD TEACHER TAB -->
+        <div id="view-update" class="hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 pb-3 flex justify-between items-center">
+            <div>
+              <h3 id="formModeTitle" class="text-sm font-bold text-indigo-700">➕ ಹೊಸ ಶಿಕ್ಷಕರ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ / Add New Teacher</h3>
+              <p class="text-[10px] text-slate-400 mt-0.5">Please fill out all the columns accurately.</p>
+            </div>
+            <button onclick="resetForm(); switchTab('data');" class="text-xs text-indigo-500 hover:text-indigo-700 font-bold transition"><i class="fa-solid fa-arrow-left"></i> View Teachers List</button>
+          </div>
+          
+          <form id="teacherForm" onsubmit="handleTeacherSubmit(event)" class="space-y-5">
+            <input type="hidden" id="teacherRecordId">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <!-- Basic Info -->
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Teacher ID (T. ID) *</label>
+                <input type="text" id="formTeacherId" placeholder="e.g. T-101" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50" required>
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Teacher Name (ಶಿಕ್ಷಕರ ಹೆಸರು) *</label>
+                <input type="text" id="formName" placeholder="Full Name" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50" required>
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Gender (ಲಿಂಗ) *</label>
+                <select id="formGender" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+                  <option value="ಗಂಡು (Male)">ಗಂಡು (Male)</option>
+                  <option value="ಹೆಣ್ಣು (Female)">ಹೆಣ್ಣು (Female)</option>
+                </select>
+              </div>
+
+              <!-- Identity & Dates -->
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Aadhaar Number (ಆಧಾರ್ ಸಂಖ್ಯೆ)</label>
+                <input type="text" id="formAadhaar" placeholder="0000 0000 0000" maxlength="12" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Contact Number (ದೂರವಾಣಿ ಸಂಖ್ಯೆ) *</label>
+                <input type="tel" id="formContact" placeholder="9876543210" maxlength="10" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50" required>
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">KGID Number</label>
+                <input type="text" id="formKgid" placeholder="KGID-12345" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+
+              <!-- Role & Education -->
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Designation (ಹುದ್ದೆ)</label>
+                <input type="text" id="formDesignation" placeholder="Assistant Teacher" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Qualification (ವಿದ್ಯಾರ್ಹತೆ)</label>
+                <input type="text" id="formQualification" placeholder="B.Ed, M.Sc" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Teaching Subject (ಬೋಧನಾ ವಿಷಯ)</label>
+                <input type="text" id="formSubject" placeholder="Mathematics" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+
+              <!-- Important Dates -->
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Date of Birth (ಹುಟ್ಟಿದ ದಿನಾಂಕ)</label>
+                <input type="date" id="formDob" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Date of Joining Service (ಸೇವೆಗೆ ಸೇರಿದ ದಿನ)</label>
+                <input type="date" id="formDojService" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">DOJ This School (ಈ ಶಾಲೆಗೆ ಸೇರಿದ ದಿನ)</label>
+                <input type="date" id="formDojSchool" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+
+              <!-- Bank Accounts & Finance -->
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Bank Name (ಬ್ಯಾಂಕ್ ಹೆಸರು)</label>
+                <input type="text" id="formBankName" placeholder="State Bank of India" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">Account Number (ಖಾತೆ ಸಂಖ್ಯೆ)</label>
+                <input type="text" id="formAccountNo" placeholder="00000000000" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">IFSC Code (ಐ.ಎಫ್.ಎಸ್.ಸಿ. ಸಂಖ್ಯೆ)</label>
+                <input type="text" id="formIfsc" placeholder="SBIN0000000" style="text-transform: uppercase;" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+
+              <!-- Additional Financial IDs -->
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">GPF/PRAN Number</label>
+                <input type="text" id="formGpfPran" placeholder="PRAN-12345" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+              <div>
+                <label class="block text-slate-600 text-xs font-bold mb-1.5">PAN Card Number</label>
+                <input type="text" id="formPan" placeholder="ABCDE1234F" style="text-transform: uppercase;" class="w-full px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs font-medium bg-slate-50/50">
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t">
+              <button type="button" onclick="resetForm(); switchTab('data');" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-xl text-xs font-semibold transition">Cancel / ರದ್ದುಗೊಳಿಸಿ</button>
+              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Save Details / ಮಾಹಿತಿ ಉಳಿಸಿ
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="w-full bg-white border-t border-slate-200 py-2.5 text-center text-xs text-slate-400 mt-auto flex-shrink-0 no-print">
+    <p class="font-semibold">Designed & Developed for <span class="text-slate-700 font-bold">GHPS Marched</span></p>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    const supabaseUrl = "https://gsayvnnnfrrkwdfwocbu.supabase.co";
+    const supabaseKey = "sb_publishable_Q92Byh3WyIwhrsJ0YNKO4w_sqx3tHMS";
+    const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+    window.supabaseClient = supabaseClient;
+
+    let allTeachers = [];
+    let genderChartInstance = null;
+    let designationChartInstance = null;
+
+    // Define column display visibility (Aadhaar, Finance, Dates hidden by default to keep it neat)
+    const columnVisibility = {
+      teacher_id: true,
+      aadhaar: false,
+      gender: true,
+      designation: true,
+      qualification: true,
+      teaching_subject: true,
+      kgid: true,
+      dob: false,
+      doj_service: false,
+      doj_school: false,
+      bank_name: false,
+      account_no: false,
+      ifsc: false,
+      gpf_pran: false,
+      pan: false,
+      contact: true
+    };
+
+    const columnLabels = {
+      teacher_id: "T. ID",
+      aadhaar: "Aadhaar",
+      gender: "Gender",
+      designation: "Designation",
+      qualification: "Qualification",
+      teaching_subject: "Subject",
+      kgid: "KGID",
+      dob: "DOB",
+      doj_service: "DOJ Service",
+      doj_school: "DOJ School",
+      bank_name: "Bank",
+      account_no: "Account No",
+      ifsc: "IFSC",
+      gpf_pran: "GPF/PRAN",
+      pan: "PAN No.",
+      contact: "Contact No."
+    };
+
+    // Time Clock
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12; h = h ? h : 12;
+      m = m < 10 ? '0'+m : m; s = s < 10 ? '0'+s : s;
+      const clockEl = document.getElementById('liveClock');
+      if (clockEl) clockEl.innerText = h + ':' + m + ':' + s + ' ' + ampm;
+      const dateEl = document.getElementById('liveDate');
+      if (dateEl) dateEl.innerText = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', weekday: 'short' });
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    // Accordion sidebar helper functions
+    function toggleAccordion(menuId) {
+      const menu = document.getElementById(menuId);
+      const arrow = document.getElementById(menuId + '-arrow');
+      if (menu.classList.contains('hidden')) {
+        menu.classList.remove('hidden');
+        arrow.classList.add('rotate-90');
+      } else {
+        menu.classList.add('hidden');
+        arrow.classList.remove('rotate-90');
+      }
+    }
+
+    function initSidebar() {
+      const path = window.location.pathname.split('/').pop();
+      if (path === 'dashboard.html' || path === '') {
+        const dashLink = document.getElementById('nav-Dashboard');
+        if (dashLink) dashLink.classList.add('bg-indigo-50', 'text-indigo-800');
+      } else if (path === 'teachers.html') {
+        expandMenu('menu-teachers');
+        highlightSubItem('menu-teachers', 'teachers.html');
+      } else if (path === 'NewAdmission.html') {
+        expandMenu('menu-students');
+        highlightSubItem('menu-students', 'NewAdmission.html');
+      } else if (path === 'NewAdmissionList.html') {
+        expandMenu('menu-students');
+        highlightSubItem('menu-students', 'NewAdmissionList.html');
+      } else if (path === 'StudentList.html') {
+        expandMenu('menu-students');
+        highlightSubItem('menu-students', 'StudentList.html');
+      } else if (path === 'StudentUpdate.html') {
+        expandMenu('menu-students');
+        highlightSubItem('menu-students', 'StudentUpdate.html');
+      } else if (path === 'ApaarModule.html') {
+        expandMenu('menu-students');
+        highlightSubItem('menu-students', 'ApaarModule.html');
+      } else if (path === 'BridgeCourse.html') {
+        expandMenu('menu-academic');
+        highlightSubItem('menu-academic', 'BridgeCourse.html');
+      } else if (path === 'CceAssessmet.html') {
+        expandMenu('menu-academic');
+        highlightSubItem('menu-academic', 'CceAssessmet.html');
+      } else if (path === 'LbaAssessment.html') {
+        expandMenu('menu-academic');
+        highlightSubItem('menu-academic', 'LbaAssessment.html');
+      } else if (path === 'FlnAssessment.html') {
+        expandMenu('menu-academic');
+        highlightSubItem('menu-academic', 'FlnAssessment.html');
+      }
+    }
+
+    function expandMenu(menuId) {
+      const menu = document.getElementById(menuId);
+      const arrow = document.getElementById(menuId + '-arrow');
+      if (menu) menu.classList.remove('hidden');
+      if (arrow) arrow.classList.add('rotate-90');
+    }
+
+    function highlightSubItem(menuId, href) {
+      const menu = document.getElementById(menuId);
+      if (!menu) return;
+      const links = menu.getElementsByTagName('a');
+      for (let link of links) {
+        if (link.getAttribute('href') === href) {
+          link.classList.remove('text-slate-500');
+          link.classList.add('text-indigo-600', 'font-bold');
+        }
+      }
+    }
+
+    // Default column visibility presets
+    const defaultColumnVisibility = {
+      teacher_id: true,
+      aadhaar: false,
+      gender: true,
+      designation: true,
+      qualification: true,
+      teaching_subject: true,
+      kgid: true,
+      dob: false,
+      doj_service: false,
+      doj_school: false,
+      bank_name: false,
+      account_no: false,
+      ifsc: false,
+      gpf_pran: false,
+      pan: false,
+      contact: true
+    };
+
+    function resetColumnDefaults(e) {
+      if (e) e.stopPropagation();
+      for (const col in defaultColumnVisibility) {
+        columnVisibility[col] = defaultColumnVisibility[col];
+      }
+      localStorage.setItem('teachers_column_visibility', JSON.stringify(columnVisibility));
+      renderColumnCheckboxes();
+      updateColumnVisibility();
+    }
+
+    function toggleAllColumns(show, e) {
+      if (e) e.stopPropagation();
+      for (const col in columnVisibility) {
+        columnVisibility[col] = show;
+      }
+      localStorage.setItem('teachers_column_visibility', JSON.stringify(columnVisibility));
+      renderColumnCheckboxes();
+      updateColumnVisibility();
+    }
+
+    // Load Check
+    document.addEventListener("DOMContentLoaded", async function() {
+      try {
+        await initUserAndTheme();
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session) {
+          window.location.href = "index.html";
+          return;
+        }
+
+        // Display name
+        const user = session.user;
+        const liveUserEl = document.getElementById('liveUser'); if (liveUserEl) liveUserEl.innerText = (user.user_metadata && user.user_metadata.name) || user.email;
+
+        // Initialize responsive accordion sidebar
+        initSidebar();
+
+        // Load column visibility from localStorage if exists
+        const savedVisibility = localStorage.getItem('teachers_column_visibility');
+        if (savedVisibility) {
+          try {
+            const parsed = JSON.parse(savedVisibility);
+            for (const key in parsed) {
+              if (key in columnVisibility) {
+                columnVisibility[key] = parsed[key];
+              }
+            }
+          } catch (e) {
+            console.error("Error parsing column visibility from localStorage:", e);
+          }
+        }
+
+        // Render column visibility checkboxes
+        renderColumnCheckboxes();
+
+        // Fetch teachers list
+        await loadTeachers();
+      } catch (err) {
+        alert("Teachers Page Load Error: " + err.message + "\nStack: " + err.stack);
+        console.error("Teachers Page Load Error:", err);
+      }
+    });
+
+    // Render checkbox options for column toggle
+    function renderColumnCheckboxes() {
+      const container = document.getElementById('columnCheckboxesContainer');
+      container.innerHTML = '';
+      
+      for (const col in columnVisibility) {
+        const checked = columnVisibility[col] ? 'checked' : '';
+        const item = document.createElement('label');
+        item.className = 'flex items-center gap-2 cursor-pointer py-0.5 hover:text-emerald-600 transition';
+        item.innerHTML = `
+          <input type="checkbox" data-col-toggle="${col}" ${checked} onchange="toggleColumn('${col}')" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-400">
+          <span>${columnLabels[col]}</span>
+        `;
+        container.appendChild(item);
+      }
+    }
+
+    // Toggle dropdown
+    function toggleColumnDropdown(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('columnDropdownMenu');
+      menu.classList.toggle('hidden');
+    }
+
+    // Hide dropdown on clicking outside
+    document.addEventListener('click', function() {
+      document.getElementById('columnDropdownMenu').classList.add('hidden');
+    });
+
+    // Toggle specific column visibility
+    function toggleColumn(col) {
+      const checkbox = document.querySelector(`input[data-col-toggle="${col}"]`);
+      columnVisibility[col] = checkbox.checked;
+      updateColumnVisibility();
+    }
+
+    // Apply visibility states to DOM elements
+    function updateColumnVisibility() {
+      for (const col in columnVisibility) {
+        const isVisible = columnVisibility[col];
+        const elements = document.querySelectorAll(`[data-col="${col}"]`);
+        elements.forEach(el => {
+          if (isVisible) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
+      }
+    }
+
+    async function handleLogout() {
+      await supabaseClient.auth.signOut();
+      window.location.href = "index.html";
+    }
+
+    // Switch Tabs
+    function switchTab(tab) {
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-data').classList.add('hidden');
+      document.getElementById('view-update').classList.add('hidden');
+
+      document.getElementById('tab-dashboard').classList.remove('active');
+      document.getElementById('tab-data').classList.remove('active');
+      document.getElementById('tab-update').classList.remove('active');
+
+      if (tab === 'dashboard') {
+        document.getElementById('view-dashboard').classList.remove('hidden');
+        document.getElementById('tab-dashboard').classList.add('active');
+        calculateDashboardMetrics();
+      } else if (tab === 'data') {
+        document.getElementById('view-data').classList.remove('hidden');
+        document.getElementById('tab-data').classList.add('active');
+        renderTable(allTeachers);
+      } else if (tab === 'update') {
+        document.getElementById('view-update').classList.remove('hidden');
+        document.getElementById('tab-update').classList.add('active');
+      }
+    }
+
+    // Fetch from Supabase
+    async function loadTeachers() {
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        const schoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id"));
+
+        let query = supabaseClient.from('teachers').select('*');
+        if (schoolId) {
+          query = query.eq('school_id', schoolId);
+        }
+
+        const { data, error } = await query.order('teacher_id', { ascending: true });
+
+        if (error) throw error;
+
+        allTeachers = data || [];
+        calculateDashboardMetrics();
+      } catch (err) {
+        console.error("Error loading teachers:", err);
+      }
+    }
+
+    // Tab 1: Dashboard Calculations & Charts
+    function calculateDashboardMetrics() {
+      const total = allTeachers.length;
+      let male = 0;
+      let female = 0;
+      const roles = new Set();
+
+      allTeachers.forEach(t => {
+        const g = (t.gender || '').toLowerCase();
+        if (g.includes('male') || g.includes('ಗಂಡು')) male++;
+        else if (g.includes('female') || g.includes('ಹೆಣ್ಣು')) female++;
+
+        if (t.designation) roles.add(t.designation);
+      });
+
+      document.getElementById('statTotal').innerText = total;
+      document.getElementById('statMale').innerText = male;
+      document.getElementById('statFemale').innerText = female;
+      document.getElementById('statRoles').innerText = roles.size;
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') {
+        console.warn("Chart.js is not loaded. Skipping chart rendering.");
+        return;
+      }
+      if (genderChartInstance) genderChartInstance.destroy();
+      if (designationChartInstance) designationChartInstance.destroy();
+
+      let male = 0, female = 0, others = 0;
+      const desCounts = {};
+
+      allTeachers.forEach(t => {
+        const g = (t.gender || '').toLowerCase();
+        if (g.includes('male') || g.includes('ಗಂಡು')) male++;
+        else if (g.includes('female') || g.includes('ಹೆಣ್ಣು')) female++;
+        else others++;
+
+        const des = t.designation || 'Unspecified';
+        desCounts[des] = (desCounts[des] || 0) + 1;
+      });
+
+      // Chart 1: Gender Distribution
+      const ctx1 = document.getElementById('genderChart').getContext('2d');
+      genderChartInstance = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: ['ಗಂಡು (Male)', 'ಹೆಣ್ಣು (Female)', 'ಇತರೆ (Others)'],
+          datasets: [{
+            data: [male, female, others],
+            backgroundColor: ['#0284c7', '#ec4899', '#94a3b8'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+
+      // Chart 2: Designation Distribution
+      const labels = Object.keys(desCounts);
+      const data = Object.values(desCounts);
+
+      const ctx2 = document.getElementById('designationChart').getContext('2d');
+      designationChartInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'ಶಿಕ್ಷಕರ ಸಂಖ್ಯೆ (Count)',
+            data: data,
+            backgroundColor: '#4f46e5',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1 }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    let currentSortColumn = '';
+    let currentSortOrder = 'asc';
+
+    function sortTeachers(columnKey) {
+      if (currentSortColumn === columnKey) {
+        currentSortOrder = currentSortOrder === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSortColumn = columnKey;
+        currentSortOrder = 'asc';
+      }
+      
+      const multiplier = currentSortOrder === 'asc' ? 1 : -1;
+      
+      allTeachers.sort((a, b) => {
+        let valA = a[columnKey] || '';
+        let valB = b[columnKey] || '';
+        
+        if (typeof valA === 'number' && typeof valB === 'number') {
+          return (valA - valB) * multiplier;
+        }
+        
+        return valA.toString().localeCompare(valB.toString(), undefined, { sensitivity: 'base', numeric: true }) * multiplier;
+      });
+      
+      filterTable(); 
+    }
+
+    function updateTableHeaderIcons() {
+      const headers = document.querySelectorAll('thead th[onclick]');
+      headers.forEach(th => {
+        const col = th.getAttribute('data-sort-col');
+        let icon = th.querySelector('.sort-icon');
+        if (!icon) {
+          icon = document.createElement('span');
+          icon.className = 'sort-icon ml-1';
+          th.appendChild(icon);
+        }
+        if (currentSortColumn === col) {
+          icon.innerHTML = currentSortOrder === 'asc' ? '<i class="fa-solid fa-sort-up text-indigo-600"></i>' : '<i class="fa-solid fa-sort-down text-indigo-600"></i>';
+        } else {
+          icon.innerHTML = '<i class="fa-solid fa-sort opacity-40"></i>';
+        }
+      });
+    }
+
+    // Tab 2: Render Table (Uses robust UUID matching to fix editing selection bugs)
+    function renderTable(teachers) {
+      const tbody = document.getElementById('teachersTableBody');
+      tbody.innerHTML = '';
+
+      if (teachers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="19" class="text-center py-6 text-slate-400">ಯಾವುದೇ ಶಿಕ್ಷಕರ ವಿವರಗಳು ಕಂಡುಬಂದಿಲ್ಲ. / No records found.</td></tr>';
+        return;
+      }
+
+      teachers.forEach((t, i) => {
+        const uniqueId = t.id || t.kgid || t.teacher_id;
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-slate-50';
+        row.innerHTML = `
+          <td class="py-2.5 px-4 text-center w-10">
+            <input type="checkbox" class="teacher-select-chk rounded border-slate-300 text-emerald-600 focus:ring-emerald-400 cursor-pointer w-4 h-4" data-id="${uniqueId}" onchange="handleRowSelectionChange()">
+          </td>
+          <td class="py-2.5 px-4 text-center font-bold text-slate-400">${i + 1}</td>
+          <td class="py-2.5 px-4 font-semibold text-slate-800" data-col="teacher_id">${t.teacher_id || '-'}</td>
+          <td class="py-2.5 px-4 font-bold text-indigo-700">${t.name || '-'}</td>
+          <td class="py-2.5 px-4" data-col="aadhaar">${t.aadhaar || '-'}</td>
+          <td class="py-2.5 px-4" data-col="gender">${t.gender || '-'}</td>
+          <td class="py-2.5 px-4" data-col="designation">${t.designation || '-'}</td>
+          <td class="py-2.5 px-4" data-col="qualification">${t.qualification || '-'}</td>
+          <td class="py-2.5 px-4 font-semibold text-emerald-700" data-col="teaching_subject">${t.teaching_subject || '-'}</td>
+          <td class="py-2.5 px-4 font-bold" data-col="kgid">${t.kgid || '-'}</td>
+          <td class="py-2.5 px-4" data-col="dob">${t.dob || '-'}</td>
+          <td class="py-2.5 px-4" data-col="doj_service">${t.doj_service || '-'}</td>
+          <td class="py-2.5 px-4" data-col="doj_school">${t.doj_school || '-'}</td>
+          <td class="py-2.5 px-4" data-col="bank_name">${t.bank_name || '-'}</td>
+          <td class="py-2.5 px-4" data-col="account_no">${t.account_no || '-'}</td>
+          <td class="py-2.5 px-4" data-col="ifsc">${t.ifsc || '-'}</td>
+          <td class="py-2.5 px-4" data-col="gpf_pran">${t.gpf_pran || '-'}</td>
+          <td class="py-2.5 px-4" data-col="pan">${t.pan || '-'}</td>
+          <td class="py-2.5 px-4" data-col="contact">${t.contact || '-'}</td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      // Update visibility of the newly rendered rows/headers
+      updateColumnVisibility();
+      updateTableHeaderIcons();
+      
+      // Reset floating action bar state on table rerender
+      const selectAllChk = document.getElementById('selectAllCheckbox');
+      if (selectAllChk) selectAllChk.checked = false;
+      handleRowSelectionChange();
+    }
+
+    // Filter Table Search
+    function filterTable() {
+      const query = document.getElementById('tableSearch').value.toLowerCase();
+      const filtered = allTeachers.filter(t => 
+        (t.name || '').toLowerCase().includes(query) ||
+        (t.teacher_id || '').toLowerCase().includes(query) ||
+        (t.teaching_subject || '').toLowerCase().includes(query) ||
+        (t.designation || '').toLowerCase().includes(query)
+      );
+      renderTable(filtered);
+    }
+
+    // Tab 3: Handle submit (Insert or Update)
+    async function handleTeacherSubmit(e) {
+      e.preventDefault();
+      
+      const recordId = document.getElementById('teacherRecordId').value;
+      
+      const data = {
+        teacher_id: document.getElementById('formTeacherId').value,
+        name: document.getElementById('formName').value,
+        gender: document.getElementById('formGender').value,
+        aadhaar: document.getElementById('formAadhaar').value || null,
+        contact: document.getElementById('formContact').value,
+        kgid: document.getElementById('formKgid').value || null,
+        designation: document.getElementById('formDesignation').value || null,
+        qualification: document.getElementById('formQualification').value || null,
+        teaching_subject: document.getElementById('formSubject').value || null,
+        dob: document.getElementById('formDob').value || null,
+        doj_service: document.getElementById('formDojService').value || null,
+        doj_school: document.getElementById('formDojSchool').value || null,
+        bank_name: document.getElementById('formBankName').value || null,
+        account_no: document.getElementById('formAccountNo').value || null,
+        ifsc: document.getElementById('formIfsc').value.toUpperCase() || null,
+        gpf_pran: document.getElementById('formGpfPran').value || null,
+        pan: document.getElementById('formPan').value.toUpperCase() || null
+      };
+
+      try {
+        let resultError = null;
+
+        // Fetch user session to set school_id on database mutation
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session && session.user) {
+          data.school_id = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id")) || null;
+        }
+
+        if (recordId) {
+          // Update
+          let query = supabaseClient.from('teachers').update(data);
+          
+          // Match by the stored unique key type
+          const original = allTeachers.find(item => item.id === recordId || item.kgid === recordId || item.teacher_id === recordId);
+          if (original && original.id) {
+            query = query.eq('id', original.id);
+          } else if (original && original.kgid) {
+            query = query.eq('kgid', original.kgid);
+          } else {
+            query = query.eq('teacher_id', recordId);
+          }
+          const { error } = await query;
+          resultError = error;
+        } else {
+          // Insert
+          const { error } = await supabaseClient
+            .from('teachers')
+            .insert(data);
+          resultError = error;
+        }
+
+        if (resultError) throw resultError;
+
+        alert("ಶಿಕ್ಷಕರ ವಿವರಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ! / Saved successfully!");
+        resetForm();
+        await loadTeachers();
+        switchTab('data');
+
+      } catch (err) {
+        alert("ಮಾಹಿತಿ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: " + err.message);
+      }
+    }
+
+    // Edit trigger using robust database identifier (fixes undefined values populating)
+    function editTeacher(id) {
+      const t = allTeachers.find(item => item.id === id || item.kgid === id || item.teacher_id === id);
+      if (!t) return;
+
+      // Unique record ID mapping for update queries
+      document.getElementById('teacherRecordId').value = t.id || t.kgid || t.teacher_id;
+      
+      // Populate text boxes
+      document.getElementById('formTeacherId').value = t.teacher_id || '';
+      document.getElementById('formName').value = t.name || '';
+      
+      // Normalize gender selection
+      const genderVal = (t.gender || '').toLowerCase();
+      if (genderVal.includes('female') || genderVal.includes('ಹೆಣ್ಣು')) {
+        document.getElementById('formGender').value = 'ಹೆಣ್ಣು (Female)';
+      } else {
+        document.getElementById('formGender').value = 'ಗಂಡು (Male)';
+      }
+
+      document.getElementById('formAadhaar').value = t.aadhaar || '';
+      document.getElementById('formContact').value = t.contact || '';
+      document.getElementById('formKgid').value = t.kgid || '';
+      document.getElementById('formDesignation').value = t.designation || '';
+      document.getElementById('formQualification').value = t.qualification || '';
+      document.getElementById('formSubject').value = t.teaching_subject || '';
+      document.getElementById('formDob').value = t.dob || '';
+      document.getElementById('formDojService').value = t.doj_service || '';
+      document.getElementById('formDojSchool').value = t.doj_school || '';
+      document.getElementById('formBankName').value = t.bank_name || '';
+      document.getElementById('formAccountNo').value = t.account_no || '';
+      document.getElementById('formIfsc').value = t.ifsc || '';
+      document.getElementById('formGpfPran').value = t.gpf_pran || '';
+      document.getElementById('formPan').value = t.pan || '';
+
+      document.getElementById('formModeTitle').innerHTML = "📝 ಶಿಕ್ಷಕರ ವಿವರಗಳನ್ನು ಮಾರ್ಪಡಿಸಿ / Edit Teacher Details";
+      switchTab('update');
+    }
+
+    // Delete trigger using robust database identifier
+    async function deleteTeacher(id) {
+      const t = allTeachers.find(item => item.id === id || item.kgid === id || item.teacher_id === id);
+      if (!t) return;
+
+      if (!confirm(`ಖಂಡಿತವಾಗಿಯೂ ಶಿಕ್ಷಕರು "${t.name || t.kgid || ''}" ವಿವರಗಳನ್ನು ಅಳಿಸಲು ಬಯಸುವಿರಾ? / Are you sure you want to delete this teacher?`)) {
+        return;
+      }
+
+      try {
+        let query = supabaseClient.from('teachers').delete();
+        if (t.id) {
+          query = query.eq('id', t.id);
+        } else if (t.kgid) {
+          query = query.eq('kgid', t.kgid);
+        } else {
+          query = query.eq('teacher_id', t.teacher_id);
+        }
+
+        const { error } = await query;
+        if (error) throw error;
+
+        alert("ವಿವರಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಅಳಿಸಲಾಗಿದೆ. / Deleted successfully.");
+        await loadTeachers();
+        if (document.getElementById('tab-data').classList.contains('active')) {
+          renderTable(allTeachers);
+        } else {
+          calculateDashboardMetrics();
+        }
+      } catch (err) {
+        alert("ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: " + err.message);
+      }
+    }
+
+    // Clear form
+    function resetForm() {
+      document.getElementById('teacherForm').reset();
+      document.getElementById('teacherRecordId').value = '';
+      document.getElementById('formModeTitle').innerHTML = "➕ ಹೊಸ ಶಿಕ್ಷಕರ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ / Add New Teacher";
+    }
+
+    // Export Excel using SheetJS
+    function exportToExcel() {
+      if (allTeachers.length === 0) {
+        alert("ರಫ್ತು ಮಾಡಲು ಯಾವುದೇ ಡೇಟಾ ಇಲ್ಲ! / No data to export!");
+        return;
+      }
+
+      const rows = allTeachers.map((t, idx) => ({
+        "SL.NO.": idx + 1,
+        "T. ID": t.teacher_id || "",
+        "TEACHER": t.name || "",
+        "ADHAR NO.": t.aadhaar || "",
+        "GENDER": t.gender || "",
+        "DESIGNATION": t.designation || "",
+        "QUALIFICATION": t.qualification || "",
+        "TEACHING SUBJECT": t.teaching_subject || "",
+        "KGID": t.kgid || "",
+        "DOB": t.dob || "",
+        "DOJ": t.doj_service || "",
+        "DOJ THIS SCHOOL": t.doj_school || "",
+        "BANK": t.bank_name || "",
+        "ACCOUNT NO": t.account_no || "",
+        "IFSC": t.ifsc || "",
+        "GPF/PRAN NO.": t.gpf_pran || "",
+        "PAN NO.": t.pan || "",
+        "CONTACT NO.": t.contact || ""
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Teachers");
+      XLSX.writeFile(workbook, "GHPS_Marched_Teachers_List.xlsx");
+    }
+
+    function downloadExcelTemplate() {
+      const headers = [
+        "Teacher ID", "Teacher Name", "Gender", "Designation", "Qualification", "Teaching Subject",
+        "KGID", "Aadhaar No", "DOB (YYYY-MM-DD)", "DOJ Service", "DOJ School", "Bank Name",
+        "Account No", "IFSC", "GPF/PRAN No", "PAN No", "Contact No"
+      ];
+      const sampleRow = [
+        "TCH001", "Ramesh Kumar", "Male", "Assistant Teacher", "B.Sc, B.Ed", "Mathematics",
+        "1234567", "123456789012", "1985-05-15", "2010-06-01", "2015-08-10", "State Bank of India",
+        "12345678901", "SBIN0001234", "PRAN123456", "ABCDE1234F", "9876543210"
+      ];
+      const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
+      ws['!cols'] = headers.map(h => ({ wch: 18 }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Teachers_Template");
+      XLSX.writeFile(wb, "GHPS_Teachers_Template.xlsx");
+    }
+
+    function downloadCSVTemplate() {
+      downloadExcelTemplate();
+    }
+
+    function exportToCSV() {
+      exportToExcel();
+    }
+
+    async function handleCSVUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const data = e.target.result;
+          const workbook = XLSX.read(data, { type: 'binary' });
+          const firstSheet = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[firstSheet];
+          const json = XLSX.utils.sheet_to_json(sheet);
+          
+          if (json.length === 0) {
+            alert('CSV file is empty.');
+            return;
+          }
+          
+          const { data: { session } } = await supabaseClient.auth.getSession();
+          const schoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id"));
+          
+          const upsertPayloads = [];
+          
+          json.forEach(row => {
+            const kgid = (row['KGID'] || '').toString().trim();
+            const teacher_id = (row['T. ID'] || row['Teacher ID'] || '').toString().trim();
+            const name = (row['TEACHER'] || row['Teacher Name'] || row['Name'] || '').toString().trim();
+            
+            if (!kgid && !teacher_id && !name) return;
+            
+            let original = null;
+            if (kgid) {
+              original = allTeachers.find(t => t.kgid === kgid);
+            } else if (teacher_id) {
+              original = allTeachers.find(t => t.teacher_id === teacher_id);
+            } else if (name) {
+              original = allTeachers.find(t => t.name === name);
+            }
+            
+            const payload = {
+              school_id: schoolId,
+              teacher_id: teacher_id || null,
+              name: name || null,
+              aadhaar: (row['ADHAR NO.'] || row['Aadhaar'] || '').toString().trim() || null,
+              gender: (row['GENDER'] || row['Gender'] || '').toString().trim() || null,
+              designation: (row['DESIGNATION'] || row['Designation'] || '').toString().trim() || null,
+              qualification: (row['QUALIFICATION'] || row['Qualification'] || '').toString().trim() || null,
+              teaching_subject: (row['TEACHING SUBJECT'] || row['Teaching Subject'] || '').toString().trim() || null,
+              kgid: kgid || null,
+              dob: (row['DOB'] || '').toString().trim() || null,
+              doj_service: (row['DOJ'] || row['DOJ Service'] || '').toString().trim() || null,
+              doj_school: (row['DOJ THIS SCHOOL'] || row['DOJ School'] || '').toString().trim() || null,
+              bank_name: (row['BANK'] || row['Bank Name'] || '').toString().trim() || null,
+              account_no: (row['ACCOUNT NO'] || row['Account No'] || '').toString().trim() || null,
+              ifsc: (row['IFSC'] || '').toString().trim() || null,
+              gpf_pran: (row['GPF/PRAN NO.'] || row['GPF/PRAN'] || '').toString().trim() || null,
+              pan: (row['PAN NO.'] || row['PAN'] || '').toString().trim() || null,
+              contact: (row['CONTACT NO.'] || row['Contact'] || '').toString().trim() || null,
+            };
+            
+            if (original && original.id) {
+              payload.id = original.id;
+            }
+            
+            upsertPayloads.push(payload);
+          });
+          
+          if (upsertPayloads.length > 0) {
+            const { error } = await supabaseClient.from('teachers').upsert(upsertPayloads);
+            if (error) throw error;
+            
+            await loadTeachers();
+            alert(`ಯಶಸ್ವಿಯಾಗಿ ${upsertPayloads.length} ಶಿಕ್ಷಕರ ವಿವರಗಳನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ!\nSuccessfully updated data for ${upsertPayloads.length} teachers.`);
+          } else {
+            alert("ಯಾವುದೇ ಬದಲಾವಣೆ ಕಂಡುಬಂದಿಲ್ಲ.\nNo changes detected.");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("CSV ಅಪ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ: " + err.message);
+        }
+      };
+      reader.readAsBinaryString(file);
+      event.target.value = '';
+    }
+
+    // Print Report
+    function printReport() {
+      window.openPrintDrawer({
+        tableId: 'teacher-table',
+        title: '\u0CB6\u0CBF\u0C95\u0CCD\u0CB7\u0C95\u0CB0\u0020\u0CB5\u0CBF\u0CB5\u0CB0\u0C97\u0CB3\u0020\u0CB5\u0CB0\u0CA6\u0CBF / Teachers Information Report',
+        type: 'teachers',
+        class: '',
+        exam: '',
+        subject: '',
+        students: []
+      });
+    }
+
+    function exportToPdf() {
+      printReport();
+    }
+  
+    // Sidebar & Theme helpers
+    
+
+    function changeTheme(themeName) {
+      document.body.setAttribute('data-theme', themeName);
+      localStorage.setItem('portal_theme', themeName);
+    }
+
+    async function initUserAndTheme() {
+      // 1. Theme
+      const savedTheme = localStorage.getItem('portal_theme') || 'light';
+      document.body.setAttribute('data-theme', savedTheme);
+      const selector = document.getElementById('themeSelector');
+      if (selector) selector.value = savedTheme;
+
+
+
+      // 3. User info
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+          const user = session.user;
+          const headerUser = document.getElementById('headerUser');
+
+          // Fetch user profile from database to check for name and developer role
+          const { data: profile } = await supabaseClient
+            .from('profiles')
+            .select('name, role')
+            .eq('id', user.id)
+            .maybeSingle();
+
+          const name = profile?.name || user.user_metadata?.name || user.email;
+          if (headerUser) headerUser.innerText = name;
+
+          if (profile && profile.role === 'developer') {
+            if (headerUser) headerUser.innerHTML = `<span class="bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 px-2 py-0.5 rounded text-[10px] font-bold mr-1.5 uppercase">Dev</span>${name}`;
+            
+            const sidebarNav = document.getElementById('sidebarNav');
+            if (sidebarNav && !document.getElementById('nav-DeveloperConsole')) {
+              const devLink = document.createElement('a');
+              devLink.href = "developer.html";
+              devLink.id = "nav-DeveloperConsole";
+              devLink.className = "flex items-center gap-2 px-3 py-2.5 rounded-xl font-bold text-indigo-600 hover:bg-indigo-50 transition border border-indigo-200/50 bg-indigo-50/30";
+              devLink.innerHTML = `<i class="fa-solid fa-screwdriver-wrench text-indigo-600 text-sm w-5 text-center"></i> <span class="sidebar-text">Developer Console</span>`;
+              sidebarNav.insertBefore(devLink, sidebarNav.firstChild);
+            }
+          }
+
+          // Fetch school details and apply dynamically to DOM
+          let schoolNameEn = localStorage.getItem('school_name_en');
+          let schoolNameKn = localStorage.getItem('school_name_kn');
+          
+          if (!schoolNameEn && (user.user_metadata?.school_id || localStorage.getItem("school_id"))) {
+            try {
+              const { data: school } = await supabaseClient
+                .from('schools')
+                .select('school_name_en, school_name_kn')
+                .eq('id', user.user_metadata.school_id)
+                .single();
+              if (school) {
+                schoolNameEn = school.school_name_en || '';
+                schoolNameKn = school.school_name_kn || '';
+                localStorage.setItem('school_name_en', schoolNameEn);
+                localStorage.setItem('school_name_kn', schoolNameKn);
+              }
+            } catch (schErr) {
+              console.error("Failed to load school details inside initUserAndTheme:", schErr);
+            }
+          }
+
+          if (schoolNameEn) {
+            // Replace hardcoded English school name in text nodes
+            const walkerEn = document.createTreeWalker(
+              document.body,
+              NodeFilter.SHOW_TEXT,
+              null,
+              false
+            );
+            let nodeEn;
+            while (nodeEn = walkerEn.nextNode()) {
+              const val = nodeEn.nodeValue;
+              if (val.includes("Government Higher Primary School, Marched")) {
+                nodeEn.nodeValue = val.replace(/Government Higher Primary School, Marched/g, schoolNameEn);
+              } else if (val.includes("GOVERNMENT HIGHER PRIMARY SCHOOL, MARCHED")) {
+                nodeEn.nodeValue = val.replace(/GOVERNMENT HIGHER PRIMARY SCHOOL, MARCHED/g, schoolNameEn.toUpperCase());
+              } else if (val.includes("GHPS MARCHED")) {
+                nodeEn.nodeValue = val.replace(/GHPS MARCHED/g, schoolNameEn.toUpperCase());
+              } else if (val.includes("GHPS Marched")) {
+                nodeEn.nodeValue = val.replace(/GHPS Marched/g, schoolNameEn);
+              }
+            }
+
+            if (schoolNameKn) {
+              // Replace hardcoded Kannada school name in text nodes
+              const walkerKn = document.createTreeWalker(
+                document.body,
+                NodeFilter.SHOW_TEXT,
+                null,
+                false
+              );
+              let nodeKn;
+              while (nodeKn = walkerKn.nextNode()) {
+                const val = nodeKn.nodeValue;
+                if (val.includes("ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್")) {
+                  nodeKn.nodeValue = val.replace(/ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್/g, schoolNameKn);
+                } else if (val.includes("ಜಿ.ಹೆಚ್.ಪಿ.ಎಸ್. ಮರ್ಚೆಡ್")) {
+                  nodeKn.nodeValue = val.replace(/ಜಿ.ಹೆಚ್.ಪಿ.ಎಸ್. ಮರ್ಚೆಡ್/g, schoolNameKn);
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Error loading user session for header:", e);
+      }
+    }
+
+    // New Checkbox Selection & Modal functions for selection upgrade
+    function getSelectedTeacherIds() {
+      const checked = document.querySelectorAll('.teacher-select-chk:checked');
+      return Array.from(checked).map(chk => chk.getAttribute('data-id'));
+    }
+
+    window.handleRowSelectionChange = function() {
+      const ids = getSelectedTeacherIds();
+      const count = ids.length;
+      
+      const badge = document.getElementById('selectedCountBadge');
+      if (badge) badge.innerText = count;
+      
+      const allChks = document.querySelectorAll('.teacher-select-chk');
+      const selectAllChk = document.getElementById('selectAllCheckbox');
+      if (selectAllChk) {
+        selectAllChk.checked = (allChks.length > 0 && count === allChks.length);
+      }
+      
+      const bar = document.getElementById('floatingActionBar');
+      if (bar) {
+        if (count > 0) {
+          bar.classList.remove('translate-y-28', 'opacity-0');
+          bar.classList.add('translate-y-0', 'opacity-100');
+        } else {
+          bar.classList.remove('translate-y-0', 'opacity-100');
+          bar.classList.add('translate-y-28', 'opacity-0');
+        }
+      }
+      
+      const floatBtnView = document.getElementById('floatBtnView');
+      const floatBtnEdit = document.getElementById('floatBtnEdit');
+      
+      if (count === 1) {
+        if (floatBtnView) {
+          floatBtnView.disabled = false;
+          floatBtnView.classList.remove('opacity-45', 'cursor-not-allowed');
+        }
+        if (floatBtnEdit) {
+          floatBtnEdit.disabled = false;
+          floatBtnEdit.classList.remove('opacity-45', 'cursor-not-allowed');
+        }
+      } else {
+        if (floatBtnView) {
+          floatBtnView.disabled = true;
+          floatBtnView.classList.add('opacity-45', 'cursor-not-allowed');
+        }
+        if (floatBtnEdit) {
+          floatBtnEdit.disabled = true;
+          floatBtnEdit.classList.add('opacity-45', 'cursor-not-allowed');
+        }
+      }
+    };
+
+    window.toggleSelectAll = function(master) {
+      const allChks = document.querySelectorAll('.teacher-select-chk');
+      allChks.forEach(chk => {
+        chk.checked = master.checked;
+      });
+      handleRowSelectionChange();
+    };
+
+    let activeViewTeacherId = null;
+    window.viewSelectedTeacher = function() {
+      const ids = getSelectedTeacherIds();
+      if (ids.length !== 1) return;
+      
+      const teacherId = ids[0];
+      const t = allTeachers.find(item => item.id === teacherId || item.kgid === teacherId || item.teacher_id === teacherId);
+      if (!t) return;
+      
+      activeViewTeacherId = teacherId;
+      
+      document.getElementById('modalTeacherName').innerText = t.name || '-';
+      
+      const genderBadge = document.getElementById('modalTeacherGenderBadge');
+      genderBadge.innerText = t.gender || '-';
+      const isFemale = (t.gender || '').toLowerCase().includes('female') || (t.gender || '').toLowerCase().includes('ಹೆಣ್ಣು');
+      if (isFemale) {
+        genderBadge.className = "text-[9px] bg-pink-50 text-pink-700 border border-pink-200 px-2 py-0.5 rounded-full font-bold";
+        document.getElementById('modalGenderIcon').innerText = "👩";
+        document.getElementById('modalGenderIcon').className = "w-12 h-12 bg-gradient-to-tr from-pink-600 to-pink-400 text-white rounded-2xl flex items-center justify-center text-xl font-bold shadow-md";
+      } else {
+        genderBadge.className = "text-[9px] bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-full font-bold";
+        document.getElementById('modalGenderIcon').innerText = "👨";
+        document.getElementById('modalGenderIcon').className = "w-12 h-12 bg-gradient-to-tr from-sky-600 to-sky-400 text-white rounded-2xl flex items-center justify-center text-xl font-bold shadow-md";
+      }
+      
+      document.getElementById('modalTeacherDesignation').innerText = t.designation || '-';
+      document.getElementById('modalValId').innerText = t.teacher_id || '-';
+      document.getElementById('modalValDob').innerText = t.dob || '-';
+      document.getElementById('modalValContact').innerText = t.contact || '-';
+      document.getElementById('modalValAadhaar').innerText = t.aadhaar || '-';
+      document.getElementById('modalValQual').innerText = t.qualification || '-';
+      document.getElementById('modalValSubject').innerText = t.teaching_subject || '-';
+      document.getElementById('modalValDojService').innerText = t.doj_service || '-';
+      document.getElementById('modalValDojSchool').innerText = t.doj_school || '-';
+      document.getElementById('modalValKgid').innerText = t.kgid || '-';
+      document.getElementById('modalValBankAcc').innerText = (t.bank_name || '') + (t.account_no ? ` / A.C: ${t.account_no}` : '');
+      document.getElementById('modalValIfsc').innerText = t.ifsc || '-';
+      document.getElementById('modalValGpf').innerText = t.gpf_pran || '-';
+      document.getElementById('modalValPan').innerText = t.pan || '-';
+      
+      document.getElementById('teacherProfileModal').classList.remove('hidden');
+    };
+
+    window.closeProfileModal = function() {
+      document.getElementById('teacherProfileModal').classList.add('hidden');
+      activeViewTeacherId = null;
+    };
+
+    window.editSelectedTeacher = function() {
+      const ids = getSelectedTeacherIds();
+      if (ids.length !== 1) return;
+      editTeacher(ids[0]);
+    };
+
+    window.printSelectedProfiles = function(isPdf = false) {
+      const ids = getSelectedTeacherIds();
+      if (ids.length === 0) return;
+      
+      const printWindow = window.open('', '_blank');
+      
+      const schoolNameEn = localStorage.getItem('school_name_en') || 'Government Higher Primary School, Marched';
+      const schoolNameKn = localStorage.getItem('school_name_kn') || 'ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್';
+
+      printWindow.document.write(`
+        <html>
+        <head>
+          <title>Teacher Profile Print</title>
+          <style>
+            @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700&display=swap');
+            body { font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif; padding: 40px; color: #0f172a; background-color: #ffffff; }
+            .profile-card {
+              border: 1px solid #e2e8f0;
+              border-radius: 24px;
+              padding: 30px;
+              margin-bottom: 40px;
+              box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.02);
+              page-break-after: always;
+            }
+            .profile-card:last-child {
+              page-break-after: avoid !important;
+            }
+            .header-bar {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              border-bottom: 1px solid #e2e8f0;
+              padding-bottom: 20px;
+              margin-bottom: 24px;
+            }
+            .avatar-icon {
+              width: 48px;
+              height: 48px;
+              color: #ffffff;
+              border-radius: 16px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 20px;
+              font-weight: bold;
+              box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            }
+            .avatar-male {
+              background: linear-gradient(135deg, #0284c7, #0ea5e9);
+            }
+            .avatar-female {
+              background: linear-gradient(135deg, #ec4899, #f43f5e);
+            }
+            .gender-badge {
+              font-size: 9px;
+              padding: 2px 8px;
+              border-radius: 99px;
+              font-weight: bold;
+              border: 1px solid;
+              margin-left: 8px;
+            }
+            .badge-male {
+              background: #f0f9ff;
+              color: #0284c7;
+              border-color: #bae6fd;
+            }
+            .badge-female {
+              background: #fdf2f8;
+              color: #db2777;
+              border-color: #fbcfe8;
+            }
+            .cols-container {
+              display: flex;
+              justify-content: space-between;
+              gap: 20px;
+              width: 100%;
+            }
+            .detail-col {
+              flex: 1;
+              min-width: 0;
+              border: 1px solid #f1f5f9;
+              border-radius: 16px;
+              padding: 20px;
+              background: #fafafa;
+            }
+            .col-title {
+              font-size: 11px;
+              font-weight: 800;
+              border-bottom: 1px solid #e2e8f0;
+              padding-bottom: 8px;
+              margin: 0 0 12px 0;
+              text-transform: uppercase;
+              letter-spacing: 0.05em;
+              display: flex;
+              align-items: center;
+              gap: 6px;
+            }
+            .title-personal { color: #059669; }
+            .title-academic { color: #4f46e5; }
+            .title-financial { color: #d97706; }
+            .data-item {
+              margin-bottom: 10px;
+            }
+            .data-label {
+              display: block;
+              font-size: 9px;
+              color: #94a3b8;
+              font-weight: bold;
+              text-transform: uppercase;
+            }
+            .data-value {
+              font-size: 11px;
+              color: #334155;
+              font-weight: 600;
+            }
+            .data-value-mono {
+              font-family: monospace;
+            }
+            .data-value-highlight {
+              color: #4f46e5;
+              font-weight: 700;
+            }
+            .footer-sigs {
+              display: flex;
+              justify-content: space-between;
+              margin-top: 40px;
+              padding: 0 10px;
+            }
+            .sig-line {
+              border-top: 1px solid #94a3b8;
+              width: 200px;
+              text-align: center;
+              padding-top: 8px;
+              font-size: 10px;
+              font-weight: bold;
+              color: #64748b;
+              text-transform: uppercase;
+            }
+          </style>
+        </head>
+        <body>
+          <div style="text-align: center; margin-bottom: 30px; border-bottom: 3px double #cbd5e1; padding-bottom: 15px;">
+            <h2 style="margin: 0; font-size: 18px; text-transform: uppercase;">${schoolNameEn}</h2>
+            <h3 style="margin: 5px 0 0 0; font-size: 12px; font-weight: normal; color: #475569;">${schoolNameKn}</h3>
+            <p style="margin: 3px 0 0 0; font-size: 10px; font-weight: bold; color: #94a3b8;">ಶಿಕ್ಷಕರ ವಿವರಗಳ ಪರಿಚಯ ಪತ್ರ / Teacher Profile Document</p>
+          </div>
+      `);
+      
+      ids.forEach(id => {
+        const t = allTeachers.find(item => item.id === id || item.kgid === id || item.teacher_id === id);
+        if (!t) return;
+        
+        const isFemale = (t.gender || '').toLowerCase().includes('female') || (t.gender || '').toLowerCase().includes('ಹೆಣ್ಣು');
+        
+        printWindow.document.write(`
+          <div class="profile-card">
+            <!-- Header -->
+            <div class="header-bar">
+              <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="avatar-icon ${isFemale ? 'avatar-female' : 'avatar-male'}">
+                  ${isFemale ? '👩' : '👨'}
+                </div>
+                <div>
+                  <h2 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center;">
+                    ${t.name || '-'}
+                    <span class="gender-badge ${isFemale ? 'badge-female' : 'badge-male'}">
+                      ${t.gender || '-'}
+                    </span>
+                  </h2>
+                  <p style="font-size: 12px; color: #64748b; font-weight: 600; margin: 4px 0 0 0;">${t.designation || 'Assistant Teacher'}</p>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-size: 10px; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; padding: 4px 12px; border-radius: 99px; font-weight: bold; font-family: monospace;">
+                  ID: ${t.teacher_id || '-'}
+                </span>
+              </div>
+            </div>
+            
+            <!-- Cols Container -->
+            <div class="cols-container">
+              <!-- Personal Details -->
+              <div class="detail-col">
+                <h4 class="col-title title-personal">👤 Personal Details</h4>
+                <div class="data-item">
+                  <span class="data-label">Date of Birth / ಜನ್ಮ ದಿನಾಂಕ</span>
+                  <span class="data-value">${t.dob || '-'}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Contact / ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</span>
+                  <span class="data-value data-value-mono">${t.contact || '-'}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Aadhaar No / ಆಧಾರ್ ಸಂಖ್ಯೆ</span>
+                  <span class="data-value data-value-mono">${t.aadhaar || '-'}</span>
+                </div>
+              </div>
+              
+              <!-- Academic Details -->
+              <div class="detail-col">
+                <h4 class="col-title title-academic">🎓 Academic Details</h4>
+                <div class="data-item">
+                  <span class="data-label">Qualification / ವಿದ್ಯಾರ್ಹತೆ</span>
+                  <span class="data-value">${t.qualification || '-'}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Teaching Subject / ಬೋಧನಾ ವಿಷಯ</span>
+                  <span class="data-value data-value-highlight">${t.teaching_subject || '-'}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">DOJ Service / ಸೇವೆಗೆ ಸೇರಿದ ದಿನ</span>
+                  <span class="data-value">${t.doj_service || '-'}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">DOJ School / ಈ ಶಾಲೆಗೆ ಸೇರಿದ ದಿನ</span>
+                  <span class="data-value">${t.doj_school || '-'}</span>
+                </div>
+              </div>
+              
+              <!-- Financial Details -->
+              <div class="detail-col">
+                <h4 class="col-title title-financial">💼 Financial Details</h4>
+                <div class="data-item">
+                  <span class="data-label">KGID / ಕೆಜಿಐಡಿ</span>
+                  <span class="data-value data-value-mono">${t.kgid || '-'}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Bank Name / ಬ್ಯಾಂಕ್</span>
+                  <span class="data-value">${(t.bank_name || '') + (t.account_no ? ` / A.C: ${t.account_no}` : '')}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">IFSC Code / ಐಎಫ್ಎಸ್‌ಸಿ</span>
+                  <span class="data-value data-value-mono">${t.ifsc || '-'}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">GPF/PRAN / ಜಿಪಿಎಫ್</span>
+                  <span class="data-value data-value-mono">${t.gpf_pran || '-'}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">PAN Number / ಪ್ಯಾನ್ ಕಾರ್ಡ್</span>
+                  <span class="data-value data-value-mono">${t.pan || '-'}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="footer-sigs">
+              <div class="sig-line">Prepared By</div>
+              <div class="sig-line">Head Master Signature (GHPS Marched)</div>
+            </div>
+          </div>
+        `);
+      });
+      
+      printWindow.document.write(`
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.focus();
+        if (isPdf) {
+          alert("To download as a high-quality PDF:\n1. In the print dialog, set 'Destination' to 'Save as PDF'.\n2. Click 'Save'.\n\nಪಿಡಿಎಫ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು:\n1. ಪ್ರಿಂಟ್ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ 'Destination' ಅನ್ನು 'Save as PDF' ಎಂದು ಆಯ್ಕೆ ಮಾಡಿ.\n2. 'Save' ಕ್ಲಿಕ್ ಮಾಡಿ.");
+        }
+        printWindow.print();
+        printWindow.close();
+      }, 500);
+    };
+
+    window.exportSelectedProfilesPdf = function() {
+      window.printSelectedProfiles(true);
+    };
+
+    window.printSingleProfileFromModal = function() {
+      if (!activeViewTeacherId) return;
+      const originalChecked = getSelectedTeacherIds();
+      
+      const allChks = document.querySelectorAll('.teacher-select-chk');
+      allChks.forEach(chk => {
+        chk.checked = (chk.getAttribute('data-id') === activeViewTeacherId);
+      });
+      
+      printSelectedProfiles();
+      
+      allChks.forEach(chk => {
+        chk.checked = originalChecked.includes(chk.getAttribute('data-id'));
+      });
+    };
+
+    window.exportSingleProfilePdfFromModal = function() {
+      if (!activeViewTeacherId) return;
+      const originalChecked = getSelectedTeacherIds();
+      
+      const allChks = document.querySelectorAll('.teacher-select-chk');
+      allChks.forEach(chk => {
+        chk.checked = (chk.getAttribute('data-id') === activeViewTeacherId);
+      });
+      
+      exportSelectedProfilesPdf();
+      
+      allChks.forEach(chk => {
+        chk.checked = originalChecked.includes(chk.getAttribute('data-id'));
+      });
+    };
+
+    window.deleteSelectedTeachers = async function() {
+      const ids = getSelectedTeacherIds();
+      if (ids.length === 0) return;
+      
+      const names = ids.map(id => {
+        const t = allTeachers.find(item => item.id === id || item.kgid === id || item.teacher_id === id);
+        return t ? t.name : '';
+      }).filter(n => n !== '').join(', ');
+      
+      if (!confirm(`ಖಂಡಿತವಾಗಿಯೂ ಈ ಕೆಳಗಿನ ${ids.length} ಶಿಕ್ಷಕರ ವಿವರಗಳನ್ನು ಅಳಿಸಲು ಬಯಸುವಿರಾ?\nAre you sure you want to delete these ${ids.length} teachers: ${names}?`)) {
+        return;
+      }
+      
+      try {
+        const dbIds = [];
+        const kgids = [];
+        const tids = [];
+        
+        ids.forEach(id => {
+          const t = allTeachers.find(item => item.id === id || item.kgid === id || item.teacher_id === id);
+          if (t) {
+            if (t.id) dbIds.push(t.id);
+            else if (t.kgid) kgids.push(t.kgid);
+            else if (t.teacher_id) tids.push(t.teacher_id);
+          }
+        });
+        
+        if (dbIds.length > 0) {
+          const { error } = await supabaseClient.from('teachers').delete().in('id', dbIds);
+          if (error) throw error;
+        }
+        if (kgids.length > 0) {
+          const { error } = await supabaseClient.from('teachers').delete().in('kgid', kgids);
+          if (error) throw error;
+        }
+        if (tids.length > 0) {
+          const { error } = await supabaseClient.from('teachers').delete().in('teacher_id', tids);
+          if (error) throw error;
+        }
+        
+        alert("ವಿವರಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಅಳಿಸಲಾಗಿದೆ. / Deleted successfully.");
+        
+        const selectAllChk = document.getElementById('selectAllCheckbox');
+        if (selectAllChk) selectAllChk.checked = false;
+        
+        await loadTeachers();
+        handleRowSelectionChange();
+      } catch (err) {
+        alert("ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: " + err.message);
+      }
+    };
+  </script>
+
+  <!-- Floating Action Bar -->
+  <div id="floatingActionBar" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 px-6 py-4 rounded-3xl shadow-2xl flex items-center justify-between gap-6 transition-all duration-300 transform translate-y-28 opacity-0 z-[90] min-w-[320px] sm:min-w-[500px]">
+    <div class="flex items-center gap-2">
+      <span class="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-extrabold text-sm" id="selectedCountBadge">0</span>
+      <span class="text-xs font-bold text-slate-700 dark:text-slate-200">ಶಿಕ್ಷಕರನ್ನು ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ / Selected</span>
+    </div>
+    <div class="h-6 w-px bg-slate-200 dark:bg-slate-700"></div>
+    <div class="flex items-center gap-2">
+      <button id="floatBtnView" onclick="viewSelectedTeacher()" title="ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ / View Profile" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 p-2.5 rounded-xl transition cursor-pointer border-0 flex items-center justify-center gap-1.5 font-bold text-xs">
+        <i class="fa-solid fa-eye text-emerald-600 text-sm"></i> <span class="hidden sm:inline">View</span>
+      </button>
+      <button id="floatBtnEdit" onclick="editSelectedTeacher()" title="ಮಾರ್ಪಡಿಸಿ / Edit Teacher" class="bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 p-2.5 rounded-xl transition cursor-pointer border-0 flex items-center justify-center gap-1.5 font-bold text-xs">
+        <i class="fa-solid fa-pen text-indigo-600 text-sm"></i> <span class="hidden sm:inline">Edit</span>
+      </button>
+      <button id="floatBtnPrint" onclick="printSelectedProfiles()" title="ಪ್ರಿಂಟ್ ಮಾಡಿ / Print Profile" class="bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/60 text-amber-700 dark:text-amber-300 p-2.5 rounded-xl transition cursor-pointer border-0 flex items-center justify-center gap-1.5 font-bold text-xs">
+        <i class="fa-solid fa-print text-amber-600 text-sm"></i> <span class="hidden sm:inline">Print</span>
+      </button>
+
+      <button id="floatBtnDelete" onclick="deleteSelectedTeachers()" title="ಅಳಿಸಿ / Delete Selected" class="bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/60 text-rose-700 dark:text-rose-300 p-2.5 rounded-xl transition cursor-pointer border-0 flex items-center justify-center gap-1.5 font-bold text-xs">
+        <i class="fa-solid fa-trash-can text-rose-600 text-sm"></i> <span class="hidden sm:inline">Delete</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Detailed Teacher Profile Modal -->
+  <div id="teacherProfileModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative flex flex-col gap-6">
+      
+      <!-- Modal Header -->
+      <div class="flex justify-between items-start border-b dark:border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-gradient-to-tr from-emerald-600 to-teal-400 text-white rounded-2xl flex items-center justify-center text-xl font-bold shadow-md" id="modalGenderIcon">
+            👤
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <span id="modalTeacherName">Ramesh K</span>
+              <span id="modalTeacherGenderBadge" class="text-[9px] bg-slate-100 dark:bg-slate-800 text-slate-650 px-2 py-0.5 rounded-full font-bold">Male</span>
+            </h3>
+            <p class="text-xs text-slate-450 font-semibold mt-0.5" id="modalTeacherDesignation">Assistant Teacher</p>
+          </div>
+        </div>
+        <button onclick="closeProfileModal()" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white w-8 h-8 rounded-full border-0 cursor-pointer flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Grid sections) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+        
+        <!-- Column 1: Personal Info -->
+        <div class="p-5 border border-slate-150 dark:border-slate-800 rounded-2xl bg-slate-50/30 dark:bg-slate-900/30 space-y-4">
+          <h4 class="font-bold text-slate-800 dark:text-slate-200 border-b dark:border-slate-800 pb-1.5 flex items-center gap-1.5 text-emerald-600 uppercase tracking-wider text-[10px]">
+            <i class="fa-solid fa-user"></i> ವೈಯಕ್ತಿಕ ವಿವರ / Personal
+          </h4>
+          <div class="space-y-3">
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">Teacher ID / ಐಡಿ</span>
+              <span id="modalValId" class="font-bold text-slate-700 dark:text-slate-300 font-mono">T-101</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">Date of Birth / ಜನ್ಮ ದಿನಾಂಕ</span>
+              <span id="modalValDob" class="font-semibold text-slate-700 dark:text-slate-300">-</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">Contact / மொಬೈಲ್ ಸಂಖ್ಯೆ</span>
+              <span id="modalValContact" class="font-bold text-slate-700 dark:text-slate-300 font-mono">-</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">Aadhaar No / ಆಧಾರ್ ಸಂಖ್ಯೆ</span>
+              <span id="modalValAadhaar" class="font-semibold text-slate-700 dark:text-slate-300 font-mono">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Academic Info -->
+        <div class="p-5 border border-slate-150 dark:border-slate-800 rounded-2xl bg-slate-50/30 dark:bg-slate-900/30 space-y-4">
+          <h4 class="font-bold text-slate-800 dark:text-slate-200 border-b dark:border-slate-800 pb-1.5 flex items-center gap-1.5 text-indigo-600 uppercase tracking-wider text-[10px]">
+            <i class="fa-solid fa-graduation-cap"></i> ಶೈಕ್ಷಣಿಕ ವಿವರ / Academic
+          </h4>
+          <div class="space-y-3">
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">Qualification / ವಿದ್ಯಾರ್ಹತೆ</span>
+              <span id="modalValQual" class="font-semibold text-slate-700 dark:text-slate-300">-</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">Teaching Subject / ಬೋಧನಾ ವಿಷಯ</span>
+              <span id="modalValSubject" class="font-bold text-indigo-650 dark:text-indigo-400">-</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">DOJ Service / ಸೇವೆಗೆ ಸೇರಿದ ದಿನ</span>
+              <span id="modalValDojService" class="font-semibold text-slate-700 dark:text-slate-300">-</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">DOJ School / ಈ ಶಾಲೆಗೆ ಸೇರಿದ ದಿನ</span>
+              <span id="modalValDojSchool" class="font-semibold text-slate-700 dark:text-slate-300">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 3: Finance Info -->
+        <div class="p-5 border border-slate-150 dark:border-slate-800 rounded-2xl bg-slate-50/30 dark:bg-slate-900/30 space-y-4">
+          <h4 class="font-bold text-slate-800 dark:text-slate-200 border-b dark:border-slate-800 pb-1.5 flex items-center gap-1.5 text-amber-600 uppercase tracking-wider text-[10px]">
+            <i class="fa-solid fa-wallet"></i> ಹಣಕಾಸು ವಿವರ / Financials
+          </h4>
+          <div class="space-y-3">
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">KGID Number / ಕೆಜಿಐಡಿ</span>
+              <span id="modalValKgid" class="font-semibold text-slate-700 dark:text-slate-300 font-mono">-</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">Bank & Account / ಬ್ಯಾಂಕ್ ಖಾತೆ</span>
+              <span id="modalValBankAcc" class="font-semibold text-slate-700 dark:text-slate-300">-</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">IFSC Code / ಐಎಫ್ಎಸ್‌ಸಿ</span>
+              <span id="modalValIfsc" class="font-bold text-slate-700 dark:text-slate-300 font-mono">-</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">GPF / PRAN No / ಜಿಪಿಎಫ್</span>
+              <span id="modalValGpf" class="font-semibold text-slate-700 dark:text-slate-300 font-mono">-</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 font-bold">PAN Number / ಪ್ಯಾನ್ ಕಾರ್ಡ್</span>
+              <span id="modalValPan" class="font-bold text-slate-700 dark:text-slate-300 font-mono">-</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="border-t dark:border-slate-800 pt-4 flex justify-end gap-2">
+        <button onclick="printSingleProfileFromModal()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition border-0 cursor-pointer flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-print"></i> Print Profile
+        </button>
+
+        <button onclick="closeProfileModal()" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold px-4 py-2 rounded-xl text-xs transition border-0 cursor-pointer">
+          Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="navbar.js"></script>
+</body>
+</html>
+
