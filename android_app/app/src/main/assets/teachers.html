@@ -942,12 +942,17 @@
         const { data: { session } } = await supabaseClient.auth.getSession();
         const schoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id"));
 
-        let query = supabaseClient.from('teachers').select('*');
-        if (schoolId) {
-          query = query.eq('school_id', schoolId);
+        if (!schoolId) {
+          allTeachers = [];
+          calculateDashboardMetrics();
+          return;
         }
 
-        const { data, error } = await query.order('teacher_id', { ascending: true });
+        const { data, error } = await supabaseClient
+          .from('teachers')
+          .select('*')
+          .eq('school_id', schoolId)
+          .order('teacher_id', { ascending: true });
 
         if (error) throw error;
 

@@ -1356,7 +1356,7 @@
       initDbHeaderFields(name);
 
       // Ensure school_id is resolved and stored in localStorage to prevent race conditions
-      let sId = user?.user_metadata?.school_id || localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+      let sId = user?.user_metadata?.school_id || localStorage.getItem('school_id');
       if (!sId) {
         const { data: profile } = await promiseWithTimeout(
           supabaseClient
@@ -1380,8 +1380,14 @@
     };
 
     async function handleLogout() {
-      await supabaseClient.auth.signOut();
-      window.location.href = "index.html";
+      if (typeof window.handleLogout === 'function') {
+        window.handleLogout();
+      } else {
+        await supabaseClient.auth.signOut();
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = "index.html";
+      }
     }
 
     async function loadDashboardData() {
@@ -1410,35 +1416,18 @@
           }
         }
 
-        let admissions = null;
+        let admissions = [];
         if (schoolId) {
           try {
             const { data: res1, error: err1 } = await supabaseClient
               .from('admissions')
               .select('*')
-              .or(`school_id.eq.${schoolId},school_id.is.null`)
+              .eq('school_id', schoolId)
               .range(0, 5000);
-            if (!err1 && res1 && res1.length > 0) {
+            if (!err1 && res1) {
               admissions = res1;
             }
           } catch (e) {}
-        }
-
-        if (!admissions || admissions.length === 0) {
-          try {
-            const { data: res2, error: err2 } = await supabaseClient
-              .from('admissions')
-              .select('*')
-              .range(0, 5000);
-            if (!err2 && res2) {
-              admissions = res2;
-            }
-          } catch (e) {}
-        }
-
-        if (!admissions) {
-          console.error("Error fetching admissions or no data returned");
-          return;
         }
 
         function normalizeStudentRow(student) {
@@ -3062,11 +3051,17 @@
       
       // Load Attendance
       try {
-        const { data: attData } = await supabaseClient
+        let attQuery = supabaseClient
           .from('attendance')
           .select('present_days, working_days')
           .eq('attendance_type', 'daily')
           .eq('attendance_date', todayStr);
+
+        if (schoolId) {
+          attQuery = attQuery.eq('school_id', schoolId);
+        }
+        
+        const { data: attData } = await attQuery;
           
         if (attData && attData.length > 0) {
           let presentCount = 0;
@@ -3120,14 +3115,22 @@
           return;
         }
         
-        const { data: incData } = await supabaseClient
+        let incQuery = supabaseClient
           .from('student_incentives')
           .select('is_distributed, template_id')
           .eq('is_distributed', true);
+        if (schoolId) {
+          incQuery = incQuery.eq('school_id', schoolId);
+        }
+        const { data: incData } = await incQuery;
           
-        const { data: templates } = await supabaseClient
+        let templQuery = supabaseClient
           .from('incentive_templates')
           .select('id, name');
+        if (schoolId) {
+          templQuery = templQuery.eq('school_id', schoolId);
+        }
+        const { data: templates } = await templQuery;
           
         if (incData && templates) {
           const map = {};

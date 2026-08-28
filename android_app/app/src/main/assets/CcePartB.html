@@ -550,7 +550,7 @@
     function initTeacherContext() {
       const urlParams = new URLSearchParams(window.location.search);
       const tId = urlParams.get('teacher_id');
-      const schoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+      const schoolId = localStorage.getItem('school_id') || '';
       
       let savedSession = null;
       try {
@@ -675,8 +675,13 @@
       // 1. Fetch Students
       currentStudents = [];
       try {
-        let q = supabaseClient.from('admissions').select('*');
-        if (schoolId) q = q.or(`school_id.eq.${schoolId},school_id.is.null`);
+        if (!schoolId) {
+          renderStudentsTable();
+          document.getElementById('loading-state').classList.add('hidden');
+          return;
+        }
+
+        let q = supabaseClient.from('admissions').select('*').eq('school_id', schoolId);
         const { data, error } = await q;
 
         if (!error && data && data.length > 0) {

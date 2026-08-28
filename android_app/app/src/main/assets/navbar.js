@@ -4,6 +4,7 @@
 
 // Page-specific version registry to track individual page releases
 window.PAGE_VERSION_REGISTRY = {
+  'MdmManagement.html': '2.6.0',
   'TeacherAssessmentRegister.html': '2.6.5',
   'CceAssessmet.html': '2.6.2',
   'LbaAssessment.html': '2.6.2',
@@ -423,6 +424,7 @@ if (typeof window !== 'undefined') {
         { name: "Attendance Management / ಹಾಜರಾತಿ ನಿರ್ವಹಣೆ", href: "Attendance.html" }
       ]
     },
+    { name: "MDM (ಬಿಸಿಯೂಟ)", href: "MdmManagement.html", icon: "fa-bowl-rice", color: "text-amber-400" },
     { name: "Custom Reports", href: "custom_reports.html", icon: "fa-file-invoice", color: "text-purple-400" },
     {
       name: "Incentives",
@@ -430,6 +432,7 @@ if (typeof window !== 'undefined') {
       color: "text-amber-400",
       items: [
         { name: "Incentives Dashboard", href: "incentives.html" },
+        { name: "MDM Management / ಬಿಸಿಯೂಟ ನಿರ್ವಹಣೆ", href: "MdmManagement.html" },
         { name: "Shoe & Socks Distribution", href: "ShoeSocksDistribution.html" },
         { name: "Egg & Banana Distribution", href: "EggBananaDistribution.html" },
         { name: "Textbook Distribution", href: "TextbookDistribution.html" },
@@ -1263,8 +1266,7 @@ if (typeof window !== 'undefined') {
             const dbLogo = configData.settings_value.logo_url || configData.settings_value.logoUrl || '';
             const cachedLogo = localStorage.getItem('school_logo_url');
             
-            // Only initialize from DB if no local layout choice exists yet
-            if (!cachedLayout && dbLayout) {
+            if (dbLayout && dbLayout !== cachedLayout) {
               localStorage.setItem('school_nav_layout', dbLayout);
               if (dbLogo) localStorage.setItem('school_logo_url', dbLogo);
               renderNavbar();
@@ -1429,13 +1431,39 @@ if (typeof window !== 'undefined') {
   window.handleLogout = async function() {
     let client = window.getPortalSupabase();
     if (client) {
-      await client.auth.signOut();
+      try { await client.auth.signOut(); } catch(e) {}
     }
-    localStorage.removeItem('school_id');
-    localStorage.removeItem('user_role');
-    localStorage.removeItem('school_name_en');
-    localStorage.removeItem('school_name_kn');
-    localStorage.removeItem('school_udise');
+    
+    // Purge all school-specific and cached data to prevent cross-school leaks
+    const keysToRemove = [
+      'school_id', 'user_role', 'school_name_en', 'school_name_kn', 'school_udise',
+      'school_logo_url', 'school_gov_logo', 'teacher_name', 'user_email', 'teacher_phone',
+      'teacher_designation', 'user_assigned_classes', 'teacher_pin', 'user_pin',
+      'all_students_cache', 'cached_student_list_admissions', 'students_data', 'students',
+      'admissions_data', 'sts_master_list', 'sts_master_students_list', 'sats_cached_sheet_rows_v8',
+      'sats_spreadsheet_url', 'sts_master_last_synced', 'shoe_tracker_sheet_students',
+      'shoe_tracker_measurements', 'plaeto_scale_chart', 'teachers_list', 'teacher_allotments',
+      'teachers_column_visibility', 'feature_permissions', 'school_web_design'
+    ];
+    
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+    
+    // Clean dynamic school-scoped keys
+    try {
+      const allKeys = Object.keys(localStorage);
+      allKeys.forEach(k => {
+        if (k.startsWith('students_cache_') || 
+            k.startsWith('teacher_allotments_') || 
+            k.startsWith('teachers_list_') ||
+            k.startsWith('cce_cache_') ||
+            k.startsWith('lba_cache_') ||
+            k.startsWith('fln_cache_')) {
+          localStorage.removeItem(k);
+        }
+      });
+      sessionStorage.clear();
+    } catch(e) {}
+
     window.location.href = "index.html";
   };
 
@@ -1695,7 +1723,7 @@ if (typeof window !== 'undefined') {
     
     const developerInput = document.getElementById('pdSigDeveloperName');
     if (developerInput) {
-      developerInput.value = localStorage.getItem('developer_name') || 'Antigravity AI';
+      developerInput.value = localStorage.getItem('developer_name') || 'Merilin Prabhu';
     }
     
     // Toggle student-specific UI sections
@@ -1823,7 +1851,7 @@ if (typeof window !== 'undefined') {
       const gridStyle = document.getElementById('pdGridStyle')?.value || 'classic';
       const watermarkText = document.getElementById('pdWatermark')?.value || 'none';
       
-      const developerName = (document.getElementById('pdSigDeveloperName')?.value || '').trim() || 'Antigravity AI';
+      const developerName = (document.getElementById('pdSigDeveloperName')?.value || '').trim() || 'Merilin Prabhu';
       localStorage.setItem('developer_name', developerName);
       
       // Signature custom names
@@ -2588,7 +2616,7 @@ if (typeof window !== 'undefined') {
                   </div>
                   <div class="flex flex-col gap-1 mt-2 border-t border-[#e8e2d5]/60 pt-2">
                     <span class="text-[8px] font-bold text-slate-450 uppercase">Developer Name</span>
-                    <input type="text" id="pdSigDeveloperName" placeholder="e.g. Antigravity AI" class="w-full bg-white border border-slate-350 rounded-lg px-2 py-1 text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-[10px]">
+                    <input type="text" id="pdSigDeveloperName" placeholder="e.g. Merilin Prabhu" class="w-full bg-white border border-slate-350 rounded-lg px-2 py-1 text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-[10px]">
                   </div>
                 </div>
               </div>
@@ -2934,10 +2962,8 @@ if (typeof window !== 'undefined') {
     `;
     document.body.appendChild(toast);
 
-    // Auto reload after 3.5 seconds
-    setTimeout(() => {
-      window.location.href = window.location.pathname + '?v=' + Date.now();
-    }, 3500);
+    // Informational only, no forced auto-reload loop
+    /* Auto reload disabled to prevent infinite reload loops */
   }
 
   function checkVersionAutoUpdate() {
@@ -2975,13 +3001,18 @@ if (typeof window !== 'undefined') {
   window.loadAndApplySchoolConfig = async function() {
     const defaultGov = 'https://upload.wikimedia.org/wikipedia/commons/a/aa/Seal_of_Karnataka.svg';
     const defaultSch = 'https://gsayvnnnfrrkwdfwocbu.supabase.co/storage/v1/object/public/school-logo/Gemini_Generated_Image_pjk3eppjk3eppjk3.png';
+    const defaultMdm = 'https://gsayvnnnfrrkwdfwocbu.supabase.co/storage/v1/object/public/school-logo/mdm_scheme_logo.png';
 
     let udiseCode = localStorage.getItem('school_udise') || '2909709801';
     let schoolNameEn = localStorage.getItem('school_name_en') || 'GHPS MARCHED';
-    let schoolNameKn = localStorage.getItem('school_name_kn') || 'ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್';
+    let schoolNameKn = localStorage.getItem('school_name_kn') || 'ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮಾರ್ಚೆಡ್';
     let govLogo = localStorage.getItem('school_gov_logo') || defaultGov;
     if (govLogo.includes('e/e7/Emblem_of_Karnataka.svg')) govLogo = defaultGov;
     let schoolLogo = localStorage.getItem('school_logo_url') || defaultSch;
+    let mdmLogo = localStorage.getItem('school_mdm_logo') || defaultMdm;
+    if (mdmLogo.startsWith('data:image/svg+xml') || mdmLogo === 'mdm_scheme_logo.png' || mdmLogo.trim() === '') {
+      mdmLogo = defaultMdm;
+    }
 
     const supabaseClient = window.getPortalSupabase();
     if (supabaseClient) {
@@ -3010,6 +3041,7 @@ if (typeof window !== 'undefined') {
           const val = settings[settings.length - 1].settings_value || {};
           if (val.gov_logo_url) govLogo = val.gov_logo_url;
           if (val.logo_url) schoolLogo = val.logo_url;
+          if (val.mdm_logo_url) mdmLogo = val.mdm_logo_url;
           if (govLogo.includes('e/e7/Emblem_of_Karnataka.svg')) govLogo = defaultGov;
         }
       } catch (e) {
@@ -3022,6 +3054,7 @@ if (typeof window !== 'undefined') {
     localStorage.setItem('school_udise', udiseCode);
     localStorage.setItem('school_gov_logo', govLogo);
     localStorage.setItem('school_logo_url', schoolLogo);
+    localStorage.setItem('school_mdm_logo', mdmLogo);
 
     // Apply dynamically to DOM elements on all certificate pages & headers
     document.querySelectorAll('.school-name-primary, .canvasVal-school_name_en, .school-name-en').forEach(el => {
@@ -3045,7 +3078,11 @@ if (typeof window !== 'undefined') {
       img.src = schoolLogo;
     });
 
-    return { schoolNameEn, schoolNameKn, udiseCode, govLogo, schoolLogo };
+    document.querySelectorAll('.cert-mdm-logo-img, #board-mdm-logo, .mdm-scheme-logo-img').forEach(img => {
+      img.src = mdmLogo;
+    });
+
+    return { schoolNameEn, schoolNameKn, udiseCode, govLogo, schoolLogo, mdmLogo };
   };
 
   // Auto-inject page build info into existing footers across all pages

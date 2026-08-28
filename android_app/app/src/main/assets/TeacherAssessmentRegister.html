@@ -835,7 +835,7 @@
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     }
 
-    let currentSchoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+    let currentSchoolId = localStorage.getItem('school_id') || '';
     let teachersList = [];
     let activeTeacher = null;
     let selectedTeacherForPin = null;
@@ -937,19 +937,24 @@
 
     async function loadTeachersFromDatabase() {
       if (!currentSchoolId) {
-        currentSchoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+        currentSchoolId = localStorage.getItem('school_id') || '';
+      }
+
+      if (!currentSchoolId) {
+        teachersList = [];
+        return;
       }
 
       // 1. Load latest teacher_allotments from school_settings / localStorage
       let dbAllotments = {};
       try {
-        dbAllotments = JSON.parse(localStorage.getItem(`teacher_allotments_${currentSchoolId}`) || localStorage.getItem('teacher_allotments') || '{}');
+        dbAllotments = JSON.parse(localStorage.getItem(`teacher_allotments_${currentSchoolId}`) || '{}');
       } catch(e) {}
 
       let rawStaff = [];
       let registeredProfiles = [];
 
-      if (supabaseClient) {
+      if (supabaseClient && currentSchoolId) {
         // Fetch allotments from school_settings (Admin Class Allotment)
         try {
           const fetchAllot = supabaseClient
@@ -974,30 +979,23 @@
               }
             });
             localStorage.setItem(`teacher_allotments_${currentSchoolId}`, JSON.stringify(dbAllotments));
-            localStorage.setItem('teacher_allotments', JSON.stringify(dbAllotments));
           }
         } catch (e) {
           console.warn("teacher_allotments fetch warning in assessment:", e);
         }
 
-        // Fetch teachers directly from the `teachers` data table
+        // Fetch teachers directly from the `teachers` data table strictly for currentSchoolId
         try {
-          let query = supabaseClient.from('teachers').select('*');
-          if (currentSchoolId) {
-            query = query.eq('school_id', currentSchoolId);
-          }
+          let query = supabaseClient.from('teachers').select('*').eq('school_id', currentSchoolId);
           const { data, error } = await query.order('teacher_id', { ascending: true });
           if (!error && data && data.length > 0) {
             rawStaff = data;
-          } else {
-            const { data: allData } = await supabaseClient.from('teachers').select('*').order('teacher_id', { ascending: true });
-            if (allData && allData.length > 0) rawStaff = allData;
           }
         } catch(e) {
           console.warn("teachers table fetch error:", e);
         }
 
-        // Also fetch approved profiles
+        // Also fetch approved profiles strictly for currentSchoolId
         try {
           const { data: profData } = await supabaseClient
             .from('profiles')
@@ -1013,7 +1011,7 @@
       // Offline / LocalStorage fallback
       if (rawStaff.length === 0) {
         try {
-          rawStaff = JSON.parse(localStorage.getItem(`teachers_list_${currentSchoolId}`) || localStorage.getItem('teachers_list') || '[]');
+          rawStaff = JSON.parse(localStorage.getItem(`teachers_list_${currentSchoolId}`) || '[]');
         } catch(e) {}
       }
 
@@ -1352,26 +1350,18 @@
     async function prefetchAllStudents() {
       let rawList = [];
       if (!currentSchoolId) {
-        currentSchoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+        currentSchoolId = localStorage.getItem('school_id') || '';
       }
 
-      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-        if (currentSchoolId) {
-          try {
-            const { data, error } = await supabaseClient
-              .from('admissions')
-              .select('*')
-              .or(`school_id.eq.${currentSchoolId},school_id.is.null`)
-              .range(0, 5000);
-            if (!error && data && data.length > 0) rawList = data;
-          } catch(e) {}
-        }
-        if (rawList.length === 0) {
-          try {
-            const { data } = await supabaseClient.from('admissions').select('*').range(0, 5000);
-            if (data && data.length > 0) rawList = data;
-          } catch(e) {}
-        }
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && currentSchoolId) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('admissions')
+            .select('*')
+            .eq('school_id', currentSchoolId)
+            .range(0, 5000);
+          if (!error && data) rawList = data;
+        } catch(e) {}
       }
 
       if (rawList.length === 0) {
@@ -1888,7 +1878,7 @@
       lbaEvaluations = {};
 
       if (!currentSchoolId) {
-        currentSchoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+        currentSchoolId = localStorage.getItem('school_id') || '';
       }
 
       const subKey = getSubjectKey(currentClass, currentSubject);

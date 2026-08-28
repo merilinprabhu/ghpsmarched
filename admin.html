@@ -1138,7 +1138,7 @@
     }
     window.switchTab = switchTab;
 
-    let currentSchoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+    let currentSchoolId = localStorage.getItem('school_id') || '';
     let currentUserProfile = null;
     let registeredProfiles = [];
     let allTeachersStaff = [];
@@ -1150,7 +1150,7 @@
       const selector = document.getElementById('themeSelector');
       if (selector) selector.value = savedTheme;
 
-      currentSchoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+      currentSchoolId = localStorage.getItem('school_id') || '';
 
       // Load data immediately so all tabs render without delay
       renderAgeRulesTable();
@@ -1768,11 +1768,16 @@
       };
 
       try {
-        const { data: existingPerm } = await supabaseClient
-          .from('school_settings')
-          .select('id')
-          .eq('settings_key', 'feature_permissions')
-          .limit(1);
+        let existingPerm = [];
+        if (currentSchoolId) {
+          const { data } = await supabaseClient
+            .from('school_settings')
+            .select('id')
+            .eq('school_id', currentSchoolId)
+            .eq('settings_key', 'feature_permissions')
+            .limit(1);
+          existingPerm = data || [];
+        }
 
         let permErr = null;
         if (existingPerm && existingPerm.length > 0) {
@@ -1782,9 +1787,10 @@
               school_id: currentSchoolId,
               settings_value: settingsVal
             })
-            .eq('id', existingPerm[0].id);
+            .eq('id', existingPerm[0].id)
+            .eq('school_id', currentSchoolId);
           permErr = res.error;
-        } else {
+        } else if (currentSchoolId) {
           const res = await supabaseClient
             .from('school_settings')
             .insert({
@@ -1867,12 +1873,17 @@
         }
 
         // 2. Save web design navigation style & logos to school_settings
-        const { data: existingSettings } = await supabaseClient
-          .from('school_settings')
-          .select('id, settings_value')
-          .eq('settings_key', 'web_design')
-          .order('id', { ascending: false })
-          .limit(1);
+        let existingSettings = [];
+        if (currentSchoolId) {
+          const { data } = await supabaseClient
+            .from('school_settings')
+            .select('id, settings_value')
+            .eq('school_id', currentSchoolId)
+            .eq('settings_key', 'web_design')
+            .order('id', { ascending: false })
+            .limit(1);
+          existingSettings = data || [];
+        }
 
         let mergedSettingsValue = {
           nav_layout: navLayout,
@@ -1901,9 +1912,10 @@
               school_id: currentSchoolId,
               settings_value: mergedSettingsValue
             })
-            .eq('id', targetRowId);
+            .eq('id', targetRowId)
+            .eq('school_id', currentSchoolId);
           settingsError = res.error;
-        } else {
+        } else if (currentSchoolId) {
           const res = await supabaseClient
             .from('school_settings')
             .insert({
@@ -1917,9 +1929,9 @@
             const fallbackRes = await supabaseClient
               .from('school_settings')
               .update({
-                school_id: currentSchoolId,
                 settings_value: mergedSettingsValue
               })
+              .eq('school_id', currentSchoolId)
               .eq('settings_key', 'web_design');
             settingsError = fallbackRes.error;
           } else {
@@ -2199,7 +2211,7 @@
 
     async function loadRegisteredProfiles() {
       if (!currentSchoolId) {
-        currentSchoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+        currentSchoolId = localStorage.getItem('school_id') || '';
       }
       try {
         let dbAllotments = {};
@@ -2781,7 +2793,7 @@
 
     async function syncTeacherAllotmentsToSupabaseSettings(teacherId, teacherName, patchData) {
       if (!currentSchoolId) {
-        currentSchoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+        currentSchoolId = localStorage.getItem('school_id') || '';
       }
 
       const existingRecord = globalDbAllotments[teacherId] || globalDbAllotments[teacherName] || {};

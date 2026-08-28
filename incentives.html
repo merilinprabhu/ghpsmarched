@@ -1048,10 +1048,13 @@
         const { data: { session } } = await supabaseClient.auth.getSession();
         const schoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id"));
         
-        let query = supabaseClient.from('incentive_templates').select('*');
-        if (schoolId) {
-          query = query.or(`school_id.eq.${schoolId},school_id.is.null`);
+        if (!schoolId) {
+          templates = [];
+          renderTemplateCards();
+          return;
         }
+
+        let query = supabaseClient.from('incentive_templates').select('*').eq('school_id', schoolId);
         const { data, error } = await query.order('created_at', { ascending: false });
 
         if (error) throw error;
@@ -1062,8 +1065,7 @@
         let distributedItemsCount = 0;
         
         // 1. Get total students count & class details
-        let studQuery = supabaseClient.from('admissions').select('id, enroll_class, status, app_no, student_sts');
-        if (schoolId) studQuery = studQuery.or(`school_id.eq.${schoolId},school_id.is.null`);
+        let studQuery = supabaseClient.from('admissions').select('id, enroll_class, status, app_no, student_sts').eq('school_id', schoolId);
         const { data: studData, error: studErr } = await studQuery;
         if (studErr) throw studErr;
 
@@ -3275,9 +3277,10 @@
         const classes = ['LKG', 'UKG', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
         const classCompletionRates = [];
 
+        if (!schoolId) return;
+
         // 1. Fetch total student counts per class in this school
-        let studQuery = supabaseClient.from('admissions').select('id, enroll_class, status, app_no, student_sts');
-        if (schoolId) studQuery = studQuery.or(`school_id.eq.${schoolId},school_id.is.null`);
+        let studQuery = supabaseClient.from('admissions').select('id, enroll_class, status, app_no, student_sts').eq('school_id', schoolId);
         const { data: allStudentsData } = await studQuery;
 
         const localTrashed = JSON.parse(localStorage.getItem('trashed_students_list') || '[]');

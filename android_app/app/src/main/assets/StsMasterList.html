@@ -289,7 +289,7 @@
 
   <!-- JavaScript Implementation -->
   <script>
-    const DEFAULT_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1awYBM024orzUascz9uTYIeXg6rN55sbSJj7hIrhMWp8/edit?gid=1852377268#gid=1852377268";
+    const DEFAULT_SPREADSHEET_URL = "";
 
     let rawSatsRows = [];
     let currentClassFilter = '';
@@ -303,12 +303,13 @@
         renderNavbar();
       }
 
+      const schoolId = localStorage.getItem('school_id') || '';
       const savedUrl = localStorage.getItem('sats_spreadsheet_url') || DEFAULT_SPREADSHEET_URL;
       const urlInput = document.getElementById('sheetUrlInput');
       if (urlInput) urlInput.value = savedUrl;
 
-      // Load Cached / Permanently Stored STS Data
-      const cached = localStorage.getItem('sts_master_students_list') || localStorage.getItem('sats_cached_sheet_rows_v8');
+      // Load Cached / Permanently Stored STS Data scoped by schoolId
+      const cached = schoolId ? (localStorage.getItem(`sts_master_${schoolId}`) || localStorage.getItem('sts_master_students_list')) : null;
       const lastSynced = localStorage.getItem('sts_master_last_synced');
       const statusLabel = document.getElementById('sheetStatusLabel');
       const statLastSyncedEl = document.getElementById('statLastSynced');
@@ -328,15 +329,24 @@
         }
       } else {
         if (statusLabel) {
-          statusLabel.innerHTML = `<span class="text-amber-600 dark:text-amber-400 font-bold">ಮೊದಲ ಬಾರಿಗೆ ಡೇಟಾ ತರಲು 'ಸಿಂಕ್ ಮಾಡಿ' ಬಟನ್ ಒತ್ತಿ...</span>`;
+          statusLabel.innerHTML = `<span class="text-amber-600 dark:text-amber-400 font-bold">Google Sheet ಅಥವಾ ಡೇಟಾಬೇಸ್‌ನಿಂದ ಡೇಟಾ ತರಲು ಮೇಲಿನ ಬಟನ್ ಒತ್ತಿ...</span>`;
         }
-        fetchSpreadsheetData(false);
+        if (savedUrl) {
+          fetchSpreadsheetData(false);
+        }
       }
     });
 
     async function fetchSpreadsheetData(isSilent = false) {
       const rawUrl = localStorage.getItem('sats_spreadsheet_url') || DEFAULT_SPREADSHEET_URL;
       const statusLabel = document.getElementById('sheetStatusLabel');
+
+      if (!rawUrl) {
+        if (!isSilent && statusLabel) {
+          statusLabel.innerHTML = `<span class="text-amber-600 dark:text-amber-400 font-bold">ದಯವಿಟ್ಟು ನಿಮ್ಮ ಶಾಲೆಯ ಗೂಗಲ್ ಶೀಟ್ ಲಿಂಕ್ ನಮೂದಿಸಿ. / Please enter Google Sheet URL</span>`;
+        }
+        return;
+      }
 
       if (!isSilent && statusLabel) {
         statusLabel.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-emerald-500 mr-1"></i> Google Sheet ನಿಂದ ಸಂಪೂರ್ಣ STS ಡೇಟಾ ತರಲಾಗುತ್ತಿದೆ...`;
@@ -349,7 +359,7 @@
           if (match && match[1]) {
             const sheetId = match[1];
             const gidMatch = rawUrl.match(/gid=([0-9]+)/);
-            const gid = gidMatch ? gidMatch[1] : '1852377268';
+            const gid = gidMatch ? gidMatch[1] : '0';
             
             try {
               const htmlUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:html&gid=${gid}&_nocache=${Date.now()}`;
@@ -492,11 +502,14 @@
       }
 
       try {
-        let schoolId = localStorage.getItem("school_id") || 'f592831e-69a8-4138-b82d-69649cb46605';
-        let query = supabaseClient.from('admissions').select('*').range(0, 5000);
-        if (schoolId) {
-          query = query.or(`school_id.eq.${schoolId},school_id.is.null`);
+        let schoolId = localStorage.getItem("school_id") || '';
+        if (!schoolId) {
+          if (statusLabel) {
+            statusLabel.innerHTML = `<span class="text-rose-500 font-bold">ಶಾಲೆಯ ID ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಮರು-ಲಾಗಿನ್ ಮಾಡಿ.</span>`;
+          }
+          return;
         }
+        let query = supabaseClient.from('admissions').select('*').eq('school_id', schoolId).range(0, 5000);
         
         const { data, error } = await query;
         if (error) throw error;
@@ -532,6 +545,9 @@
           };
         });
 
+        if (schoolId) {
+          localStorage.setItem(`sts_master_${schoolId}`, JSON.stringify(rawSatsRows));
+        }
         localStorage.setItem('sts_master_students_list', JSON.stringify(rawSatsRows));
         localStorage.setItem('sats_cached_sheet_rows_v8', JSON.stringify(rawSatsRows));
         const syncTime = new Date().toLocaleDateString('kn-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

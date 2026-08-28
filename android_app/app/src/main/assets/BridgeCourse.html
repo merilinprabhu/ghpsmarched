@@ -1265,12 +1265,17 @@
         const rawSchoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id")) || null;
         const schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) ? rawSchoolId : null;
 
-        // Request gender, caste, and English name fields
-        let query = supabaseClient.from('admissions').select('id, student_name, name_english, father_name_kn, father_name_az, mother_name_kn, mother_name_az, app_no, student_sts, enroll_class, gender, caste, status').neq('is_admitted', false);
-        const isValidUUID = schoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(schoolId);
-        if (isValidUUID) {
-          query = query.or(`school_id.eq.${schoolId},school_id.is.null`);
+        if (!schoolId) {
+          students = [];
+          renderStudentGrid();
+          return;
         }
+
+        // Request gender, caste, and English name fields
+        let query = supabaseClient.from('admissions')
+          .select('id, student_name, name_english, father_name_kn, father_name_az, mother_name_kn, mother_name_az, app_no, student_sts, enroll_class, gender, caste, status')
+          .neq('is_admitted', false)
+          .eq('school_id', schoolId);
 
         const { data, error } = await query;
         if (error) throw error;

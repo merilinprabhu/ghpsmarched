@@ -1495,7 +1495,7 @@
     function initTeacherContext() {
       const urlParams = new URLSearchParams(window.location.search);
       const tId = urlParams.get('teacher_id');
-      const schoolId = currentSchoolId || localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+      const schoolId = currentSchoolId || localStorage.getItem('school_id') || '';
       
       let savedSession = null;
       try {
@@ -1680,34 +1680,16 @@
             const { count, error } = await supabaseClient
               .from('admissions')
               .select('*', { count: 'exact', head: true })
-              .or(`school_id.eq.${schoolId},school_id.is.null`);
+              .eq('school_id', schoolId);
             if (!error && count !== null) {
               totalCount = count;
             }
           } catch(e) {}
         }
 
-        if (totalCount === null) {
+        if (totalCount === null && schoolId) {
           try {
-            const { count, error } = await supabaseClient
-              .from('admissions')
-              .select('*', { count: 'exact', head: true });
-            if (!error && count !== null) {
-              totalCount = count;
-            }
-          } catch(e) {}
-        }
-
-        if (totalCount === null) {
-          try {
-            const localSt = JSON.parse(
-              localStorage.getItem("all_students_cache") ||
-              localStorage.getItem("students_data") ||
-              localStorage.getItem("sts_master_list") ||
-              localStorage.getItem("students") ||
-              localStorage.getItem("admissions_data") ||
-              "[]"
-            );
+            const localSt = JSON.parse(localStorage.getItem(`students_cache_${schoolId}`) || "[]");
             if (localSt && localSt.length > 0) {
               totalCount = localSt.filter(s => s.status !== 'TC_OUT' && s.status !== 'DELETED' && s.status !== 'REMOVED').length;
             }
@@ -1962,41 +1944,27 @@
         const rawSchoolId = session?.user?.user_metadata?.school_id || localStorage.getItem("school_id");
         const targetSchoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
           ? rawSchoolId 
-          : 'f592831e-69a8-4138-b82d-69649cb46605';
+          : null;
 
         const localTrashed = JSON.parse(localStorage.getItem('trashed_students_list') || '[]');
         const trashedKeys = new Set(localTrashed.map(t => String(t.id || t.app_no || t.student_sts || '').replace(/\s+/g, '').toLowerCase()));
 
-        // 1. Fetch all Admissions
+        // 1. Fetch all Admissions strictly for targetSchoolId
         let rawStudents = [];
-        if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-          if (targetSchoolId) {
-            try {
-              const { data: res1, error: err1 } = await supabaseClient
-                .from('admissions')
-                .select('*')
-                .or(`school_id.eq.${targetSchoolId},school_id.is.null`)
-                .range(0, 5000);
-              if (!err1 && res1 && res1.length > 0) rawStudents = res1;
-            } catch(e) {}
-          }
-          if (rawStudents.length === 0) {
-            try {
-              const { data: res2 } = await supabaseClient.from('admissions').select('*').range(0, 5000);
-              if (res2 && res2.length > 0) rawStudents = res2;
-            } catch(e) {}
-          }
+        if (typeof supabaseClient !== 'undefined' && supabaseClient && targetSchoolId) {
+          try {
+            const { data: res1, error: err1 } = await supabaseClient
+              .from('admissions')
+              .select('*')
+              .eq('school_id', targetSchoolId)
+              .range(0, 5000);
+            if (!err1 && res1) rawStudents = res1;
+          } catch(e) {}
         }
 
-        if (rawStudents.length === 0) {
+        if (rawStudents.length === 0 && targetSchoolId) {
           try {
-            rawStudents = JSON.parse(
-              localStorage.getItem("all_students_cache") ||
-              localStorage.getItem("students_data") ||
-              localStorage.getItem("sts_master_list") ||
-              localStorage.getItem("students") ||
-              "[]"
-            );
+            rawStudents = JSON.parse(localStorage.getItem(`students_cache_${targetSchoolId}`) || "[]");
           } catch(e) {}
         }
 
@@ -3449,7 +3417,7 @@
         const rawSchoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id")) || null;
         const targetSchoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
           ? rawSchoolId 
-          : 'f592831e-69a8-4138-b82d-69649cb46605';
+          : null;
 
         let data = null;
         let fetchError = null;
@@ -3459,9 +3427,9 @@
             const res1 = await supabaseClient
               .from('admissions')
               .select('*')
-              .or(`school_id.eq.${targetSchoolId},school_id.is.null`)
+              .eq('school_id', targetSchoolId)
               .range(0, 5000);
-            if (!res1.error && res1.data && res1.data.length > 0) {
+            if (!res1.error && res1.data) {
               data = res1.data;
             } else if (res1.error) {
               fetchError = res1.error;
@@ -3469,18 +3437,6 @@
           } catch (e) {
             fetchError = e;
           }
-        }
-
-        if (!data || data.length === 0) {
-          try {
-            const res2 = await supabaseClient
-              .from('admissions')
-              .select('*')
-              .range(0, 5000);
-            if (!res2.error && res2.data) {
-              data = res2.data;
-            }
-          } catch (e) {}
         }
 
         const localTrashed = JSON.parse(localStorage.getItem('trashed_students_list') || '[]');
@@ -4587,13 +4543,14 @@
       let rawSchoolId = localStorage.getItem("school_id");
       let schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
         ? rawSchoolId 
-        : 'f592831e-69a8-4138-b82d-69649cb46605';
+        : null;
 
-      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && schoolId) {
         try {
           const { data: existingRows, error: fetchErr } = await supabaseClient
             .from('cce_evaluations')
             .select('id, student_id')
+            .eq('school_id', schoolId)
             .eq('class_name', className)
             .eq('exam_type', examType);
 
@@ -5773,9 +5730,9 @@
       let rawSchoolId = localStorage.getItem("school_id");
       let schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
         ? rawSchoolId 
-        : 'f592831e-69a8-4138-b82d-69649cb46605';
+        : null;
 
-      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && schoolId) {
         try {
           const { data: school } = await supabaseClient
             .from('schools')

@@ -1643,7 +1643,7 @@
         if (!supabaseClient && typeof getPortalSupabase === 'function') {
           supabaseClient = getPortalSupabase();
         }
-        const schoolId = localStorage.getItem("school_id") || 'f592831e-69a8-4138-b82d-69649cb46605';
+        const schoolId = localStorage.getItem("school_id");
         if (supabaseClient && schoolId) {
           await supabaseClient.from('school_settings').delete()
             .eq('school_id', schoolId)
@@ -1712,7 +1712,7 @@
         if (!supabaseClient && typeof getPortalSupabase === 'function') {
           supabaseClient = getPortalSupabase();
         }
-        const schoolId = localStorage.getItem("school_id") || 'f592831e-69a8-4138-b82d-69649cb46605';
+        const schoolId = localStorage.getItem("school_id");
         if (supabaseClient && schoolId) {
           await supabaseClient.from('school_settings').upsert({
             school_id: schoolId,
@@ -1826,7 +1826,7 @@
         if (!supabaseClient && typeof getPortalSupabase === 'function') {
           supabaseClient = getPortalSupabase();
         }
-        const schoolId = localStorage.getItem("school_id") || 'f592831e-69a8-4138-b82d-69649cb46605';
+        const schoolId = localStorage.getItem("school_id");
         if (supabaseClient && schoolId) {
           const { data, error } = await supabaseClient
             .from('school_settings')
@@ -2208,31 +2208,23 @@
     }
 
     async function fetchStudentsDatabase() {
-      const targetSchoolId = localStorage.getItem("school_id") || 'f592831e-69a8-4138-b82d-69649cb46605';
-      
-      // 1. INSTANT LOAD: Immediately load and display students from local cache (0ms delay)
-      let initialLocalData = [];
-      const cacheKeys = [
-        `students_cache_${targetSchoolId}`,
-        'all_students_cache',
-        'cached_student_list_admissions',
-        'students_data',
-        'sts_master_list',
-        'admissions_data',
-        'students'
-      ];
-      for (const k of cacheKeys) {
-        try {
-          const cached = localStorage.getItem(k);
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              initialLocalData = parsed;
-              break;
-            }
-          }
-        } catch (e) {}
+      const targetSchoolId = localStorage.getItem("school_id");
+      if (!targetSchoolId) {
+        processAndStoreStudents([]);
+        return;
       }
+      
+      // 1. INSTANT LOAD: Immediately load and display students from school-specific local cache
+      let initialLocalData = [];
+      try {
+        const cached = localStorage.getItem(`students_cache_${targetSchoolId}`);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            initialLocalData = parsed;
+          }
+        }
+      } catch (e) {}
 
       if (initialLocalData.length > 0) {
         processAndStoreStudents(initialLocalData);
@@ -2240,7 +2232,7 @@
         applyUrlParameters();
       }
 
-      // 2. Fetch latest records from Supabase
+      // 2. Fetch latest records from Supabase strictly for targetSchoolId
       try {
         let client = supabaseClient || window.supabaseClient;
         if (!client && typeof getPortalSupabase === 'function') {
@@ -2253,38 +2245,20 @@
             const res1 = await client
               .from('admissions')
               .select('*')
-              .or(`school_id.eq.${targetSchoolId},school_id.is.null`)
+              .eq('school_id', targetSchoolId)
               .order('student_name', { ascending: true })
               .range(0, 5000);
 
-            if (res1 && !res1.error && res1.data && res1.data.length > 0) {
+            if (res1 && !res1.error && res1.data) {
               freshData = res1.data;
             }
           } catch (e1) {
             console.warn("Targeted fetch notice:", e1);
           }
-
-          if (!freshData || freshData.length === 0) {
-            try {
-              const res2 = await client
-                .from('admissions')
-                .select('*')
-                .order('student_name', { ascending: true })
-                .range(0, 5000);
-
-              if (res2 && !res2.error && res2.data && res2.data.length > 0) {
-                freshData = res2.data;
-              }
-            } catch (e2) {
-              console.warn("Fallback fetch notice:", e2);
-            }
-          }
         }
 
-        if (freshData && freshData.length > 0) {
+        if (freshData !== null) {
           try {
-            localStorage.setItem('cached_student_list_admissions', JSON.stringify(freshData));
-            localStorage.setItem('all_students_cache', JSON.stringify(freshData));
             localStorage.setItem(`students_cache_${targetSchoolId}`, JSON.stringify(freshData));
           } catch (e) {}
 

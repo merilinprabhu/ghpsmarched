@@ -1431,13 +1431,39 @@ if (typeof window !== 'undefined') {
   window.handleLogout = async function() {
     let client = window.getPortalSupabase();
     if (client) {
-      await client.auth.signOut();
+      try { await client.auth.signOut(); } catch(e) {}
     }
-    localStorage.removeItem('school_id');
-    localStorage.removeItem('user_role');
-    localStorage.removeItem('school_name_en');
-    localStorage.removeItem('school_name_kn');
-    localStorage.removeItem('school_udise');
+    
+    // Purge all school-specific and cached data to prevent cross-school leaks
+    const keysToRemove = [
+      'school_id', 'user_role', 'school_name_en', 'school_name_kn', 'school_udise',
+      'school_logo_url', 'school_gov_logo', 'teacher_name', 'user_email', 'teacher_phone',
+      'teacher_designation', 'user_assigned_classes', 'teacher_pin', 'user_pin',
+      'all_students_cache', 'cached_student_list_admissions', 'students_data', 'students',
+      'admissions_data', 'sts_master_list', 'sts_master_students_list', 'sats_cached_sheet_rows_v8',
+      'sats_spreadsheet_url', 'sts_master_last_synced', 'shoe_tracker_sheet_students',
+      'shoe_tracker_measurements', 'plaeto_scale_chart', 'teachers_list', 'teacher_allotments',
+      'teachers_column_visibility', 'feature_permissions', 'school_web_design'
+    ];
+    
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+    
+    // Clean dynamic school-scoped keys
+    try {
+      const allKeys = Object.keys(localStorage);
+      allKeys.forEach(k => {
+        if (k.startsWith('students_cache_') || 
+            k.startsWith('teacher_allotments_') || 
+            k.startsWith('teachers_list_') ||
+            k.startsWith('cce_cache_') ||
+            k.startsWith('lba_cache_') ||
+            k.startsWith('fln_cache_')) {
+          localStorage.removeItem(k);
+        }
+      });
+      sessionStorage.clear();
+    } catch(e) {}
+
     window.location.href = "index.html";
   };
 

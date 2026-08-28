@@ -697,7 +697,7 @@
   <!-- JavaScript Implementation -->
   <script>
     // --- 1. CONFIGURATION & STATE ---
-    const DEFAULT_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1awYBM024orzUascz9uTYIeXg6rN55sbSJj7hIrhMWp8/edit?gid=1852377268#gid=1852377268";
+    const DEFAULT_SPREADSHEET_URL = "";
 
     let supabaseClient = null;
     let rawSatsRows = [];
@@ -740,9 +740,11 @@
       await fetchSiteStudents();
 
       // Load Cached / Permanently Stored STS Data
-      const cached = localStorage.getItem('sts_master_students_list') || localStorage.getItem('sats_cached_sheet_rows_v8');
+      const schoolId = localStorage.getItem('school_id') || '';
+      const cached = schoolId ? (localStorage.getItem(`sts_master_${schoolId}`) || localStorage.getItem('sts_master_students_list')) : null;
       const lastSynced = localStorage.getItem('sts_master_last_synced');
       const statusLabel = document.getElementById('sheetStatusLabel');
+      const statLastSyncedEl = document.getElementById('statLastSynced');
 
       if (cached) {
         try {
@@ -772,14 +774,14 @@
       }
     });
 
-    const DEFAULT_SCHOOL_ID = 'f592831e-69a8-4138-b82d-69649cb46605';
+    const DEFAULT_SCHOOL_ID = '';
 
     async function fetchSiteStudents() {
       try {
         if (!supabaseClient) initSupabase();
         if (!supabaseClient) return;
 
-        const schoolId = localStorage.getItem('school_id') || DEFAULT_SCHOOL_ID;
+        const schoolId = localStorage.getItem('school_id') || '';
         let data = null;
 
         if (schoolId) {
@@ -787,28 +789,20 @@
             const { data: res1, error: err1 } = await supabaseClient
               .from('admissions')
               .select('*')
-              .or(`school_id.eq.${schoolId},school_id.is.null`)
+              .eq('school_id', schoolId)
               .range(0, 5000);
-            if (!err1 && res1 && res1.length > 0) {
+            if (!err1 && res1) {
               data = res1;
-            }
-          } catch (e) {}
-        }
-
-        if (!data || data.length === 0) {
-          try {
-            const { data: res2, error: err2 } = await supabaseClient
-              .from('admissions')
-              .select('*')
-              .range(0, 5000);
-            if (!err2 && res2) {
-              data = res2;
             }
           } catch (e) {}
         }
 
         if (data) {
           siteStudentsList = data;
+          updateMetrics();
+          renderTable();
+        } else {
+          siteStudentsList = [];
           updateMetrics();
           renderTable();
         }
@@ -821,6 +815,13 @@
     async function fetchSpreadsheetData(isSilent = false) {
       const rawUrl = localStorage.getItem('sats_spreadsheet_url') || DEFAULT_SPREADSHEET_URL;
       const statusLabel = document.getElementById('sheetStatusLabel');
+
+      if (!rawUrl) {
+        if (!isSilent && statusLabel) {
+          statusLabel.innerHTML = `<span class="text-amber-600 dark:text-amber-400 font-bold">ದಯವಿಟ್ಟು ನಿಮ್ಮ ಶಾಲೆಯ ಗೂಗಲ್ ಶೀಟ್ ಲಿಂಕ್ ನಮೂದಿಸಿ.</span>`;
+        }
+        return;
+      }
 
       if (!isSilent && statusLabel) {
         statusLabel.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-emerald-500 mr-1"></i> Google Sheet ನಿಂದ ಸಂಪೂರ್ಣ STS ಡೇಟಾ ತರಲಾಗುತ್ತಿದೆ...`;
@@ -1906,7 +1907,11 @@
       if (!ok) return;
 
       if (!supabaseClient) initSupabase();
-      const schoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+      const schoolId = localStorage.getItem('school_id') || '';
+      if (!schoolId) {
+        alert("ಶಾಲೆಯ ID ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಮರು-ಲಾಗಿನ್ ಮಾಡಿ.");
+        return;
+      }
       const academicYear = localStorage.getItem('school_academic_year') || '2026-27';
 
       const recordsToInsert = unadmittedList.map(s => {

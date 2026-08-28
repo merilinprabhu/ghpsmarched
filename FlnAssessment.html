@@ -551,7 +551,7 @@
     let evaluations = {};
     let originalEvaluations = {};
     let allClassStats = {};
-    let currentSchoolId = localStorage.getItem("school_id") || 'f592831e-69a8-4138-b82d-69649cb46605';
+    let currentSchoolId = localStorage.getItem("school_id") || '';
     let activeClassCarouselIndex = 0;
     let currentFlnViewMode = localStorage.getItem('fln_view_mode') || 'cards';
     let flnGenderFilter = '';
@@ -649,12 +649,12 @@
 
     async function initTeacherAndSchool() {
       try {
-        const schoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+        const schoolId = localStorage.getItem('school_id') || '';
         currentSchoolId = schoolId;
 
         // School Names
-        let schoolNameKn = localStorage.getItem('school_name_kn') || "ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ಮರ್ಛೇಡ್";
-        let schoolNameEn = localStorage.getItem('school_name_en') || "GHPS MARCHED";
+        let schoolNameKn = localStorage.getItem('school_name_kn') || "ಸರ್ಕಾರಿ ಶಾಲೆ";
+        let schoolNameEn = localStorage.getItem('school_name_en') || "School Portal";
 
         const bannerEl = document.getElementById('banner-school-name');
         if (bannerEl) bannerEl.innerText = schoolNameEn;
@@ -873,14 +873,17 @@
       });
 
       try {
+        if (!currentSchoolId) {
+          allClassStats = {};
+          renderClassCarousel();
+          return;
+        }
+
         let admissionsQuery = supabaseClient
           .from('admissions')
           .select('id, enroll_class, status, is_admitted')
-          .neq('is_admitted', false);
-          
-        if (currentSchoolId) {
-          admissionsQuery = admissionsQuery.eq('school_id', currentSchoolId);
-        }
+          .neq('is_admitted', false)
+          .eq('school_id', currentSchoolId);
         const { data: allStudents, error: studErr } = await admissionsQuery;
 
         const localTrashed = JSON.parse(localStorage.getItem('trashed_students_list') || '[]');
@@ -1248,14 +1251,18 @@
       document.getElementById('empty-state').classList.add('hidden');
 
       try {
+        if (!currentSchoolId) {
+          students = [];
+          renderFlnTable();
+          renderFlnCards();
+          return;
+        }
+
         let rosterQuery = supabaseClient
           .from('admissions')
           .select('id, student_name, name_english, father_name_kn, father_name_az, app_no, student_sts, enroll_class, gender, caste, status, is_admitted')
-          .neq('is_admitted', false);
-          
-        if (currentSchoolId) {
-          rosterQuery = rosterQuery.eq('school_id', currentSchoolId);
-        }
+          .neq('is_admitted', false)
+          .eq('school_id', currentSchoolId);
         const { data: roster, error: rosterError } = await rosterQuery.order('name_english', { ascending: true });
 
         if (rosterError) throw rosterError;
@@ -1860,7 +1867,8 @@
       const mockKey = `fln_mock_${className}_${dateVal}`;
       localStorage.setItem(mockKey, JSON.stringify(evaluations));
 
-      let schoolId = currentSchoolId || "f592831e-69a8-4138-b82d-69649cb46605";
+      let schoolId = currentSchoolId || localStorage.getItem('school_id') || null;
+      if (!schoolId) return;
       const payload = students.map(st => ({
         school_id: schoolId,
         student_id: st.id,

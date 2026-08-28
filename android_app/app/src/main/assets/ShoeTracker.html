@@ -2800,9 +2800,10 @@
   </footer>
 
   <!-- JavaScript Implementation -->
-  <script>
-    const SCHOOL_ID = 'f592831e-69a8-4138-b82d-69649cb46605';
-    const DEFAULT_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1awYBM024orzUascz9uTYIeXg6rN55sbSJj7hIrhMWp8/edit?gid=1852377268#gid=1852377268";
+    function getActiveSchoolId() {
+      return localStorage.getItem('school_id') || '';
+    }
+    const DEFAULT_SPREADSHEET_URL = "";
 
     // Default Plaeto Foot Measuring Scale
     const DEFAULT_PLAETO_SCALE = [
@@ -2898,12 +2899,13 @@
           plaetoScaleChart = JSON.parse(localChart);
         }
 
+        const sId = getActiveSchoolId();
         if (!supabaseClient) initSupabaseClient();
-        if (supabaseClient) {
+        if (supabaseClient && sId) {
           const { data, error } = await supabaseClient
             .from('school_settings')
             .select('settings_value')
-            .eq('school_id', SCHOOL_ID)
+            .eq('school_id', sId)
             .eq('settings_key', 'plaeto_scale_chart')
             .maybeSingle();
 
@@ -3025,10 +3027,11 @@
       localStorage.setItem('plaeto_scale_chart', JSON.stringify(plaetoScaleChart));
       
       try {
+        const sId = getActiveSchoolId();
         if (!supabaseClient) initSupabaseClient();
-        if (supabaseClient) {
+        if (supabaseClient && sId) {
           await supabaseClient.from('school_settings').upsert({
-            school_id: SCHOOL_ID,
+            school_id: sId,
             settings_key: 'plaeto_scale_chart',
             settings_value: JSON.stringify(plaetoScaleChart)
           }, { onConflict: 'school_id,settings_key' });
@@ -3048,9 +3051,10 @@
         plaetoScaleChart = JSON.parse(JSON.stringify(DEFAULT_PLAETO_SCALE));
         localStorage.removeItem('plaeto_scale_chart');
         try {
+          const sId = getActiveSchoolId();
           if (!supabaseClient) initSupabaseClient();
-          if (supabaseClient) {
-            await supabaseClient.from('school_settings').delete().eq('school_id', SCHOOL_ID).eq('settings_key', 'plaeto_scale_chart');
+          if (supabaseClient && sId) {
+            await supabaseClient.from('school_settings').delete().eq('school_id', sId).eq('settings_key', 'plaeto_scale_chart');
           }
         } catch (e) {}
         showToast("ಮರುಹೊಂದಿಸಲಾಗಿದೆ", "ಡೀಫಾಲ್ಟ್ ಪ್ಲೇಟೋ ಅಳತೆ ಕೋಷ್ಟಕವನ್ನು ಅನ್ವಯಿಸಲಾಗಿದೆ.", "success");
@@ -3063,20 +3067,21 @@
     // --- AUTO-FETCH SCHOOL PROFILE INFO ---
     async function loadSchoolProfileInfo() {
       try {
-        const nameKn = localStorage.getItem('school_name_kn') || "ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ಮಾರ್ಚೇಡ್";
-        const nameEn = localStorage.getItem('school_name_en') || "GHPS MARCHED";
-        const udise = localStorage.getItem('school_udise') || "29060709801";
-        const logoUrl = localStorage.getItem('school_logo_url') || "https://gsayvnnnfrrkwdfwocbu.supabase.co/storage/v1/object/public/school-logo/Gemini_Generated_Image_pjk3eppjk3eppjk3.png";
+        const nameKn = localStorage.getItem('school_name_kn') || "ಸರ್ಕಾರಿ ಶಾಲೆ";
+        const nameEn = localStorage.getItem('school_name_en') || "School Portal";
+        const udise = localStorage.getItem('school_udise') || "";
+        const logoUrl = localStorage.getItem('school_logo_url') || "";
         const govLogoUrl = localStorage.getItem('school_gov_logo') || "https://upload.wikimedia.org/wikipedia/commons/a/aa/Seal_of_Karnataka.svg";
 
         applySchoolProfileToUI({ nameKn, nameEn, udise, logoUrl, govLogoUrl });
 
+        const sId = getActiveSchoolId();
         if (!supabaseClient) initSupabaseClient();
-        if (supabaseClient) {
+        if (supabaseClient && sId) {
           const { data: schData } = await supabaseClient
             .from('schools')
             .select('*')
-            .eq('id', SCHOOL_ID)
+            .eq('id', sId)
             .maybeSingle();
 
           if (schData) {
@@ -3274,8 +3279,9 @@
 
     // --- 2. LOAD SAVED MEASUREMENTS & DISTRIBUTION ---
     async function loadShoeMeasurements() {
+      const sId = getActiveSchoolId();
       try {
-        const localData = localStorage.getItem('shoe_tracker_measurements');
+        const localData = localStorage.getItem(`shoe_tracker_measurements_${sId}`) || localStorage.getItem('shoe_tracker_measurements');
         if (localData) {
           shoeMeasurementsMap = JSON.parse(localData);
         }
@@ -3283,11 +3289,11 @@
 
       try {
         if (!supabaseClient) initSupabaseClient();
-        if (supabaseClient) {
+        if (supabaseClient && sId) {
           const { data, error } = await supabaseClient
             .from('school_settings')
             .select('settings_value')
-            .eq('school_id', SCHOOL_ID)
+            .eq('school_id', sId)
             .eq('settings_key', 'shoe_tracker_measurements')
             .maybeSingle();
 
@@ -3297,6 +3303,7 @@
               dbMeasurements = JSON.parse(dbMeasurements);
             }
             shoeMeasurementsMap = { ...shoeMeasurementsMap, ...dbMeasurements };
+            localStorage.setItem(`shoe_tracker_measurements_${sId}`, JSON.stringify(shoeMeasurementsMap));
             localStorage.setItem('shoe_tracker_measurements', JSON.stringify(shoeMeasurementsMap));
           }
         }
@@ -3431,10 +3438,31 @@
 
       try {
         const rawUrl = localStorage.getItem('sats_spreadsheet_url') || DEFAULT_SPREADSHEET_URL;
+        if (!rawUrl) {
+          if (!isSilent) {
+            showToast("ಮಾಹಿತಿ", "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಶಾಲೆಯ ಗೂಗಲ್ ಶೀಟ್ ಲಿಂಕ್ ನಮೂದಿಸಿ. / Please enter your school Google Sheet URL.", "info");
+          }
+          if (btn && !isSilent) {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+          }
+          return;
+        }
         const idMatch = rawUrl.match(/\/d\/([a-zA-Z0-9-_]+)/);
-        const sheetId = idMatch ? idMatch[1] : '1awYBM024orzUascz9uTYIeXg6rN55sbSJj7hIrhMWp8';
+        const sheetId = idMatch ? idMatch[1] : '';
         const gidMatch = rawUrl.match(/gid=([0-9]+)/);
-        const gid = gidMatch ? gidMatch[1] : '1852377268';
+        const gid = gidMatch ? gidMatch[1] : '0';
+
+        if (!sheetId) {
+          if (!isSilent) {
+            showToast("ಮಾಹಿತಿ", "ಅಮಾನ್ಯ ಗೂಗಲ್ ಶೀಟ್ ಲಿಂಕ್ / Invalid Google Sheet URL", "warning");
+          }
+          if (btn && !isSilent) {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+          }
+          return;
+        }
 
         let jsonRows = null;
 
@@ -4292,10 +4320,11 @@
 
     async function syncMeasurementsToCloud() {
       try {
+        const sId = getActiveSchoolId();
         if (!supabaseClient) initSupabaseClient();
-        if (supabaseClient) {
+        if (supabaseClient && sId) {
           const { error } = await supabaseClient.from('school_settings').upsert({
-            school_id: SCHOOL_ID,
+            school_id: sId,
             settings_key: 'shoe_tracker_measurements',
             settings_value: JSON.stringify(shoeMeasurementsMap)
           }, { onConflict: 'school_id,settings_key' });
@@ -6595,8 +6624,9 @@
     let currentStockFilter = 'all';
 
     async function loadStockInwardData() {
+      const sId = getActiveSchoolId();
       try {
-        const localData = localStorage.getItem('shoe_stock_inward_records');
+        const localData = localStorage.getItem(`shoe_stock_inward_records_${sId}`) || localStorage.getItem('shoe_stock_inward_records');
         if (localData) {
           stockInwardRecords = JSON.parse(localData);
         }
@@ -6604,11 +6634,11 @@
 
       try {
         if (!supabaseClient) initSupabaseClient();
-        if (supabaseClient) {
+        if (supabaseClient && sId) {
           const { data, error } = await supabaseClient
             .from('school_settings')
             .select('settings_value')
-            .eq('school_id', SCHOOL_ID)
+            .eq('school_id', sId)
             .eq('settings_key', 'shoe_stock_inward_records')
             .maybeSingle();
 
@@ -6616,6 +6646,7 @@
             const cloudData = typeof data.settings_value === 'string' ? JSON.parse(data.settings_value) : data.settings_value;
             if (Array.isArray(cloudData)) {
               stockInwardRecords = cloudData;
+              localStorage.setItem(`shoe_stock_inward_records_${sId}`, JSON.stringify(stockInwardRecords));
               localStorage.setItem('shoe_stock_inward_records', JSON.stringify(stockInwardRecords));
             }
           }
@@ -6627,17 +6658,19 @@
     }
 
     async function saveStockInwardToCloud() {
+      const sId = getActiveSchoolId();
       try {
+        localStorage.setItem(`shoe_stock_inward_records_${sId}`, JSON.stringify(stockInwardRecords));
         localStorage.setItem('shoe_stock_inward_records', JSON.stringify(stockInwardRecords));
       } catch (e) {}
 
       try {
         if (!supabaseClient) initSupabaseClient();
-        if (supabaseClient) {
+        if (supabaseClient && sId) {
           await supabaseClient
             .from('school_settings')
             .upsert({
-              school_id: SCHOOL_ID,
+              school_id: sId,
               settings_key: 'shoe_stock_inward_records',
               settings_value: JSON.stringify(stockInwardRecords),
               updated_at: new Date().toISOString()

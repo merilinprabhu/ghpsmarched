@@ -634,22 +634,10 @@
             const res1 = await supabaseClient
               .from('admissions')
               .select('*')
-              .or(`school_id.eq.${schoolId},school_id.is.null`)
+              .eq('school_id', schoolId)
               .range(0, 5000);
-            if (!res1.error && res1.data && res1.data.length > 0) {
+            if (!res1.error && res1.data) {
               data = res1.data;
-            }
-          } catch(e) {}
-        }
-
-        if (!data || data.length === 0) {
-          try {
-            const res2 = await supabaseClient
-              .from('admissions')
-              .select('*')
-              .range(0, 5000);
-            if (!res2.error && res2.data) {
-              data = res2.data;
             }
           } catch(e) {}
         }

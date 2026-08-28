@@ -1477,10 +1477,13 @@
         const { data: { session } } = await supabaseClient.auth.getSession();
         const schoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id"));
  
-        let query = supabaseClient.from('admissions').select('*');
-        if (schoolId) {
-          query = query.or(`school_id.eq.${schoolId},school_id.is.null`);
+        if (!schoolId) {
+          allStudents = [];
+          renderTable();
+          return;
         }
+
+        let query = supabaseClient.from('admissions').select('*').eq('school_id', schoolId);
  
         const { data, error } = await query;
  

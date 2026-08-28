@@ -1462,8 +1462,8 @@
 
       if (!lessonConfigData || typeof lessonConfigData !== 'object') {
         try {
-          const schoolId = localStorage.getItem("school_id") || 'f592831e-69a8-4138-b82d-69649cb46605';
-          const saved = localStorage.getItem(`lba_lesson_config_${schoolId}`) || localStorage.getItem('lba_lesson_config');
+          const schoolId = localStorage.getItem("school_id") || '';
+          const saved = schoolId ? (localStorage.getItem(`lba_lesson_config_${schoolId}`) || localStorage.getItem('lba_lesson_config')) : null;
           if (saved) lessonConfigData = JSON.parse(saved);
         } catch(e) {}
       }
@@ -1546,7 +1546,7 @@
       const tId = urlParams.get('teacher_id');
       const reqCls = urlParams.get('class');
       const reqSub = urlParams.get('subject');
-      const schoolId = localStorage.getItem('school_id') || 'f592831e-69a8-4138-b82d-69649cb46605';
+      const schoolId = localStorage.getItem('school_id') || '';
 
       let savedSession = null;
       try {
@@ -1939,66 +1939,54 @@
         const rawSchoolId = session?.user?.user_metadata?.school_id || localStorage.getItem("school_id");
         const targetSchoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
           ? rawSchoolId 
-          : 'f592831e-69a8-4138-b82d-69649cb46605';
+          : null;
 
         // Load latest lesson configuration into memory from localStorage & Supabase
-        try {
-          const localCfg = localStorage.getItem(`lba_lesson_config_${targetSchoolId}`) || localStorage.getItem('lba_lesson_config');
-          if (localCfg) {
-            const parsedCfg = JSON.parse(localCfg);
-            if (parsedCfg && typeof parsedCfg === 'object') lessonConfigData = { ...lessonConfigData, ...parsedCfg };
-          }
-        } catch(e) {}
-
-        if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        if (targetSchoolId) {
           try {
-            const { data: sSet } = await supabaseClient
-              .from('school_settings')
-              .select('settings_value')
-              .eq('settings_key', 'lba_lesson_config')
-              .maybeSingle();
-
-            if (sSet && sSet.settings_value) {
-              lessonConfigData = { ...lessonConfigData, ...sSet.settings_value };
-              localStorage.setItem(`lba_lesson_config_${targetSchoolId}`, JSON.stringify(lessonConfigData));
-              localStorage.setItem('lba_lesson_config', JSON.stringify(lessonConfigData));
+            const localCfg = localStorage.getItem(`lba_lesson_config_${targetSchoolId}`);
+            if (localCfg) {
+              const parsedCfg = JSON.parse(localCfg);
+              if (parsedCfg && typeof parsedCfg === 'object') lessonConfigData = { ...lessonConfigData, ...parsedCfg };
             }
           } catch(e) {}
+
+          if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+            try {
+              const { data: sSet } = await supabaseClient
+                .from('school_settings')
+                .select('settings_value')
+                .eq('school_id', targetSchoolId)
+                .eq('settings_key', 'lba_lesson_config')
+                .maybeSingle();
+
+              if (sSet && sSet.settings_value) {
+                lessonConfigData = { ...lessonConfigData, ...sSet.settings_value };
+                localStorage.setItem(`lba_lesson_config_${targetSchoolId}`, JSON.stringify(lessonConfigData));
+              }
+            } catch(e) {}
+          }
         }
 
         const localTrashed = JSON.parse(localStorage.getItem('trashed_students_list') || '[]');
         const trashedKeys = new Set(localTrashed.map(t => String(t.id || t.app_no || t.student_sts || '').replace(/\s+/g, '').toLowerCase()));
 
-        // 1. Fetch all Admissions
+        // 1. Fetch all Admissions strictly for targetSchoolId
         let rawStudents = [];
-        if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-          if (targetSchoolId) {
-            try {
-              const { data: res1, error: err1 } = await supabaseClient
-                .from('admissions')
-                .select('*')
-                .or(`school_id.eq.${targetSchoolId},school_id.is.null`)
-                .range(0, 5000);
-              if (!err1 && res1 && res1.length > 0) rawStudents = res1;
-            } catch(e) {}
-          }
-          if (rawStudents.length === 0) {
-            try {
-              const { data: res2 } = await supabaseClient.from('admissions').select('*').range(0, 5000);
-              if (res2 && res2.length > 0) rawStudents = res2;
-            } catch(e) {}
-          }
+        if (typeof supabaseClient !== 'undefined' && supabaseClient && targetSchoolId) {
+          try {
+            const { data: res1, error: err1 } = await supabaseClient
+              .from('admissions')
+              .select('*')
+              .eq('school_id', targetSchoolId)
+              .range(0, 5000);
+            if (!err1 && res1) rawStudents = res1;
+          } catch(e) {}
         }
 
-        if (rawStudents.length === 0) {
+        if (rawStudents.length === 0 && targetSchoolId) {
           try {
-            rawStudents = JSON.parse(
-              localStorage.getItem("all_students_cache") ||
-              localStorage.getItem("students_data") ||
-              localStorage.getItem("sts_master_list") ||
-              localStorage.getItem("students") ||
-              "[]"
-            );
+            rawStudents = JSON.parse(localStorage.getItem(`students_cache_${targetSchoolId}`) || "[]");
           } catch(e) {}
         }
 
@@ -3936,14 +3924,16 @@
       let rawSchoolId = localStorage.getItem("school_id");
       let schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
         ? rawSchoolId 
-        : 'f592831e-69a8-4138-b82d-69649cb46605';
+        : null;
 
-      localStorage.setItem(`lba_lesson_config_${schoolId}`, JSON.stringify(lessonConfigData));
+      if (schoolId) {
+        localStorage.setItem(`lba_lesson_config_${schoolId}`, JSON.stringify(lessonConfigData));
+      }
       localStorage.setItem('lba_lesson_config', JSON.stringify(lessonConfigData));
       if (reqCanon) localStorage.setItem(`lba_units_${normCls}_${reqCanon}`, JSON.stringify(finalUnits));
 
       // Save to Supabase school_settings
-      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && schoolId) {
         try {
           await supabaseClient.from('school_settings').upsert({
             school_id: schoolId,
@@ -4103,13 +4093,15 @@
       let rawSchoolId = localStorage.getItem("school_id");
       let schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
         ? rawSchoolId 
-        : 'f592831e-69a8-4138-b82d-69649cb46605';
+        : null;
 
-      localStorage.setItem(`lba_lesson_config_${schoolId}`, JSON.stringify(lessonConfigData));
+      if (schoolId) {
+        localStorage.setItem(`lba_lesson_config_${schoolId}`, JSON.stringify(lessonConfigData));
+      }
       localStorage.setItem('lba_lesson_config', JSON.stringify(lessonConfigData));
       if (reqCanon) localStorage.setItem(`lba_units_${normCls}_${reqCanon}`, JSON.stringify(finalUnits));
 
-      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && schoolId) {
         try {
           await supabaseClient.from('school_settings').upsert({
             school_id: schoolId,
@@ -4235,14 +4227,15 @@
       let rawSchoolId = localStorage.getItem("school_id");
       let schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
         ? rawSchoolId 
-        : 'f592831e-69a8-4138-b82d-69649cb46605';
+        : null;
 
-      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && schoolId) {
         try {
           // 1. Fetch existing rows to map primary key 'id'
           const { data: existingRows, error: fetchErr } = await supabaseClient
             .from('lba_evaluations')
             .select('id, student_id')
+            .eq('school_id', schoolId)
             .eq('class_name', normCls)
             .eq('subject_name', subjectName);
 
@@ -4384,40 +4377,26 @@
         const rawSchoolId = session?.user?.user_metadata?.school_id || localStorage.getItem("school_id");
         const targetSchoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
           ? rawSchoolId 
-          : 'f592831e-69a8-4138-b82d-69649cb46605';
+          : null;
 
         const localTrashed = JSON.parse(localStorage.getItem('trashed_students_list') || '[]');
         const trashedKeys = new Set(localTrashed.map(t => String(t.id || t.app_no || t.student_sts || '').replace(/\s+/g, '').toLowerCase()));
 
         let rawList = [];
-        if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-          if (targetSchoolId) {
-            try {
-              const { data: res1, error: err1 } = await supabaseClient
-                .from('admissions')
-                .select('*')
-                .or(`school_id.eq.${targetSchoolId},school_id.is.null`)
-                .range(0, 5000);
-              if (!err1 && res1 && res1.length > 0) rawList = res1;
-            } catch(e) {}
-          }
-          if (rawList.length === 0) {
-            try {
-              const { data: res2 } = await supabaseClient.from('admissions').select('*').range(0, 5000);
-              if (res2 && res2.length > 0) rawList = res2;
-            } catch(e) {}
-          }
+        if (typeof supabaseClient !== 'undefined' && supabaseClient && targetSchoolId) {
+          try {
+            const { data: res1, error: err1 } = await supabaseClient
+              .from('admissions')
+              .select('*')
+              .eq('school_id', targetSchoolId)
+              .range(0, 5000);
+            if (!err1 && res1) rawList = res1;
+          } catch(e) {}
         }
 
-        if (rawList.length === 0) {
+        if (rawList.length === 0 && targetSchoolId) {
           try {
-            rawList = JSON.parse(
-              localStorage.getItem(`students_class_${className}`) ||
-              localStorage.getItem("all_students_cache") ||
-              localStorage.getItem("students_data") ||
-              localStorage.getItem("students") ||
-              "[]"
-            );
+            rawList = JSON.parse(localStorage.getItem(`students_cache_${targetSchoolId}`) || "[]");
           } catch(e) {}
         }
 
@@ -5766,9 +5745,9 @@
       let rawSchoolId = localStorage.getItem("school_id");
       let schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
         ? rawSchoolId 
-        : 'f592831e-69a8-4138-b82d-69649cb46605';
+        : null;
 
-      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && schoolId) {
         try {
           const { data: school } = await supabaseClient
             .from('schools')
@@ -5788,7 +5767,7 @@
       }
 
       if (!bannerEl.innerText || bannerEl.innerText.trim() === '') {
-        bannerEl.innerText = "GHPS MARCHED";
+        bannerEl.innerText = (localStorage.getItem('school_name_en') || "SCHOOL PORTAL").toUpperCase();
       }
     }
 
@@ -5803,14 +5782,16 @@
       let rawSchoolId = localStorage.getItem("school_id");
       let schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) 
         ? rawSchoolId 
-        : 'f592831e-69a8-4138-b82d-69649cb46605';
+        : null;
 
-      const savedConfig = localStorage.getItem(`lba_lesson_config_${schoolId}`) || localStorage.getItem('lba_lesson_config');
-      if (savedConfig) {
-        try { lessonConfigData = JSON.parse(savedConfig); } catch(e){}
+      if (schoolId) {
+        const savedConfig = localStorage.getItem(`lba_lesson_config_${schoolId}`);
+        if (savedConfig) {
+          try { lessonConfigData = JSON.parse(savedConfig); } catch(e){}
+        }
       }
 
-      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && schoolId) {
         try {
           let { data: sSet } = await supabaseClient
             .from('school_settings')
@@ -5819,20 +5800,9 @@
             .eq('settings_key', 'lba_lesson_config')
             .maybeSingle();
 
-          if (!sSet) {
-            const { data: fallbackSet } = await supabaseClient
-              .from('school_settings')
-              .select('settings_value')
-              .eq('settings_key', 'lba_lesson_config')
-              .limit(1)
-              .maybeSingle();
-            if (fallbackSet) sSet = fallbackSet;
-          }
-
           if (sSet && sSet.settings_value) {
             lessonConfigData = { ...lessonConfigData, ...sSet.settings_value };
             localStorage.setItem(`lba_lesson_config_${schoolId}`, JSON.stringify(lessonConfigData));
-            localStorage.setItem('lba_lesson_config', JSON.stringify(lessonConfigData));
 
             const cCls = classFilter?.value || '7';
             const cSub = subjectFilter?.value || 'English';
