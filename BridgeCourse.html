@@ -583,12 +583,15 @@
         <!-- Portal Navigation Tabs -->
         <div class="bg-white dark:bg-slate-850 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden p-6 space-y-6">
           
-          <div class="bg-slate-50 dark:bg-slate-900/50 p-1.5 rounded-2xl flex gap-2 no-print border border-slate-200/60 dark:border-slate-800 self-start">
+          <div class="bg-slate-50 dark:bg-slate-900/50 p-1.5 rounded-2xl flex gap-2 no-print border border-slate-200/60 dark:border-slate-800 self-start flex-wrap">
             <button onclick="switchTab('analytics')" id="tab-analytics" class="text-xs font-bold px-5 py-3 rounded-xl transition-all duration-300 flex items-center gap-2 border-0 cursor-pointer bg-indigo-600 text-white shadow-lg shadow-indigo-550/20 active:scale-95">
               <i class="fa-solid fa-chart-line text-sm"></i> ಅಂಕಿ-ಅಂಶಗಳು / Analytics Dashboard
             </button>
             <button onclick="switchTab('marks')" id="tab-marks" class="text-xs font-bold px-5 py-3 rounded-xl transition-all duration-300 flex items-center gap-2 border-0 cursor-pointer bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200 active:scale-95">
               <i class="fa-solid fa-file-pen text-sm"></i> ಅಂಕಗಳ ನಮೂದು / Marks Entry Sheet
+            </button>
+            <button onclick="switchTab('history')" id="tab-history" class="text-xs font-bold px-5 py-3 rounded-xl transition-all duration-300 flex items-center gap-2 border-0 cursor-pointer bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200 active:scale-95">
+              <i class="fa-solid fa-clock-rotate-left text-sm text-rose-500"></i> ಉಳಿಸಿದ ಇತಿಹಾಸ / Save History Log
             </button>
             <button onclick="switchTab('reference')" id="tab-reference" class="text-xs font-bold px-5 py-3 rounded-xl transition-all duration-300 flex items-center gap-2 border-0 cursor-pointer bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200 active:scale-95">
               <i class="fa-solid fa-book text-sm"></i> ಮಾಹಿತಿ ಮತ್ತು ಮಾರ್ಗಸೂಚಿ / Reference Data
@@ -1039,6 +1042,45 @@
             </div>
           </div>
 
+          <!-- TAB 4: Dedicated Save History Log Panel -->
+          <div class="p-6 space-y-6 hidden" id="panel-history">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4 hover:shadow-md transition">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b pb-3">
+                <div>
+                  <h4 class="font-extrabold text-sm text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-rose-500 text-base"></i>
+                    ಉಳಿಸಿದ ಇತಿಹಾಸ / Bridge Course Save History Log
+                  </h4>
+                  <p class="text-[11px] text-slate-400 mt-0.5">ಸೇತುಬಂಧ ಮೌಲ್ಯಮಾಪನ ದಾಖಲಿಸಿದ ದಿನಾಂಕ, ತರಗತಿ, ವಿಷಯ ಹಾಗೂ ಹಿಂದಿನ ನಮೂದುಗಳನ್ನು ವೀಕ್ಷಿಸಿ.</p>
+                </div>
+                <button onclick="loadSaveHistory()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+                  <i class="fa-solid fa-arrows-rotate"></i> ರಿಫ್ರೆಶ್ / Refresh History
+                </button>
+              </div>
+              <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                  <thead>
+                    <tr class="bg-slate-800 text-slate-200 font-bold uppercase tracking-wider border-b border-slate-700 text-center">
+                      <th class="p-2.5">Sl.No / ಕ್ರ.ಸಂ</th>
+                      <th class="p-2.5">Date Selected / ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕ</th>
+                      <th class="p-2.5">Class / ತರಗತಿ</th>
+                      <th class="p-2.5">Subject / ವಿಷಯ</th>
+                      <th class="p-2.5">Test Type / ಪರೀಕ್ಷೆ</th>
+                      <th class="p-2.5">Students / ವಿದ್ಯಾರ್ಥಿಗಳು</th>
+                      <th class="p-2.5">Action Time / ಉಳಿಸಿದ ಸಮಯ</th>
+                      <th class="p-2.5 no-print">View / ನೋಡು</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-log-body-panel" class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 font-semibold text-center">
+                    <tr>
+                      <td colspan="8" class="p-4 text-slate-400 italic">No save history available. / ಯಾವುದೇ ಉಳಿಸಿದ ಇತಿಹಾಸ ಲಭ್ಯವಿಲ್ಲ.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
         </div>
 
       </main>
@@ -1141,10 +1183,12 @@
     function switchTab(tabName) {
       const isAnalytics = tabName === 'analytics';
       const isMarks = tabName === 'marks';
+      const isHistory = tabName === 'history';
       const isRef = tabName === 'reference';
 
       document.getElementById('panel-analytics').classList.toggle('hidden', !isAnalytics);
       document.getElementById('panel-marks').classList.toggle('hidden', !isMarks);
+      if (document.getElementById('panel-history')) document.getElementById('panel-history').classList.toggle('hidden', !isHistory);
       document.getElementById('panel-reference').classList.toggle('hidden', !isRef);
 
       if (isMarks) {
@@ -1158,17 +1202,21 @@
       
       const tabAna = document.getElementById('tab-analytics');
       const tabMar = document.getElementById('tab-marks');
+      const tabHis = document.getElementById('tab-history');
       const tabRef = document.getElementById('tab-reference');
       
       const activeClass = "text-xs font-bold px-5 py-3 rounded-xl transition-all duration-300 flex items-center gap-2 border-0 cursor-pointer bg-indigo-600 text-white shadow-lg shadow-indigo-550/20 active:scale-95";
       const inactiveClass = "text-xs font-bold px-5 py-3 rounded-xl transition-all duration-300 flex items-center gap-2 border-0 cursor-pointer bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200 active:scale-95";
 
-      tabAna.className = isAnalytics ? activeClass : inactiveClass;
-      tabMar.className = isMarks ? activeClass : inactiveClass;
-      tabRef.className = isRef ? activeClass : inactiveClass;
+      if (tabAna) tabAna.className = isAnalytics ? activeClass : inactiveClass;
+      if (tabMar) tabMar.className = isMarks ? activeClass : inactiveClass;
+      if (tabHis) tabHis.className = isHistory ? activeClass : inactiveClass;
+      if (tabRef) tabRef.className = isRef ? activeClass : inactiveClass;
 
       if (isAnalytics) {
         calculateAnalyticsDataAndDraw();
+      } else if (isHistory) {
+        loadSaveHistory();
       }
     }
 
@@ -1262,23 +1310,60 @@
     async function loadSchoolData() {
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
-        const rawSchoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id")) || null;
-        const schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) ? rawSchoolId : null;
+        const rawSchoolId = localStorage.getItem("school_id") || session?.user?.user_metadata?.school_id || null;
+        let data = null;
 
-        if (!schoolId) {
-          students = [];
-          renderStudentGrid();
-          return;
+        // 1. INSTANT LOCAL CACHE: Check students_cache_${rawSchoolId} first (same as StudentList.html)
+        if (rawSchoolId) {
+          try {
+            const cached = localStorage.getItem(`students_cache_${rawSchoolId}`);
+            if (cached) {
+              const parsed = JSON.parse(cached);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                data = parsed;
+              }
+            }
+          } catch (e) {}
         }
 
-        // Request gender, caste, and English name fields
-        let query = supabaseClient.from('admissions')
-          .select('id, student_name, name_english, father_name_kn, father_name_az, mother_name_kn, mother_name_az, app_no, student_sts, enroll_class, gender, caste, status')
-          .neq('is_admitted', false)
-          .eq('school_id', schoolId);
+        // 2. Fetch from Supabase admissions table (select all fields to ensure standard/enroll_class columns are fetched)
+        try {
+          let client = supabaseClient || window.supabaseClient;
+          if (client) {
+            let query = client.from('admissions').select('*').order('student_name', { ascending: true });
+            if (rawSchoolId) {
+              query = query.eq('school_id', rawSchoolId);
+            }
+            const { data: dbData, error } = await query;
+            if (!error && dbData && dbData.length > 0) {
+              data = dbData;
+              if (rawSchoolId) {
+                try {
+                  localStorage.setItem(`students_cache_${rawSchoolId}`, JSON.stringify(dbData));
+                } catch (e) {}
+              }
+            } else if (rawSchoolId && (!data || data.length === 0)) {
+              // Fallback: Query without school_id if specific ID produced 0 rows
+              const { data: fallbackData } = await client.from('admissions').select('*').limit(500);
+              if (fallbackData && fallbackData.length > 0) data = fallbackData;
+            }
+          }
+        } catch (dbErr) {
+          console.warn("Supabase load error in BridgeCourse:", dbErr);
+        }
 
-        const { data, error } = await query;
-        if (error) throw error;
+        // 3. Fallback to general localStorage caches
+        if (!data || data.length === 0) {
+          const localData = localStorage.getItem('studentList') || localStorage.getItem('school_students') || localStorage.getItem('students_cache') || localStorage.getItem('shoe_tracker_sheet_students');
+          if (localData) {
+            try {
+              const parsed = JSON.parse(localData);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                data = parsed;
+              }
+            } catch (e) {}
+          }
+        }
 
         const localTrashed = JSON.parse(localStorage.getItem('trashed_students_list') || '[]');
         const trashedKeys = new Set(localTrashed.map(t => String(t.id || t.app_no || t.student_sts || '').replace(/\s+/g, '').toLowerCase()));
@@ -1297,46 +1382,77 @@
         });
         document.getElementById('stat-total-students').innerText = students.length;
 
-        // Group students by class
+        // Group students by class using universal normalizer
         CLASSES.forEach(cls => {
           classStudents[cls] = [];
         });
         students.forEach(s => {
-          const normCls = normalizeClass(s.enroll_class);
+          const rawClass = s.enroll_class || s.class_standard || s.standard || s.className || s.class || '';
+          const normCls = normalizeClass(rawClass);
           if (classStudents[normCls]) {
             classStudents[normCls].push(s);
+          } else {
+            // Match numeric fallback
+            const num = (normCls || '').replace(/[^0-9]/g, '');
+            if (num && classStudents[num]) {
+              classStudents[num].push(s);
+            }
           }
         });
 
-        switchTab('analytics');
+        // Update Class Dropdown options with student counts
+        if (classFilter) {
+          const currentVal = classFilter.value;
+          classFilter.innerHTML = `<option value="">-- ತರಗತಿ ಆಯ್ಕೆಮಾಡಿ / Select Standard --</option>` + 
+            CLASSES.map(cls => {
+              const count = (classStudents[cls] || []).length;
+              const countLabel = count > 0 ? ` (${count} ವಿದ್ಯಾರ್ಥಿಗಳು)` : ' (0)';
+              return `<option value="${cls}" ${currentVal === cls ? 'selected' : ''}>${cls}${countLabel}</option>`;
+            }).join('');
+        }
+
+        updateAnalyticsDashboard();
+
+        // If currently on marks entry tab and filters are selected, auto load roster
+        if (classFilter && classFilter.value && subjectFilter && subjectFilter.value && testTypeFilter && testTypeFilter.value) {
+          const isMarksVisible = document.getElementById('panel-marks') && !document.getElementById('panel-marks').classList.contains('hidden');
+          if (isMarksVisible) {
+            loadRosterGrid();
+          }
+        }
       } catch (err) {
         console.error("Failed to load school admissions roster:", err);
-        showToast("Error / ದೋಷ", "Failed to retrieve student roster.", "error");
       }
     }
 
     function normalizeClass(classStr) {
       if (!classStr) return "";
       let clean = classStr.toString().trim().toLowerCase();
-      
-      if (!clean.includes("lkg")) {
-        clean = clean.replace(/class/g, "###").replace(/l/g, "i").replace(/###/g, "class");
+      clean = clean.replace(/ನೇ/g, '').replace(/ತರಗತಿ/g, '').replace(/ನೇ ತರಗತಿ/g, '').replace(/ಸ್ಟ್ಯಾಂಡರ್ಡ್/g, '').replace(/std/g, '').replace(/class/g, '').replace(/standard/g, '').replace(/grade/g, '');
+      const kanDigits = {'೧':'1', '೨':'2', '೩':'3', '೪':'4', '೫':'5', '೬':'6', '೭':'7', '೮':'8', '೯':'9', '೧೦':'10', '೦':'0'};
+      for (const key in kanDigits) {
+        clean = clean.replace(new RegExp(key, 'g'), kanDigits[key]);
       }
-      
+      clean = clean.trim();
       if (clean.includes("lkg") || clean.includes("kg1") || clean.includes("kg 1")) return "LKG";
       if (clean.includes("ukg") || clean.includes("kg2") || clean.includes("kg 2")) return "UKG";
       
-      if (clean === "1" || clean === "1st" || clean === "class 1" || clean === "class i" || clean === "i") return "1";
-      if (clean === "2" || clean === "2nd" || clean === "class 2" || clean === "class ii" || clean === "ii") return "2";
-      if (clean === "3" || clean === "3rd" || clean === "class 3" || clean === "class iii" || clean === "iii") return "3";
-      if (clean === "4" || clean === "4th" || clean === "class 4" || clean === "class iv" || clean === "iv") return "4";
-      if (clean === "5" || clean === "5th" || clean === "class 5" || clean === "class v" || clean === "v") return "5";
-      if (clean === "6" || clean === "6th" || clean === "class 6" || clean === "class vi" || clean === "vi") return "6";
-      if (clean === "7" || clean === "7th" || clean === "class 7" || clean === "class vii" || clean === "vii") return "7";
-      if (clean === "8" || clean === "8th" || clean === "class 8" || clean === "class viii" || clean === "viii") return "8";
-      if (clean === "9" || clean === "9th" || clean === "class 9" || clean === "class ix" || clean === "ix") return "9";
-      if (clean === "10" || clean === "10th" || clean === "class 10" || clean === "class x" || clean === "x") return "10";
-      
+      // Roman numerals check
+      if (clean === "x" || clean === "10" || clean === "10th") return "10";
+      if (clean === "ix" || clean === "9" || clean === "9th") return "9";
+      if (clean === "viii" || clean === "8" || clean === "8th") return "8";
+      if (clean === "vii" || clean === "7" || clean === "7th") return "7";
+      if (clean === "vi" || clean === "6" || clean === "6th") return "6";
+      if (clean === "v" || clean === "5" || clean === "5th") return "5";
+      if (clean === "iv" || clean === "4" || clean === "4th") return "4";
+      if (clean === "iii" || clean === "3" || clean === "3rd") return "3";
+      if (clean === "ii" || clean === "2" || clean === "2nd") return "2";
+      if (clean === "i" || clean === "1" || clean === "1st") return "1";
+
+      const numMatch = clean.match(/\b(10|[1-9])\b/);
+      if (numMatch) return numMatch[0];
+      const digits = clean.match(/\d+/);
+      if (digits) return digits[0];
       return classStr.toString().trim();
     }
 
@@ -2025,18 +2141,32 @@
       isEditing = false;
 
       try {
+        if (!classStudents || Object.keys(classStudents).length === 0 || !classStudents[cls] || classStudents[cls].length === 0) {
+          await loadSchoolData();
+        }
+
         const roster = (classStudents[cls] || []).map(s => ({
-          id: s.id,
-          student_name_kn: s.student_name || '',
-          name_english: s.name_english || '',
-          father_name_kn: s.father_name_kn || '',
-          father_name_az: s.father_name_az || '',
-          gender: s.gender || '',
-          caste: s.caste || '',
+          id: s.id || s.app_no || s.student_sts,
+          student_name_kn: s.student_name || s.name_english || '',
+          name_english: s.name_english || s.student_name || '',
+          father_name_kn: s.father_name_kn || s.father_name_az || '-',
+          father_name_az: s.father_name_az || s.father_name_kn || '-',
+          gender: s.gender || 'Boy',
+          caste: s.caste || 'OTHERS',
           adminNo: s.app_no || s.student_sts || s.id
         }));
 
         selectedStudents = roster;
+
+        if (roster.length === 0) {
+          document.getElementById('loading-overlay').classList.add('hidden');
+          document.getElementById('empty-state').classList.remove('hidden');
+          const subTitle = document.getElementById('grid-subtitle');
+          if (subTitle) {
+            subTitle.innerText = `${cls} ನೇ ತರಗತಿಯಲ್ಲಿ ಯಾವುದೇ ವಿದ್ಯಾರ್ಥಿಗಳು ಲಭ್ಯವಿಲ್ಲ / No Students in Class ${cls}`;
+          }
+          return;
+        }
 
         // Load evaluations from Supabase with fallback to localStorage
         let parsed = {};
@@ -2077,7 +2207,7 @@
         document.getElementById('grid-container').classList.remove('hidden');
 
         const testTypeLabel = type === 'PRE_TEST' ? 'Pre-Test' : 'Post-Test';
-        document.getElementById('grid-title-info').innerText = `${cls} Std - ${sub} - ${testTypeLabel} Roster`;
+        document.getElementById('grid-title-info').innerText = `${cls} Std - ${sub} - ${testTypeLabel} Roster (${selectedStudents.length} Students)`;
 
         // By default, if no saved data, enable editing mode
         const hasData = Object.keys(evaluations).length > 0;
@@ -2125,6 +2255,27 @@
       evaluations = JSON.parse(JSON.stringify(originalEvaluations));
       setMode(Object.keys(originalEvaluations).length === 0);
       renderActiveBCView();
+    }
+
+    function renderActiveBCView() {
+      renderRosterGrid();
+    }
+
+    function setBCViewMode(mode) {
+      currentBCViewMode = mode;
+      localStorage.setItem('bc_view_mode', mode);
+      const btnCards = document.getElementById('btn-bc-view-cards');
+      const btnTable = document.getElementById('btn-bc-view-table');
+      if (btnCards && btnTable) {
+        if (mode === 'cards') {
+          btnCards.className = "px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs border-0";
+          btnTable.className = "px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 border-0 bg-transparent";
+        } else {
+          btnTable.className = "px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs border-0";
+          btnCards.className = "px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 border-0 bg-transparent";
+        }
+      }
+      renderRosterGrid();
     }
 
     function getGradeSelectClass(val) {
@@ -2914,128 +3065,130 @@
     // Save history logging functions
     function logSaveAction(cls, sub, type, count) {
       const selectedDate = document.getElementById('date-filter') ? document.getElementById('date-filter').value : '';
+      const schoolId = localStorage.getItem("school_id") || null;
       
-      supabaseClient.auth.getSession().then(({ data: { session } }) => {
-        const rawSchoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id")) || null;
-        const schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) ? rawSchoolId : null;
-        
-        const logEntry = {
-          timestamp: new Date().toISOString(),
-          saved_date: selectedDate,
-          class_name: cls,
-          subject_name: sub,
-          test_type: type,
-          students_count: count,
-          user_name: session?.user?.email || 'Unknown User'
-        };
+      const logEntry = {
+        timestamp: new Date().toISOString(),
+        saved_date: selectedDate,
+        class_name: cls,
+        subject_name: sub,
+        test_type: type,
+        students_count: count,
+        user_name: localStorage.getItem('username') || 'Teacher'
+      };
 
-        // Update local history
-        let localHistory = [];
-        try {
-          localHistory = JSON.parse(localStorage.getItem('cce_mock_bc_save_history') || '[]');
-        } catch(e) {}
-        localHistory.unshift(logEntry);
-        if (localHistory.length > 50) localHistory = localHistory.slice(0, 50);
-        localStorage.setItem('cce_mock_bc_save_history', JSON.stringify(localHistory));
+      // Update local history
+      let localHistory = [];
+      try {
+        localHistory = JSON.parse(localStorage.getItem('cce_mock_bc_save_history') || '[]');
+      } catch(e) {}
+      localHistory.unshift(logEntry);
+      if (localHistory.length > 50) localHistory = localHistory.slice(0, 50);
+      localStorage.setItem('cce_mock_bc_save_history', JSON.stringify(localHistory));
+      renderHistoryRows(localHistory.slice(0, 20));
 
-        // Update database history if online
-        if (schoolId) {
-          supabaseClient
-            .from('school_settings')
-            .select('settings_value')
-            .eq('school_id', schoolId)
-            .eq('settings_key', 'bridge_course_save_history')
-            .maybeSingle()
-            .then(({ data }) => {
-              let dbHistory = [];
-              if (data && data.settings_value && Array.isArray(data.settings_value.history)) {
-                dbHistory = data.settings_value.history;
-              }
-              dbHistory.unshift(logEntry);
-              if (dbHistory.length > 50) dbHistory = dbHistory.slice(0, 50);
+      // Update database history if online
+      if (schoolId && supabaseClient) {
+        supabaseClient
+          .from('school_settings')
+          .select('settings_value')
+          .eq('school_id', schoolId)
+          .eq('settings_key', 'bridge_course_save_history')
+          .maybeSingle()
+          .then(({ data }) => {
+            let dbHistory = [];
+            if (data && data.settings_value && Array.isArray(data.settings_value.history)) {
+              dbHistory = data.settings_value.history;
+            }
+            dbHistory.unshift(logEntry);
+            if (dbHistory.length > 50) dbHistory = dbHistory.slice(0, 50);
 
-              supabaseClient
-                .from('school_settings')
-                .upsert({
-                  school_id: schoolId,
-                  settings_key: 'bridge_course_save_history',
-                  settings_value: { history: dbHistory },
-                  updated_at: new Date().toISOString()
-                })
-                .then(() => {
-                  loadSaveHistory();
-                });
-            });
-        } else {
-          loadSaveHistory();
-        }
-      });
+            supabaseClient
+              .from('school_settings')
+              .upsert({
+                school_id: schoolId,
+                settings_key: 'bridge_course_save_history',
+                settings_value: { history: dbHistory },
+                updated_at: new Date().toISOString()
+              })
+              .then(() => {
+                loadSaveHistory();
+              });
+          }).catch(e => {
+            console.warn("DB save history update error:", e);
+          });
+      }
     }
 
     function loadSaveHistory() {
-      const historyBody = document.getElementById('history-log-body');
-      if (!historyBody) return;
+      let localHistory = [];
+      try {
+        localHistory = JSON.parse(localStorage.getItem('cce_mock_bc_save_history') || '[]');
+      } catch(e) {}
 
-      supabaseClient.auth.getSession().then(({ data: { session } }) => {
-        const rawSchoolId = (session?.user?.user_metadata?.school_id || localStorage.getItem("school_id")) || null;
-        const schoolId = (rawSchoolId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSchoolId)) ? rawSchoolId : null;
-        
-        let localHistory = [];
-        try {
-          localHistory = JSON.parse(localStorage.getItem('cce_mock_bc_save_history') || '[]');
-        } catch(e) {}
+      // Render local immediately
+      if (localHistory.length > 0) {
+        renderHistoryRows(localHistory.slice(0, 20));
+      }
 
-        if (schoolId) {
-          supabaseClient
-            .from('school_settings')
-            .select('settings_value')
-            .eq('school_id', schoolId)
-            .eq('settings_key', 'bridge_course_save_history')
-            .maybeSingle()
-            .then(({ data }) => {
-              let dbHistory = [];
-              if (data && data.settings_value && Array.isArray(data.settings_value.history)) {
-                dbHistory = data.settings_value.history;
-              }
-              
-              const merged = [...dbHistory, ...localHistory];
-              const unique = merged.filter((v, i, a) => a.findIndex(t => (t.timestamp === v.timestamp)) === i);
-              unique.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-              renderHistoryRows(unique.slice(0, 15));
-            });
-        } else {
-          localHistory.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-          renderHistoryRows(localHistory.slice(0, 15));
-        }
-      });
+      const schoolId = localStorage.getItem("school_id");
+      if (schoolId && supabaseClient) {
+        supabaseClient
+          .from('school_settings')
+          .select('settings_value')
+          .eq('school_id', schoolId)
+          .eq('settings_key', 'bridge_course_save_history')
+          .maybeSingle()
+          .then(({ data }) => {
+            let dbHistory = [];
+            if (data && data.settings_value && Array.isArray(data.settings_value.history)) {
+              dbHistory = data.settings_value.history;
+            }
+            
+            const merged = [...dbHistory, ...localHistory];
+            const unique = merged.filter((v, i, a) => a.findIndex(t => (t.timestamp === v.timestamp)) === i);
+            unique.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            renderHistoryRows(unique.slice(0, 20));
+          }).catch(e => {
+            renderHistoryRows(localHistory.slice(0, 20));
+          });
+      } else {
+        renderHistoryRows(localHistory.slice(0, 20));
+      }
     }
 
     function renderHistoryRows(history) {
-      const historyBody = document.getElementById('history-log-body');
-      if (!historyBody) return;
+      const targets = [
+        document.getElementById('history-log-body'),
+        document.getElementById('history-log-body-panel')
+      ].filter(Boolean);
+
+      if (targets.length === 0) return;
 
       if (!history || history.length === 0) {
-        historyBody.innerHTML = `
-          <tr>
-            <td colspan="8" class="p-4 text-slate-400 italic">No save history available. / ಯಾವುದೇ ಉಳಿಸಿದ ಇತಿಹಾಸ ಲಭ್ಯವಿಲ್ಲ.</td>
-          </tr>
-        `;
+        targets.forEach(el => {
+          el.innerHTML = `
+            <tr>
+              <td colspan="8" class="p-4 text-slate-400 italic">No save history available. / ಯಾವುದೇ ಉಳಿಸಿದ ಇತಿಹಾಸ ಲಭ್ಯವಿಲ್ಲ.</td>
+            </tr>
+          `;
+        });
         return;
       }
 
-      historyBody.innerHTML = history.map((log, index) => {
+      const html = history.map((log, index) => {
         const time = new Date(log.timestamp).toLocaleString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
         const date = new Date(log.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
         
         const subMap = {
           KANNADA: 'ಕನ್ನಡ', ENGLISH: 'ಇಂಗ್ಲಿಷ್', MATHS: 'ಗಣಿತ', EVS: 'ಪರಿಸರ', 'SOCIAL SCIENCE': 'ಸಮಾಜ ವಿಜ್ಞಾನ', SCIENCE: 'ವಿಜ್ಞಾನ', HINDI: 'ಹಿಂದಿ'
         };
-        const subKn = subMap[log.subject_name.toUpperCase()] || log.subject_name;
+        const subKn = subMap[String(log.subject_name || '').toUpperCase()] || log.subject_name;
 
         const typeMap = {
           PRE_TEST: 'Pre-Test (ಪೂರ್ವ)', POST_TEST: 'Post-Test (ನಂತರದ)'
         };
-        const typeKn = typeMap[log.test_type.toUpperCase()] || log.test_type;
+        const typeKn = typeMap[String(log.test_type || '').toUpperCase()] || log.test_type;
 
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800 transition text-center">
@@ -3047,13 +3200,17 @@
             <td class="p-2.5 font-mono font-black text-emerald-600 dark:text-emerald-400">${log.students_count}</td>
             <td class="p-2.5 text-slate-500 dark:text-slate-400 text-[10px] font-medium">${date} ${time}</td>
             <td class="p-2.5 no-print">
-              <button onclick="navigateToEntry('${log.class_name}', '${log.subject_name}', '${log.test_type}', '${log.saved_date}')" class="bg-indigo-600/10 hover:bg-indigo-600/30 text-indigo-600 dark:text-indigo-400 border-0 p-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 mx-auto" title="View Data / ಮಾದರಿ ನೋಡು">
-                <i class="fa-solid fa-eye text-sm"></i>
+              <button onclick="navigateToEntry('${log.class_name}', '${log.subject_name}', '${log.test_type}', '${log.saved_date}')" class="bg-indigo-600/10 hover:bg-indigo-600/30 text-indigo-600 dark:text-indigo-400 border-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 mx-auto" title="View Data / ಮಾದರಿ ನೋಡು">
+                <i class="fa-solid fa-eye text-sm"></i> ನೋಡು / View
               </button>
             </td>
           </tr>
         `;
       }).join('');
+
+      targets.forEach(el => {
+        el.innerHTML = html;
+      });
     }
 
     async function initUserAndTheme() {

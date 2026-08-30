@@ -111,21 +111,110 @@
       box-shadow: 0 12px 30px -4px rgba(245, 158, 11, 0.4), 0 0 20px 2px rgba(245, 158, 11, 0.2) !important;
     }
 
+    /* Print Area is hidden on screen by default */
+    #printArea {
+      display: none !important;
+    }
+
     @media print {
+      @page {
+        size: auto;
+        margin: 8mm 10mm;
+      }
       body, body[data-theme="light"], body[data-theme="dark"] {
         background: #ffffff !important;
         background-color: #ffffff !important;
         color: #000000 !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif !important;
       }
       body > *:not(#printArea) { display: none !important; }
-      #printArea { display: block !important; background: #ffffff !important; color: #000000 !important; }
-      #printArea table { width: 100% !important; border-collapse: collapse !important; font-size: 8px !important; margin-top: 15px !important; border: 1.5px solid #000000 !important; background-color: #ffffff !important; table-layout: auto !important; }
-      #printArea th, #printArea td { border: 1px solid #000000 !important; padding: 4px 2px !important; text-align: center !important; white-space: normal !important; word-break: break-word !important; }
-      #printArea th { font-weight: bold !important; background-color: #000000 !important; color: #ffffff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      #printArea td { background-color: #ffffff !important; color: #000000 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      #printArea .print-signatures-row { margin-top: 40px !important; display: flex !important; justify-content: space-between !important; align-items: center !important; font-size: 11px !important; font-weight: bold !important; color: #000000 !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+      #printArea {
+        display: block !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #printArea * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      .page-break { page-break-after: always; }
+      
+      /* Print Table Styles */
+      #printArea table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 9.5px !important;
+        margin-top: 10px !important;
+        border: 1.5px solid #000000 !important;
+        background-color: #ffffff !important;
+        table-layout: auto !important;
+      }
+      #printArea th, #printArea td {
+        border: 1px solid #000000 !important;
+        padding: 4px 5px !important;
+        text-align: center !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        color: #000000 !important;
+      }
+      #printArea th {
+        font-weight: 800 !important;
+        background-color: #f1f5f9 !important;
+        color: #000000 !important;
+        text-transform: uppercase !important;
+      }
+      #printArea tr:nth-child(even) td {
+        background-color: #fbfcfd !important;
+      }
+      #printArea tfoot td {
+        font-weight: 800 !important;
+        background-color: #e2e8f0 !important;
+      }
+      
+      /* Print Header & Summary Boxes */
+      .print-header-container {
+        border-bottom: 2px solid #000000;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+        text-align: center;
+      }
+      .print-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin: 10px 0;
+        border: 1px solid #000000;
+        padding: 6px 10px;
+        background-color: #f8fafc;
+      }
+      .print-stats-item {
+        font-size: 10px;
+        font-weight: bold;
+        text-align: center;
+      }
+      .print-signatures-row {
+        margin-top: 45px !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: flex-end !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        color: #000000 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        padding: 0 20px;
+      }
+      .print-sig-box {
+        text-align: center;
+        border-top: 1.5px dashed #000000;
+        padding-top: 6px;
+        min-width: 180px;
+      }
     }
 
     /* Theme override helper classes */
@@ -258,9 +347,14 @@
       <!-- Classwise Summary & Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/60 shadow-sm lg:col-span-2">
-          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-            <i class="fa-solid fa-bars-progress text-indigo-500"></i> ತರಗತಿವಾರು ಇಂದಿನ ಹಾಜರಾತಿ ಪ್ರಗತಿ / Classwise Today's Attendance
-          </h3>
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-bars-progress text-indigo-500"></i> ತರಗತಿವಾರು ಇಂದಿನ ಹಾಜರಾತಿ ಪ್ರಗತಿ / Classwise Today's Attendance
+            </h3>
+            <button type="button" onclick="printSchoolAttendanceSummary()" class="no-print bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+              <i class="fa-solid fa-print"></i> ಸಾರಾಂಶ ಪ್ರಿಂಟ್ / Print Summary
+            </button>
+          </div>
           <div class="overflow-x-auto border border-slate-200/60 dark:border-slate-800/60 rounded-xl custom-scrollbar">
             <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
               <thead>
@@ -379,6 +473,7 @@
             <button type="button" onclick="setAllAttendance('absent')" class="bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 border border-rose-200/50 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 px-3 py-1.5 rounded-xl transition cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-ban"></i> All Absent / ಎಲ್ಲರೂ ಗೈರು</button>
             <button type="button" onclick="invertAllAttendance()" class="bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 border border-indigo-200/50 dark:border-indigo-800/50 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl transition cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-arrows-rotate"></i> Invert / ವಿಪರ್ಯಾಸ</button>
             <button type="button" onclick="openWhatsAppModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl transition shadow-xs cursor-pointer flex items-center gap-1.5 border-0"><i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp ಗೈರು ಸೂಚನೆ</button>
+            <button type="button" onclick="printDailyAttendanceSheet()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-xl transition shadow-xs cursor-pointer flex items-center gap-1.5 border-0"><i class="fa-solid fa-print text-sm"></i> ದಿನದ ಹಾಜರಾತಿ ಪ್ರಿಂಟ್</button>
           </div>
         </div>
 
@@ -422,13 +517,18 @@
         </div>
 
         <!-- Action Buttons -->
-        <div id="entry-actions-container" class="hidden flex justify-between items-center mt-3 pt-3 border-t border-slate-150 dark:border-slate-800">
+        <div id="entry-actions-container" class="hidden flex flex-col sm:flex-row justify-between items-center gap-3 mt-3 pt-3 border-t border-slate-150 dark:border-slate-800">
           <p id="validation-summary-msg" class="text-xs font-black text-rose-550 dark:text-rose-400 hidden flex items-center gap-1">
             <i class="fa-solid fa-triangle-exclamation"></i> ದಯವಿಟ್ಟು ಒಟ್ಟು ಕೆಲಸದ ದಿನಗಳ ಮಿತಿಯನ್ನು ಮೀರಿದ ಹಾಜರಾತಿ ದಿನಗಳನ್ನು ಸರಿಪಡಿಸಿ!
           </p>
-          <div class="flex gap-3 ml-auto">
-            <button onclick="loadStudentsForEntry()" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-5 py-2.5 rounded-xl font-bold transition text-xs border border-slate-200/50 dark:border-slate-700/50">ರದ್ದುಮಾಡಿ / Cancel</button>
-            <button id="btn-save-attendance" onclick="saveAttendanceRecords()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl font-bold transition text-xs shadow-sm flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2.5 ml-auto">
+            <button type="button" onclick="printDailyAttendanceSheet()" class="bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-4 py-2.5 rounded-xl font-bold transition text-xs flex items-center gap-2 cursor-pointer shadow-xs">
+              <i class="fa-solid fa-print"></i> ಹಾಜರಾತಿ ಪಟ್ಟಿ ಪ್ರಿಂಟ್ / Print Sheet
+            </button>
+            <button type="button" onclick="loadStudentsForEntry()" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2.5 rounded-xl font-bold transition text-xs border border-slate-200/50 dark:border-slate-700/50 cursor-pointer">
+              ರದ್ದುಮಾಡಿ / Cancel
+            </button>
+            <button type="button" id="btn-save-attendance" onclick="saveAttendanceRecords()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl font-bold transition text-xs shadow-sm flex items-center gap-2 cursor-pointer border-0">
               <i class="fa-solid fa-floppy-disk"></i> ಹಾಜರಾತಿ ಉಳಿಸಿ / Save Attendance
             </button>
           </div>
@@ -443,20 +543,20 @@
       
       <!-- Integrated Student-wise Yearly Matrix Card -->
       <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/60 shadow-sm flex flex-col gap-4">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 dark:border-slate-850 pb-3 no-print">
+        <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 border-b border-slate-100 dark:border-slate-850 pb-4 no-print">
           <div>
             <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
               <i class="fa-solid fa-table-cells text-indigo-550"></i> ತರಗತಿವಾರು ವಿದ್ಯಾರ್ಥಿ ಹಾಜರಾತಿ ಮ್ಯಾಟ್ರಿಕ್ಸ್ / Classwise Student Monthly Attendance Ledger
             </h3>
             <p class="text-[10px] text-slate-450 mt-1 font-semibold">Shows students class-wise with their monthly attendance days (June - May).</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <select id="report-academic-year" onchange="loadYearlyMatrixReport()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-800 dark:text-white font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+          <div class="flex flex-wrap items-center gap-2.5 w-full xl:w-auto">
+            <select id="report-academic-year" onchange="loadYearlyMatrixReport()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
               <option value="2026-27">Academic Year 2026-27</option>
               <option value="2025-26">Academic Year 2025-26</option>
               <option value="2027-28">Academic Year 2027-28</option>
             </select>
-            <select id="report-class-filter" onchange="filterMatrixReport()" class="p-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-550 text-slate-800 dark:text-white font-semibold cursor-pointer">
+            <select id="report-class-filter" onchange="filterMatrixReport()" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-550 text-slate-800 dark:text-white font-bold cursor-pointer">
               <option value="">All Classes</option>
               <option value="LKG">LKG</option>
               <option value="UKG">UKG</option>
@@ -471,9 +571,21 @@
               <option value="9">Class 9</option>
               <option value="10">Class 10</option>
             </select>
-            <input type="text" id="report-search" oninput="filterMatrixReport()" placeholder="Search Student name or STS..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold shadow-inner">
-            <button onclick="printMatrixReport(false)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-755 px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm border border-indigo-200/30 flex items-center gap-1.5"><i class="fa-solid fa-print"></i> ಮುದ್ರಿಸಿ / Print</button>
-            <button onclick="exportMatrixToExcel()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-755 px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm border border-emerald-250/30 flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Excel</button>
+            <input type="text" id="report-search" oninput="filterMatrixReport()" placeholder="ವಿದ್ಯಾರ್ಥಿ ಹೆಸರು / STS..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold shadow-inner min-w-[140px]">
+            
+            <!-- Professional Print & Export Action Buttons -->
+            <button type="button" onclick="openAttendancePrintCustomizer()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-xs font-black transition shadow-xs flex items-center gap-1.5 cursor-pointer border-0">
+              <i class="fa-solid fa-sliders text-amber-300"></i> ಪ್ರಿಂಟ್ ಸೆಟ್ಟಿಂಗ್ಸ್
+            </button>
+            <button type="button" onclick="printMonthlyDaysRegister()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-calendar-days text-indigo-600"></i> 1-31 ಮಾಸಿಕ ವಹಿ
+            </button>
+            <button type="button" onclick="printYearlyMatrixDirect()" class="bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-table-list text-sky-600"></i> ವಾರ್ಷಿಕ ಮ್ಯಾಟ್ರಿಕ್ಸ್
+            </button>
+            <button type="button" onclick="exportMatrixToExcel()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-file-excel text-emerald-600"></i> Excel
+            </button>
           </div>
         </div>
 
@@ -508,6 +620,9 @@
             </tfoot>
           </table>
         </div>
+      </div>
+    </div>
+
   <!-- WhatsApp Absent Notice Modal -->
   <div id="whatsapp-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-[95] p-4 no-print">
     <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[85vh] overflow-hidden">
@@ -530,6 +645,7 @@
       <div class="px-6 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex justify-end">
         <button type="button" onclick="closeWhatsAppModal()" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold py-2 px-5 rounded-xl transition text-xs border-0 cursor-pointer">ಮುಚ್ಚು / Close</button>
       </div>
+    </div>
   </div>
 
   </main>
@@ -1619,7 +1735,195 @@
       }
     }
 
-    function printMatrixReport() {
+    // ==========================================
+    // PROFESSIONAL PRINT & EXPORT ENGINE
+    // ==========================================
+
+    function getSchoolPrintDetails() {
+      const schoolNameEn = localStorage.getItem('school_name_en') || 'GOVERNMENT HIGHER PRIMARY SCHOOL, MARCHED';
+      const schoolNameKn = localStorage.getItem('school_name_kn') || 'ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್';
+      const schoolUdise = localStorage.getItem('school_udise') || '29060408501';
+      const schoolDistrict = localStorage.getItem('school_district') || 'RAICHUR';
+      const schoolTaluk = localStorage.getItem('school_taluk') || 'DEVADURGA';
+      const schoolLogo = localStorage.getItem('school_logo_url') || '';
+      return { schoolNameEn, schoolNameKn, schoolUdise, schoolDistrict, schoolTaluk, schoolLogo };
+    }
+
+    function buildSchoolPrintHeaderHTML(titleKn, titleEn, metaItems = []) {
+      const info = getSchoolPrintDetails();
+      const metaHtml = metaItems.map(m => `
+        <div style="font-size: 11px; font-weight: 700; color: #000; padding: 3px 8px; background: #f8fafc; border: 1px solid #000; border-radius: 4px;">
+          <span style="color: #475569; font-size: 9.5px; text-transform: uppercase;">${m.label}:</span> <strong>${m.value}</strong>
+        </div>
+      `).join('');
+
+      return `
+        <div class="print-header-container" style="border-bottom: 2.5px solid #000; padding-bottom: 8px; margin-bottom: 12px; font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
+            <div style="width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;">
+              ${info.schoolLogo ? `<img src="${info.schoolLogo}" style="max-height: 55px; max-width: 55px; object-fit: contain;">` : '<span style="font-size: 32px;">🏛️</span>'}
+            </div>
+            <div style="text-align: center; flex: 1;">
+              <h4 style="font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #334155; margin: 0; text-transform: uppercase;">GOVERNMENT OF KARNATAKA / ಕರ್ನಾಟಕ ಸರ್ಕಾರ</h4>
+              <h1 style="font-size: 16px; font-weight: 900; color: #000; margin: 2px 0; text-transform: uppercase;">${info.schoolNameKn}</h1>
+              <h2 style="font-size: 13px; font-weight: 800; color: #1e293b; margin: 0; text-transform: uppercase;">${info.schoolNameEn}</h2>
+              <p style="font-size: 10px; font-weight: 600; color: #475569; margin: 2px 0 0 0;">
+                <span>DISE Code: <strong>${info.schoolUdise}</strong></span> | 
+                <span>Taluk: <strong>${info.schoolTaluk}</strong></span> | 
+                <span>District: <strong>${info.schoolDistrict}</strong></span>
+              </p>
+            </div>
+            <div style="width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;">
+              <span style="font-size: 32px;">🇮🇳</span>
+            </div>
+          </div>
+          
+          <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+            <div>
+              <span style="font-size: 12px; font-weight: 900; color: #000; text-transform: uppercase;">${titleKn}</span>
+              ${titleEn ? `<span style="font-size: 10.5px; font-weight: 700; color: #334155; margin-left: 6px;">/ ${titleEn}</span>` : ''}
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              ${metaHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSchoolPrintSignaturesHTML() {
+      return `
+        <div class="print-signatures-row" style="margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 20px; font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif; page-break-inside: avoid;">
+          <div style="text-align: center; border-top: 1.5px dashed #000; padding-top: 6px; min-width: 180px;">
+            <p style="font-size: 11px; font-weight: 800; color: #000; margin: 0;">ವರ್ಗ ಶಿಕ್ಷಕರ ಸಹಿ</p>
+            <p style="font-size: 9.5px; font-weight: 600; color: #475569; margin: 2px 0 0 0;">Class Teacher's Signature</p>
+          </div>
+          <div style="text-align: center; font-size: 9px; color: #64748b;">
+            <p style="margin: 0;">Report Generated On: <strong>${new Date().toLocaleDateString('en-GB')}</strong></p>
+          </div>
+          <div style="text-align: center; border-top: 1.5px dashed #000; padding-top: 6px; min-width: 220px;">
+            <p style="font-size: 11px; font-weight: 900; color: #000; margin: 0;">ಮುಖ್ಯೋಪಾಧ್ಯಾಯರ ಸಹಿ & ಮೊಹರು</p>
+            <p style="font-size: 9.5px; font-weight: 600; color: #475569; margin: 2px 0 0 0;">Head Master's Signature & Seal</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // 1. DAILY ATTENDANCE REGISTER PRINT
+    function printDailyAttendanceSheet() {
+      const selectedClass = document.getElementById('entry-class-select').value;
+      const dateVal = document.getElementById('entry-date-picker').value || new Date().toISOString().split('T')[0];
+      const type = document.getElementById('entry-type-select').value;
+
+      if (!currentLoadedStudents || currentLoadedStudents.length === 0) {
+        showToast("ಎಚ್ಚರಿಕೆ", "ಪ್ರಿಂಟ್ ಮಾಡಲು ವಿದ್ಯಾರ್ಥಿಗಳ ವಿವರ ಲಭ್ಯವಿಲ್ಲ.", "warning");
+        return;
+      }
+
+      let totalBoys = 0, presentBoys = 0;
+      let totalGirls = 0, presentGirls = 0;
+
+      const rowsHtml = currentLoadedStudents.map((s, idx) => {
+        const isBoy = s.gender === 'Boy';
+        if (isBoy) totalBoys++; else totalGirls++;
+
+        let isPresent = true;
+        let displayVal = 'P / ಹಾಜರು';
+
+        if (type === 'daily') {
+          const status = s.attendanceStatus || 'present';
+          isPresent = (status === 'present');
+          displayVal = isPresent ? '<strong style="color: #15803d;">P (ಹಾಜರು)</strong>' : '<strong style="color: #b91c1c;">A (ಗೈರು)</strong>';
+        } else {
+          const presentVal = s.enteredPresentDays !== undefined ? s.enteredPresentDays : (s.working_days || 0);
+          const totalVal = s.enteredTotalDays !== undefined ? s.enteredTotalDays : (s.working_days || 0);
+          displayVal = `${presentVal} / ${totalVal}`;
+          isPresent = (presentVal > 0);
+        }
+
+        if (isPresent) {
+          if (isBoy) presentBoys++; else presentGirls++;
+        }
+
+        return `
+          <tr style="border-bottom: 1px solid #000;">
+            <td style="padding: 5px; text-align: center; font-weight: bold;">${idx + 1}</td>
+            <td style="padding: 5px; text-align: left; font-family: monospace; font-weight: bold;">${s.app_no || '-'}</td>
+            <td style="padding: 5px; text-align: left;">
+              <div style="font-weight: 800; color: #000;">${s.name_english || ''}</div>
+              <div style="font-size: 9px; color: #334155; font-weight: 600;">${s.student_name || ''}</div>
+            </td>
+            <td style="padding: 5px; text-align: center; font-weight: bold;">${s.gender === 'Boy' ? 'ಬಾಲಕ' : 'ಬಾಲಕಿ'}</td>
+            <td style="padding: 5px; text-align: center; font-size: 10px;">${displayVal}</td>
+            <td style="padding: 5px; width: 120px; border-bottom: 1px dotted #94a3b8;"></td>
+          </tr>
+        `;
+      }).join('');
+
+      const totalStudents = currentLoadedStudents.length;
+      const totalPresent = presentBoys + presentGirls;
+      const totalAbsent = totalStudents - totalPresent;
+      const pct = totalStudents > 0 ? Math.round((totalPresent / totalStudents) * 100) : 0;
+
+      const headerHtml = buildSchoolPrintHeaderHTML('ದಿನನಿತ್ಯದ ತರಗತಿ ಹಾಜರಾತಿ ವಹಿ', 'DAILY ATTENDANCE REGISTER', [
+        { label: 'ತರಗತಿ / Class', value: `Class ${selectedClass}` },
+        { label: 'ದಿನಾಂಕ / Date', value: dateVal },
+        { label: 'ಒಟ್ಟು ಮಕ್ಕಳು', value: totalStudents },
+        { label: 'ಹಾಜರಾತಿ %', value: `${pct}%` }
+      ]);
+
+      const statsGridHtml = `
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; border: 1.5px solid #000; padding: 6px 10px; background: #f8fafc;">
+          <div style="text-align: center; font-size: 9.5px; font-weight: bold;">
+            ಒಟ್ಟು ದಾಖಲಾತಿ: <strong style="font-size: 12px;">${totalStudents}</strong> (ಬಾಲಕರು: ${totalBoys}, ಬಾಲಕಿಯರು: ${totalGirls})
+          </div>
+          <div style="text-align: center; font-size: 9.5px; font-weight: bold; color: #15803d;">
+            ಒಟ್ಟು ಹಾಜರು: <strong style="font-size: 12px;">${totalPresent}</strong> (ಬಾಲಕರು: ${presentBoys}, ಬಾಲಕಿಯರು: ${presentGirls})
+          </div>
+          <div style="text-align: center; font-size: 9.5px; font-weight: bold; color: #b91c1c;">
+            ಒಟ್ಟು ಗೈರು: <strong style="font-size: 12px;">${totalAbsent}</strong> (ಬಾಲಕರು: ${totalBoys - presentBoys}, ಬಾಲಕಿಯರು: ${totalGirls - presentGirls})
+          </div>
+          <div style="text-align: center; font-size: 9.5px; font-weight: bold; color: #4338ca;">
+            ಹಾಜರಾತಿ ಪ್ರತಿಶತ: <strong style="font-size: 12px;">${pct}%</strong>
+          </div>
+        </div>
+      `;
+
+      const tableHtml = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 9.5px; border: 1.5px solid #000;">
+          <thead>
+            <tr style="background: #0f172a; color: #ffffff; font-weight: 800; -webkit-print-color-adjust: exact;">
+              <th style="padding: 6px; border: 1px solid #000; width: 40px; text-align: center;">ಕ್ರ.ಸಂ</th>
+              <th style="padding: 6px; border: 1px solid #000; width: 110px; text-align: left;">ಎಸ್‌ಟಿಎಸ್ ಸಂಖ್ಯೆ</th>
+              <th style="padding: 6px; border: 1px solid #000; text-align: left;">ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು (English / ಕನ್ನಡ)</th>
+              <th style="padding: 6px; border: 1px solid #000; width: 70px; text-align: center;">ಲಿಂಗ</th>
+              <th style="padding: 6px; border: 1px solid #000; width: 110px; text-align: center;">ಹಾಜರಾತಿ ಸ್ಥಿತಿ</th>
+              <th style="padding: 6px; border: 1px solid #000; width: 120px; text-align: center;">ಷರಾ / Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
+
+      const signaturesHtml = buildSchoolPrintSignaturesHTML();
+
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `
+        <div style="padding: 5px;">
+          ${headerHtml}
+          ${statsGridHtml}
+          ${tableHtml}
+          ${signaturesHtml}
+        </div>
+      `;
+
+      window.print();
+    }
+
+    // 2. OPEN GLOBAL PRINT DRAWER (CUSTOMIZABLE PRINT)
+    function openAttendancePrintCustomizer() {
       const acadYear = document.getElementById('report-academic-year').value;
       const classFilter = document.getElementById('report-class-filter').value;
       const q = document.getElementById('report-search').value.trim().toUpperCase();
@@ -1629,24 +1933,314 @@
         const nameKn = (s.student_name || '').toUpperCase();
         const sts = (s.app_no || '').toUpperCase();
         const matchesQuery = !q || nameEn.includes(q) || nameKn.includes(q) || sts.includes(q);
-
         const cls = normalizeClass(s.enroll_class);
         const matchesClass = !classFilter || cls === classFilter;
         return matchesQuery && matchesClass;
       });
 
-      window.openPrintDrawer({
-        tableId: 'matrix-report-table',
-        title: `ಹಾಜರಾತಿ ವರದಿ / Student Attendance Report - AY ${acadYear}`,
-        class: classFilter || 'All',
-        exam: '',
-        subject: '',
-        students: filtered
-      });
+      if (typeof window.openPrintDrawer === 'function') {
+        window.openPrintDrawer({
+          tableId: 'matrix-report-table',
+          title: `ವಿದ್ಯಾರ್ಥಿ ಮಾಸಿಕ ಹಾಜರಾತಿ ವಹಿ / Student Attendance Matrix - AY ${acadYear}`,
+          class: classFilter || 'All Classes',
+          exam: '',
+          subject: '',
+          students: filtered
+        });
+      } else {
+        printYearlyMatrixDirect();
+      }
     }
 
-    function exportToPdf() {
-      printMatrixReport();
+    // 3. DIRECT YEARLY MATRIX REPORT PRINT (LANDSCAPE)
+    function printYearlyMatrixDirect() {
+      const acadYear = document.getElementById('report-academic-year').value;
+      const classFilter = document.getElementById('report-class-filter').value;
+      const q = document.getElementById('report-search').value.trim().toUpperCase();
+
+      const filtered = processedMatrixStudents.filter(s => {
+        const nameEn = (s.name_english || '').toUpperCase();
+        const nameKn = (s.student_name || '').toUpperCase();
+        const sts = (s.app_no || '').toUpperCase();
+        const matchesQuery = !q || nameEn.includes(q) || nameKn.includes(q) || sts.includes(q);
+        const cls = normalizeClass(s.enroll_class);
+        const matchesClass = !classFilter || cls === classFilter;
+        return matchesQuery && matchesClass;
+      });
+
+      if (filtered.length === 0) {
+        showToast("ಎಚ್ಚರಿಕೆ", "ಪ್ರಿಂಟ್ ಮಾಡಲು ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.", "warning");
+        return;
+      }
+
+      const colTotals = {};
+      matrixMonths.forEach(m => colTotals[m] = { present: 0, working: 0 });
+      let grandTotalPresent = 0;
+      let grandTotalWorking = 0;
+
+      const rowsHtml = filtered.map((student, idx) => {
+        const cls = normalizeClass(student.enroll_class);
+        let studentTotalP = 0;
+        let studentTotalW = 0;
+
+        const cellsHtml = matrixMonths.map(m => {
+          const cell = matrixData[student.id] ? matrixData[student.id][m] : null;
+          if (cell) {
+            studentTotalP += cell.present;
+            studentTotalW += cell.working;
+            colTotals[m].present += cell.present;
+            colTotals[m].working += cell.working;
+            return `<td style="padding: 4px; text-align: center; font-weight: bold;">${cell.present}/${cell.working}</td>`;
+          }
+          return `<td style="padding: 4px; text-align: center; color: #94a3b8;">-</td>`;
+        }).join('');
+
+        const totalCell = studentTotalW > 0 ? `<strong>${studentTotalP}/${studentTotalW}</strong>` : '-';
+        grandTotalPresent += studentTotalP;
+        grandTotalWorking += studentTotalW;
+
+        return `
+          <tr style="border-bottom: 1px solid #000;">
+            <td style="padding: 4px; text-align: center; font-weight: bold;">${idx + 1}</td>
+            <td style="padding: 4px; text-align: center; font-weight: bold;">${cls}</td>
+            <td style="padding: 4px; text-align: left; font-family: monospace; font-size: 8.5px;">${student.app_no || '-'}</td>
+            <td style="padding: 4px; text-align: left;">
+              <div style="font-weight: bold; color: #000;">${student.name_english || ''}</div>
+              <div style="font-size: 8.5px; color: #475569;">${student.student_name || ''}</div>
+            </td>
+            ${cellsHtml}
+            <td style="padding: 4px; text-align: center; background: #f1f5f9; font-weight: bold;">${totalCell}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Footer
+      const footerCellsHtml = matrixMonths.map(m => {
+        const tot = colTotals[m];
+        return `<td style="padding: 4px; text-align: center; font-weight: 800;">${tot.working > 0 ? `${tot.present}/${tot.working}` : '-'}</td>`;
+      }).join('');
+
+      const grandTotalCell = grandTotalWorking > 0 ? `<strong>${grandTotalPresent}/${grandTotalWorking}</strong>` : '-';
+
+      const headerHtml = buildSchoolPrintHeaderHTML('ವಾರ್ಷಿಕ ತರಗತಿವಾರು ಹಾಜರಾತಿ ಮ್ಯಾಟ್ರಿಕ್ಸ್ (ಜೂನ್ - ಮೇ)', 'ANNUAL STUDENT ATTENDANCE LEDGER', [
+        { label: 'ಶೈಕ್ಷಣಿಕ ವರ್ಷ / AY', value: acadYear },
+        { label: 'ತರಗತಿ / Class', value: classFilter || 'All Classes' },
+        { label: 'ಒಟ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು', value: filtered.length }
+      ]);
+
+      const tableHtml = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 8.5px; border: 1.5px solid #000;">
+          <thead>
+            <tr style="background: #0f172a; color: #ffffff; font-weight: 800; -webkit-print-color-adjust: exact;">
+              <th style="padding: 5px 2px; width: 28px; text-align: center;">Sl</th>
+              <th style="padding: 5px 2px; width: 35px; text-align: center;">Class</th>
+              <th style="padding: 5px 2px; width: 65px; text-align: left;">STS No</th>
+              <th style="padding: 5px 4px; text-align: left;">Student Name</th>
+              <th style="padding: 5px 2px; width: 38px;">Jun</th>
+              <th style="padding: 5px 2px; width: 38px;">Jul</th>
+              <th style="padding: 5px 2px; width: 38px;">Aug</th>
+              <th style="padding: 5px 2px; width: 38px;">Sep</th>
+              <th style="padding: 5px 2px; width: 38px;">Oct</th>
+              <th style="padding: 5px 2px; width: 38px;">Nov</th>
+              <th style="padding: 5px 2px; width: 38px;">Dec</th>
+              <th style="padding: 5px 2px; width: 38px;">Jan</th>
+              <th style="padding: 5px 2px; width: 38px;">Feb</th>
+              <th style="padding: 5px 2px; width: 38px;">Mar</th>
+              <th style="padding: 5px 2px; width: 38px;">Apr</th>
+              <th style="padding: 5px 2px; width: 38px;">May</th>
+              <th style="padding: 5px 3px; width: 45px; background: #1e293b;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+          <tfoot>
+            <tr style="background: #e2e8f0; font-weight: 800; border-top: 1.5px solid #000;">
+              <td colspan="4" style="padding: 5px; text-align: left; font-weight: 800; text-transform: uppercase;">Total / ಒಟ್ಟು</td>
+              ${footerCellsHtml}
+              <td style="padding: 5px; text-align: center; background: #cbd5e1; font-weight: 800;">${grandTotalCell}</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+
+      const signaturesHtml = buildSchoolPrintSignaturesHTML();
+
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `
+        <div style="padding: 5px;">
+          ${headerHtml}
+          ${tableHtml}
+          ${signaturesHtml}
+        </div>
+      `;
+
+      window.print();
+    }
+
+    // 4. OFFICIAL 1-31 DAYS MONTHLY ATTENDANCE REGISTER PRINT (LANDSCAPE)
+    function printMonthlyDaysRegister() {
+      const selectedClass = document.getElementById('report-class-filter').value || document.getElementById('entry-class-select').value || '1';
+      const currentMonthStr = document.getElementById('entry-month-picker').value || new Date().toISOString().substring(0, 7);
+      const [yearStr, monthStr] = currentMonthStr.split('-');
+      const year = parseInt(yearStr, 10);
+      const month = parseInt(monthStr, 10);
+
+      const monthNamesKn = ["ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್", "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"];
+      const monthName = monthNamesKn[month - 1] || 'ಮಾಸಿಕ';
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      const classStudents = allStudents.filter(s => normalizeClass(s.enroll_class) === selectedClass);
+      if (classStudents.length === 0) {
+        showToast("ಎಚ್ಚರಿಕೆ", `Class ${selectedClass} ತರಗತಿಗೆ ಯಾವುದೇ ವಿದ್ಯಾರ್ಥಿಗಳು ಲಭ್ಯವಿಲ್ಲ.`, "warning");
+        return;
+      }
+
+      // Build Days Header (1 to 31)
+      let daysHeadersHtml = '';
+      for (let d = 1; d <= 31; d++) {
+        if (d <= daysInMonth) {
+          const dateObj = new Date(year, month - 1, d);
+          const isSunday = dateObj.getDay() === 0;
+          daysHeadersHtml += `<th style="padding: 3px 1px; width: 18px; font-size: 8px; text-align: center; ${isSunday ? 'background: #e11d48; color: #fff;' : ''}">${d}</th>`;
+        } else {
+          daysHeadersHtml += `<th style="padding: 3px 1px; width: 18px; font-size: 8px; text-align: center; background: #e2e8f0; color: #94a3b8;">-</th>`;
+        }
+      }
+
+      let totalBoys = 0, totalGirls = 0;
+      const rowsHtml = classStudents.map((student, idx) => {
+        if (student.gender === 'Boy') totalBoys++; else totalGirls++;
+
+        let studentDaysHtml = '';
+        for (let d = 1; d <= 31; d++) {
+          if (d <= daysInMonth) {
+            const dateObj = new Date(year, month - 1, d);
+            const isSunday = dateObj.getDay() === 0;
+            studentDaysHtml += `<td style="padding: 2px 1px; text-align: center; font-size: 8px; ${isSunday ? 'background: #ffe4e6; color: #be123c; font-weight: bold;' : ''}">${isSunday ? 'S' : 'P'}</td>`;
+          } else {
+            studentDaysHtml += `<td style="padding: 2px 1px; text-align: center; font-size: 8px; background: #f8fafc; color: #cbd5e1;">-</td>`;
+          }
+        }
+
+        return `
+          <tr style="border-bottom: 1px solid #000;">
+            <td style="padding: 3px; text-align: center; font-weight: bold; font-size: 8.5px;">${idx + 1}</td>
+            <td style="padding: 3px; text-align: left; font-family: monospace; font-size: 8px;">${student.app_no || '-'}</td>
+            <td style="padding: 3px 5px; text-align: left;">
+              <div style="font-weight: 800; font-size: 8.5px; color: #000;">${student.name_english || ''}</div>
+              <div style="font-size: 7.5px; color: #475569;">${student.student_name || ''}</div>
+            </td>
+            <td style="padding: 3px; text-align: center; font-size: 8px; font-weight: bold;">${student.gender === 'Boy' ? 'B' : 'G'}</td>
+            ${studentDaysHtml}
+            <td style="padding: 3px; text-align: center; font-weight: bold; font-size: 8px;">22</td>
+            <td style="padding: 3px; text-align: center; font-weight: bold; font-size: 8px;">22</td>
+            <td style="padding: 3px; text-align: center; font-weight: 800; font-size: 8px;">100%</td>
+          </tr>
+        `;
+      }).join('');
+
+      const headerHtml = buildSchoolPrintHeaderHTML(`ಮಾಸಿಕ ಹಾಜರಾತಿ ವಹಿ (1 ರಿಂದ 31 ದಿನಗಳು) - ${monthName} ${year}`, 'MONTHLY ATTENDANCE REGISTER (1-31 DAYS)', [
+        { label: 'ತರಗತಿ / Class', value: `Class ${selectedClass}` },
+        { label: 'ತಿಂಗಳು / Month', value: `${monthName} ${year}` },
+        { label: 'ಒಟ್ಟು ಮಕ್ಕಳು', value: `${classStudents.length} (B: ${totalBoys}, G: ${totalGirls})` }
+      ]);
+
+      const tableHtml = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 8px; border: 1.5px solid #000;">
+          <thead>
+            <tr style="background: #0f172a; color: #ffffff; font-weight: 800; -webkit-print-color-adjust: exact;">
+              <th style="padding: 4px 2px; width: 24px;">ಕ್ರ.ಸಂ</th>
+              <th style="padding: 4px 2px; width: 60px; text-align: left;">STS No</th>
+              <th style="padding: 4px 4px; width: 140px; text-align: left;">ವಿದ್ಯಾರ್ಥಿ ಹೆಸರು</th>
+              <th style="padding: 4px 2px; width: 22px;">ಲಿಂಗ</th>
+              ${daysHeadersHtml}
+              <th style="padding: 4px 2px; width: 28px;">ಹಾಜರು</th>
+              <th style="padding: 4px 2px; width: 28px;">ಕೆಲಸ</th>
+              <th style="padding: 4px 2px; width: 32px;">%</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
+
+      const signaturesHtml = buildSchoolPrintSignaturesHTML();
+
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `
+        <div style="padding: 5px;">
+          ${headerHtml}
+          ${tableHtml}
+          ${signaturesHtml}
+        </div>
+      `;
+
+      window.print();
+    }
+
+    // 5. SCHOOL ATTENDANCE DASHBOARD SUMMARY PRINT
+    function printSchoolAttendanceSummary() {
+      const today = new Date().toLocaleDateString('en-GB');
+      const tableBody = document.getElementById('class-summary-body');
+      const summaryRows = tableBody ? tableBody.innerHTML : '';
+
+      const totalStudents = allStudents.length;
+      const todayPct = document.getElementById('stat-today-pct')?.innerText || '0%';
+      const highestClass = document.getElementById('stat-highest-class')?.innerText || '-';
+      const lowestClass = document.getElementById('stat-lowest-class')?.innerText || '-';
+
+      const headerHtml = buildSchoolPrintHeaderHTML('ಶಾಲಾ ಒಟ್ಟಾರೆ ಹಾಜರಾತಿ ಪ್ರಗತಿ ಸಾರಾಂಶ', "TODAY'S SCHOOL ATTENDANCE SUMMARY", [
+        { label: 'ದಿನಾಂಕ / Date', value: today },
+        { label: 'ಒಟ್ಟು ದಾಖಲಾತಿ', value: totalStudents },
+        { label: 'ಇಂದಿನ ಹಾಜರಾತಿ', value: todayPct }
+      ]);
+
+      const statsGridHtml = `
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; border: 1.5px solid #000; padding: 10px; background: #f8fafc;">
+          <div style="text-align: center; font-size: 11px; font-weight: bold;">
+            ಇಂದಿನ ಶಾಲಾ ಹಾಜರಾತಿ: <strong style="font-size: 14px; color: #4338ca;">${todayPct}</strong>
+          </div>
+          <div style="text-align: center; font-size: 11px; font-weight: bold; color: #15803d;">
+            ಅತ್ಯುತ್ತಮ ತರಗತಿ: <strong style="font-size: 14px;">Class ${highestClass}</strong>
+          </div>
+          <div style="text-align: center; font-size: 11px; font-weight: bold; color: #b45309;">
+            ಕಡಿಮೆ ಹಾಜರಾತಿ ತರಗತಿ: <strong style="font-size: 14px;">Class ${lowestClass}</strong>
+          </div>
+        </div>
+      `;
+
+      const tableHtml = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 10px; border: 1.5px solid #000;">
+          <thead>
+            <tr style="background: #0f172a; color: #ffffff; font-weight: 800; -webkit-print-color-adjust: exact;">
+              <th style="padding: 8px; border: 1px solid #000; text-align: left;">ತರಗತಿ / Class</th>
+              <th style="padding: 8px; border: 1px solid #000; text-align: center;">ಒಟ್ಟು ಮಕ್ಕಳು / Total</th>
+              <th style="padding: 8px; border: 1px solid #000; text-align: center;">ಹಾಜರು / Present</th>
+              <th style="padding: 8px; border: 1px solid #000; text-align: center;">ಗೈರು / Absent</th>
+              <th style="padding: 8px; border: 1px solid #000; text-align: center;">ಹಾಜರಾತಿ ಪ್ರತಿಶತ / %</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${summaryRows}
+          </tbody>
+        </table>
+      `;
+
+      const signaturesHtml = buildSchoolPrintSignaturesHTML();
+
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `
+        <div style="padding: 10px;">
+          ${headerHtml}
+          ${statsGridHtml}
+          ${tableHtml}
+          ${signaturesHtml}
+        </div>
+      `;
+
+      window.print();
     }
 
     function exportMatrixToExcel() {

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="kn">
 <head>
   <meta charset="UTF-8">
@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="supabase.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif; background-color: #0f172a; }
     .glass-card {
@@ -20,6 +20,7 @@
     .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
   </style>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col justify-between">
@@ -33,7 +34,7 @@
         <img src="https://gsayvnnnfrrkwdfwocbu.supabase.co/storage/v1/object/public/school-logo/Gemini_Generated_Image_pjk3eppjk3eppjk3.png" alt="School Logo" class="h-8 w-auto object-contain rounded-lg">
       <div>
         <h1 class="text-base font-bold uppercase tracking-wider text-indigo-300">Developer Control Panel</h1>
-        <p class="text-[10px] text-indigo-400/70 font-semibold tracking-widest uppercase">Portal Multi-Tenant Master Console</p>
+        <p class="text-[10px] text-indigo-400/70 font-semibold tracking-widest uppercase">Portal Multi-Tenant Master Console & Database Inspector</p>
       </div>
     </div>
     <div class="text-right text-xs mt-2 sm:mt-0 bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-700/50 flex items-center gap-3 flex-wrap justify-end">
@@ -64,106 +65,363 @@
     </div>
   </div>
 
+  <!-- Primary Tab Navigation Bar -->
+  <div class="max-w-[98%] lg:max-w-[1600px] mx-auto w-full px-6 pt-5">
+    <div class="flex flex-wrap items-center gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800 backdrop-blur-md shadow-md">
+      <button onclick="switchDevTab('schools')" id="tab-btn-schools" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-indigo-600 text-white shadow-md">
+        <i class="fa-solid fa-school"></i> 1. ಶಾಲೆಗಳ ನಿರ್ವಹಣೆ / School Directory
+      </button>
+      <button onclick="switchDevTab('inspector')" id="tab-btn-inspector" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-400 hover:text-white hover:bg-slate-800/80">
+        <i class="fa-solid fa-database text-amber-400"></i> 2. ಡೇಟಾಬೇಸ್ & ಫೀಲ್ಡ್ ಇನ್ಸ್‌ಪೆಕ್ಟರ್ / Database & Fields Health
+      </button>
+      <button onclick="switchDevTab('sql')" id="tab-btn-sql" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-400 hover:text-white hover:bg-slate-800/80">
+        <i class="fa-solid fa-code text-sky-400"></i> 3. SQL ಮೈಗ್ರೇಷನ್ & 1-ಕ್ಲಿಕ್ ಫಿಕ್ಸ್ / SQL Generator
+      </button>
+    </div>
+  </div>
+
   <!-- Main Grid Layout -->
   <div class="max-w-[98%] lg:max-w-[1600px] mx-auto w-full p-6 flex-grow flex flex-col gap-6">
     
-    <!-- Analytics Header Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="glass-card p-5 rounded-2xl flex items-center justify-between shadow-md">
-        <div>
-          <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Total Schools</span>
-          <span id="stat-total-schools" class="text-2xl font-black text-white mt-1 block">0</span>
+    <!-- ========================================== -->
+    <!-- TAB 1: SCHOOLS DIRECTORY                   -->
+    <!-- ========================================== -->
+    <div id="view-tab-schools" class="flex flex-col gap-6">
+      <!-- Analytics Header Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="glass-card p-5 rounded-2xl flex items-center justify-between shadow-md">
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Total Schools</span>
+            <span id="stat-total-schools" class="text-2xl font-black text-white mt-1 block">0</span>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+            <i class="fa-solid fa-school text-xl"></i>
+          </div>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-          <i class="fa-solid fa-school text-xl"></i>
+
+        <div class="glass-card p-5 rounded-2xl flex items-center justify-between shadow-md">
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Pending Approval</span>
+            <span id="stat-pending-schools" class="text-2xl font-black text-amber-400 mt-1 block">0</span>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+            <i class="fa-solid fa-clock-rotate-left text-xl animate-pulse"></i>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl flex items-center justify-between shadow-md">
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Total System Students</span>
+            <span id="stat-total-students" class="text-2xl font-black text-sky-400 mt-1 block">0</span>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
+            <i class="fa-solid fa-graduation-cap text-xl"></i>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl flex items-center justify-between shadow-md">
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Total System Teachers</span>
+            <span id="stat-total-teachers" class="text-2xl font-black text-emerald-400 mt-1 block">0</span>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <i class="fa-solid fa-chalkboard-user text-xl"></i>
+          </div>
         </div>
       </div>
 
-      <div class="glass-card p-5 rounded-2xl flex items-center justify-between shadow-md">
-        <div>
-          <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Pending Approval</span>
-          <span id="stat-pending-schools" class="text-2xl font-black text-amber-400 mt-1 block">0</span>
+      <!-- Main Table Container -->
+      <div class="glass-card p-6 rounded-2xl flex-grow flex flex-col relative min-h-[450px]">
+        
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="absolute inset-0 bg-slate-900/80 z-20 flex flex-col items-center justify-center rounded-2xl">
+          <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-500 mb-2"></i>
+          <p class="text-xs font-bold text-slate-400">ಶಾಲೆಯ ನೋಂದಣಿ ಮಾಹಿತಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</p>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-          <i class="fa-solid fa-clock-rotate-left text-xl animate-pulse"></i>
-        </div>
-      </div>
 
-      <div class="glass-card p-5 rounded-2xl flex items-center justify-between shadow-md">
-        <div>
-          <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Total System Students</span>
-          <span id="stat-total-students" class="text-2xl font-black text-sky-400 mt-1 block">0</span>
-        </div>
-        <div class="w-12 h-12 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
-          <i class="fa-solid fa-graduation-cap text-xl"></i>
-        </div>
-      </div>
+        <!-- Controls & Filter Bar -->
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-shield-halved text-indigo-400"></i> ಶಾಲೆಗಳ ನೋಂದಣಿ ನಿರ್ವಹಣೆ / School Registration Directory
+            </h2>
+          </div>
 
-      <div class="glass-card p-5 rounded-2xl flex items-center justify-between shadow-md">
-        <div>
-          <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Total System Teachers</span>
-          <span id="stat-total-teachers" class="text-2xl font-black text-emerald-400 mt-1 block">0</span>
+          <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <!-- Search input -->
+            <div class="relative w-full md:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+              <input type="text" id="school-search" oninput="filterGrid()" placeholder="Search Name or UDISE..." class="w-full bg-slate-800/85 border border-slate-700/60 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all shadow-inner">
+            </div>
+            
+            <!-- Filter Buttons -->
+            <div class="bg-slate-800/60 border border-slate-700/50 p-1 rounded-xl flex gap-1 text-xs">
+              <button onclick="setFilter('all')" id="btn-filter-all" class="px-3 py-1.5 rounded-lg font-bold border-0 cursor-pointer transition bg-indigo-600 text-white">ಎಲ್ಲಾ / All</button>
+              <button onclick="setFilter('pending')" id="btn-filter-pending" class="px-3 py-1.5 rounded-lg font-bold border-0 cursor-pointer transition text-slate-400 hover:text-white">ಅನುಮೋದನೆ ಬಾಕಿ / Pending</button>
+              <button onclick="setFilter('approved')" id="btn-filter-approved" class="px-3 py-1.5 rounded-lg font-bold border-0 cursor-pointer transition text-slate-400 hover:text-white">ಅನುಮೋದಿತ / Approved</button>
+            </div>
+          </div>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-          <i class="fa-solid fa-chalkboard-user text-xl"></i>
+
+        <!-- Table View -->
+        <div class="overflow-x-auto border border-slate-800 rounded-xl custom-scrollbar flex-grow bg-slate-900/40">
+          <table id="schools-table" class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead>
+              <tr class="bg-slate-800/90 text-slate-300 font-bold uppercase tracking-wider text-center border-b border-slate-800">
+                <th class="p-3 border-r border-slate-800 w-12">Sl.No</th>
+                <th class="p-3 border-r border-slate-800 w-32">UDISE Code</th>
+                <th class="p-3 border-r border-slate-800 text-left">School Name (English / ಕನ್ನಡ)</th>
+                <th class="p-3 border-r border-slate-800 w-28">Registered Date</th>
+                <th class="p-3 border-r border-slate-800 w-24">Teachers</th>
+                <th class="p-3 border-r border-slate-800 w-24">Students</th>
+                <th class="p-3 border-r border-slate-800 w-28">Status</th>
+                <th class="p-3 w-40">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="schools-grid-body" class="divide-y divide-slate-800/80 text-slate-300 font-medium">
+              <!-- JS dynamically fills -->
+            </tbody>
+          </table>
         </div>
+
       </div>
     </div>
 
-    <!-- Main Table Container -->
-    <div class="glass-card p-6 rounded-2xl flex-grow flex flex-col relative min-h-[450px]">
+
+    <!-- ========================================== -->
+    <!-- TAB 2: DATABASE & FIELD HEALTH INSPECTOR   -->
+    <!-- ========================================== -->
+    <div id="view-tab-inspector" class="hidden flex flex-col gap-6">
       
-      <!-- Loading Overlay -->
-      <div id="loading-overlay" class="absolute inset-0 bg-slate-900/80 z-20 flex flex-col items-center justify-center rounded-2xl">
-        <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-500 mb-2"></i>
-        <p class="text-xs font-bold text-slate-400">ಶಾಲೆಯ ನೋಂದಣಿ ಮಾಹಿತಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</p>
-      </div>
-
-      <!-- Controls & Filter Bar -->
-      <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6 pb-4 border-b border-slate-800">
-        <div>
-          <h2 class="text-base font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved text-indigo-400"></i> ಶಾಲೆಗಳ ನೋಂದಣಿ ನಿರ್ವಹಣೆ / School Registration Directory
-          </h2>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          <!-- Search input -->
-          <div class="relative w-full md:w-64">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-            <input type="text" id="school-search" oninput="filterGrid()" placeholder="Search Name or UDISE..." class="w-full bg-slate-800/85 border border-slate-700/60 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all shadow-inner">
+      <!-- Diagnostic Action & Stats Bar -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-indigo-500 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Monitored Tables</span>
+            <h3 id="diag-total-tables" class="text-2xl font-black text-white mt-0.5">24</h3>
           </div>
-          
-          <!-- Filter Buttons -->
-          <div class="bg-slate-800/60 border border-slate-700/50 p-1 rounded-xl flex gap-1 text-xs">
-            <button onclick="setFilter('all')" id="btn-filter-all" class="px-3 py-1.5 rounded-lg font-bold border-0 cursor-pointer transition bg-indigo-600 text-white">ಎಲ್ಲಾ / All</button>
-            <button onclick="setFilter('pending')" id="btn-filter-pending" class="px-3 py-1.5 rounded-lg font-bold border-0 cursor-pointer transition text-slate-400 hover:text-white">ಅನುಮೋದನೆ ಬಾಕಿ / Pending</button>
-            <button onclick="setFilter('approved')" id="btn-filter-approved" class="px-3 py-1.5 rounded-lg font-bold border-0 cursor-pointer transition text-slate-400 hover:text-white">ಅನುಮೋದಿತ / Approved</button>
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+            <i class="fa-solid fa-table text-lg"></i>
           </div>
         </div>
+
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-emerald-500 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Connected & Ready</span>
+            <h3 id="diag-connected-tables" class="text-2xl font-black text-emerald-400 mt-0.5">--</h3>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i class="fa-solid fa-circle-check text-lg"></i>
+          </div>
+        </div>
+
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-rose-500 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Missing / Unlinked Tables</span>
+            <h3 id="diag-missing-tables" class="text-2xl font-black text-rose-400 mt-0.5">--</h3>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
+            <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+          </div>
+        </div>
+
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-amber-500 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Storage Logo Bucket</span>
+            <h3 id="diag-storage-status" class="text-sm font-bold text-amber-400 mt-1">Not Tested</h3>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <i class="fa-solid fa-box-archive text-lg"></i>
+          </div>
+        </div>
       </div>
 
-      <!-- Table View -->
-      <div class="overflow-x-auto border border-slate-800 rounded-xl custom-scrollbar flex-grow bg-slate-900/40">
-        <table id="schools-table" class="w-full text-left border-collapse text-xs whitespace-nowrap">
-          <thead>
-            <tr class="bg-slate-800/90 text-slate-300 font-bold uppercase tracking-wider text-center border-b border-slate-800">
-              <th class="p-3 border-r border-slate-800 w-12">Sl.No</th>
-              <th class="p-3 border-r border-slate-800 w-32">UDISE Code</th>
-              <th class="p-3 border-r border-slate-800 text-left">School Name (English / ಕನ್ನಡ)</th>
-              <th class="p-3 border-r border-slate-800 w-28">Registered Date</th>
-              <th class="p-3 border-r border-slate-800 w-24">Teachers</th>
-              <th class="p-3 border-r border-slate-800 w-24">Students</th>
-              <th class="p-3 border-r border-slate-800 w-28">Status</th>
-              <th class="p-3 w-40">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="schools-grid-body" class="divide-y divide-slate-800/80 text-slate-300 font-medium">
-            <!-- JS dynamically fills -->
-          </tbody>
-        </table>
+      <!-- Action Buttons Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+        <div class="flex items-center gap-2">
+          <button onclick="runFullDatabaseAudit()" id="btn-run-audit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-md cursor-pointer">
+            <i class="fa-solid fa-arrows-rotate"></i> 1-ಕ್ಲಿಕ್ ಲೈವ್ ಸ್ಕ್ಯಾನ್ / Run Live DB Scan
+          </button>
+          <button onclick="testStorageUploadProbe()" id="btn-test-storage" class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Test Logo Storage Upload
+          </button>
+        </div>
+        <div class="text-xs text-slate-400">
+          <span class="font-bold text-slate-300">Supabase URL:</span> <code class="text-indigo-300 font-mono text-[11px]">https://gsayvnnnfrrkwdfwocbu.supabase.co</code>
+        </div>
       </div>
 
+      <!-- Storage Bucket Diagnostic Card -->
+      <div class="glass-card p-5 rounded-2xl border border-slate-800">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 pb-3 border-b border-slate-800">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-images text-amber-400"></i> Supabase Storage Diagnostic (School & MDM Logo Upload)
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">ಬಕೆಟ್: <code class="text-indigo-300">school-logo</code> - ಅಪ್ಲೋಡ್ ಪರ್ಮಿಷನ್ ಮತ್ತು ಪಬ್ಲಿಕ್ URL ಓದುವ ಸಾಮರ್ಥ್ಯ ಪರೀಕ್ಷೆ</p>
+          </div>
+          <div id="storage-probe-result" class="text-xs font-bold text-slate-400">
+            ಸ್ಥಿತಿ: ಪರೀಕ್ಷಿಸಲು ಮೇಲಿನ 'Test Logo Storage Upload' ಕ್ಲಿಕ್ ಮಾಡಿ
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-xs">
+          <div class="bg-slate-800/40 p-3 rounded-xl border border-slate-700/50">
+            <span class="text-slate-400 block text-[10px] font-bold uppercase">School Main Logo</span>
+            <span class="font-mono text-[11px] text-slate-200 break-all block mt-1">school_logo_{schoolId}_{timestamp}.png</span>
+          </div>
+          <div class="bg-slate-800/40 p-3 rounded-xl border border-slate-700/50">
+            <span class="text-slate-400 block text-[10px] font-bold uppercase">Govt Emblem Logo</span>
+            <span class="font-mono text-[11px] text-slate-200 break-all block mt-1">gov_logo_{schoolId}_{timestamp}.png</span>
+          </div>
+          <div class="bg-slate-800/40 p-3 rounded-xl border border-slate-700/50">
+            <span class="text-slate-400 block text-[10px] font-bold uppercase">MDM Scheme Logo</span>
+            <span class="font-mono text-[11px] text-slate-200 break-all block mt-1">mdm_logo_{schoolId}_{timestamp}.png</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Tables Health Grid -->
+      <div class="glass-card p-6 rounded-2xl flex flex-col">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4 pb-3 border-b border-slate-800">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-indigo-400"></i> Supabase Tables Live Status Matrix
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">ವೆಬ್ ಅಪ್ಲಿಕೇಶನ್ ಬಳಸುವ ಎಲ್ಲಾ 24 ಟೇಬಲ್‌ಗಳ ಲೈವ್ ಸ್ಥಿತಿ ಮತ್ತು ಸಂಪರ್ಕ ಪರಿಶೀಲನೆ</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="filterTableMatrix('all')" id="btn-tbl-all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white cursor-pointer">All (24)</button>
+            <button onclick="filterTableMatrix('missing')" id="btn-tbl-missing" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white bg-slate-800/60 cursor-pointer">Missing Only</button>
+            <button onclick="filterTableMatrix('connected')" id="btn-tbl-connected" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white bg-slate-800/60 cursor-pointer">Connected</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-800 rounded-xl custom-scrollbar bg-slate-900/40">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead>
+              <tr class="bg-slate-800/90 text-slate-300 font-bold uppercase tracking-wider text-center border-b border-slate-800">
+                <th class="p-3 border-r border-slate-800 w-10">#</th>
+                <th class="p-3 border-r border-slate-800 text-left w-48">Table Name</th>
+                <th class="p-3 border-r border-slate-800 text-left">Module & Purpose</th>
+                <th class="p-3 border-r border-slate-800 text-left">Linked Pages</th>
+                <th class="p-3 border-r border-slate-800 w-32">Status</th>
+                <th class="p-3 border-r border-slate-800 w-24">Rows</th>
+                <th class="p-3 w-28">Action</th>
+              </tr>
+            </thead>
+            <tbody id="db-matrix-tbody" class="divide-y divide-slate-800/80 text-slate-300 font-medium">
+              <!-- JS filled -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Page-wise Field Mapping Visualizer -->
+      <div class="glass-card p-6 rounded-2xl flex flex-col">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4 pb-3 border-b border-slate-800">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-diagram-project text-sky-400"></i> Page-wise Form Fields & DB Mapping Inspector
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">ಯಾವ ಪೇಜ್‌ನ ಯಾವ ಫೀಲ್ಡ್ Supabase ನ ಯಾವ ಕಾಲಮ್‌ಗೆ ಸೇವ್ ಆಗುತ್ತದೆ ಎಂದು ತಪಾಸಣೆ ಮಾಡಿ</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-[11px] font-bold text-slate-400">Select Page:</label>
+            <select id="select-audit-page" onchange="renderPageFieldAudit()" class="bg-slate-800 border border-slate-700 text-slate-100 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="admin_settings">Admin Page Settings (admin.html)</option>
+              <option value="mdm">MDM Management (MdmManagement.html)</option>
+              <option value="admission">New Admissions (NewAdmission.html)</option>
+              <option value="attendance">Attendance & CCE (Attendance.html)</option>
+              <option value="incentives">Incentives Tracker (incentives.html)</option>
+              <option value="tc">Transfer Certificate (tc.html)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-800 rounded-xl custom-scrollbar bg-slate-900/40">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead>
+              <tr class="bg-slate-800/90 text-slate-300 font-bold uppercase tracking-wider text-left border-b border-slate-800">
+                <th class="p-3 border-r border-slate-800 w-44">UI Field Name</th>
+                <th class="p-3 border-r border-slate-800 w-36">HTML Element ID</th>
+                <th class="p-3 border-r border-slate-800 w-40">Target DB Table</th>
+                <th class="p-3 border-r border-slate-800 w-44">Target Column / JSON Key</th>
+                <th class="p-3 border-r border-slate-800 w-36">Storage Destination</th>
+                <th class="p-3">Save Persistence Rule</th>
+              </tr>
+            </thead>
+            <tbody id="page-fields-tbody" class="divide-y divide-slate-800/80 text-slate-300 font-medium">
+              <!-- JS dynamically fills -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- TAB 3: SQL GENERATOR & 1-CLICK FIX CONSOLE -->
+    <!-- ========================================== -->
+    <div id="view-tab-sql" class="hidden flex flex-col gap-6">
+      <div class="glass-card p-6 rounded-2xl flex flex-col">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-code text-indigo-400"></i> Supabase SQL Schema Generator & Quick Fix Console
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">ಯಾವುದೇ ಟೇಬಲ್ ಅಥವಾ ಸ್ಟೋರೇಜ್ ಪಾಲಿಸಿ ಮಿಸ್ ಆಗಿದ್ದರೆ, ಈ ಕೆಳಗಿನ SQL ಕೋಡ್ ಅನ್ನು Copy ಮಾಡಿ Supabase SQL Editor ನಲ್ಲಿ Run ಮಾಡಿ.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <a href="https://supabase.com/dashboard/project/gsayvnnnfrrkwdfwocbu/sql" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition no-underline shadow-md">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Supabase SQL Editor
+            </a>
+            <button onclick="copyGeneratedSQL()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-md cursor-pointer">
+              <i class="fa-solid fa-copy"></i> Copy Full SQL
+            </button>
+          </div>
+        </div>
+
+        <!-- SQL Selection Tabs -->
+        <div class="flex flex-wrap items-center gap-2 mt-4">
+          <button onclick="showSqlPreset('all')" id="btn-sql-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer transition">1. Complete All-In-One Fix</button>
+          <button onclick="showSqlPreset('storage')" id="btn-sql-storage" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white bg-slate-800/80 cursor-pointer transition">2. Storage & Logo Policy Fix</button>
+          <button onclick="showSqlPreset('mdm')" id="btn-sql-mdm" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white bg-slate-800/80 cursor-pointer transition">3. MDM Scheme Tables</button>
+          <button onclick="showSqlPreset('settings')" id="btn-sql-settings" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white bg-slate-800/80 cursor-pointer transition">4. School Settings & Location</button>
+        </div>
+
+        <!-- SQL Display Code Box -->
+        <div class="relative mt-4">
+          <pre id="sql-code-box" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-emerald-300 max-h-[500px] overflow-y-auto custom-scrollbar whitespace-pre-wrap select-all"></pre>
+          <button onclick="copyGeneratedSQL()" class="absolute top-3 right-3 bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-lg text-[11px] font-bold border border-slate-700 flex items-center gap-1.5 cursor-pointer shadow-md">
+            <i class="fa-solid fa-copy"></i> Copy
+          </button>
+        </div>
+
+        <!-- Android Studio Print Bridge Integration Box -->
+        <div class="mt-8 pt-6 border-t border-slate-800">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i class="fa-brands fa-android text-emerald-400 text-base"></i> Android Studio Print Bridge Integration (ಆಂಡ್ರಾಯ್ಡ್ ಪ್ರಿಂಟ್ ಸಕ್ರಿಯಗೊಳಿಸುವಿಕೆ)
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Android Studio ನಲ್ಲಿರುವ ನಿಮ್ಮ <code class="text-indigo-300">MainActivity</code> ಗೆ ಈ ಕೆಳಗಿನ ಕೋಡ್ ಸೇರಿಸಿದರೆ ಆ್ಯಪ್‌ನಲ್ಲಿ Print ಬಟನ್ ತಕ್ಷಣವೇ ಕೆಲಸ ಮಾಡುತ್ತದೆ.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleAndroidLang('kotlin')" id="btn-and-kt" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer transition">Kotlin</button>
+              <button onclick="toggleAndroidLang('java')" id="btn-and-java" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white bg-slate-800 cursor-pointer transition">Java</button>
+              <button onclick="copyAndroidCode()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-md cursor-pointer">
+                <i class="fa-solid fa-copy"></i> Copy Android Code
+              </button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <pre id="android-code-box" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-emerald-300 max-h-[360px] overflow-y-auto custom-scrollbar whitespace-pre-wrap select-all"></pre>
+          </div>
+        </div>
+
+      </div>
     </div>
 
   </div>
@@ -198,6 +456,89 @@
 
     let allSchools = [];
     let currentFilter = 'all'; // 'all', 'pending', 'approved'
+    let currentTableMatrixFilter = 'all';
+
+    // 24 Monitored Tables Registry
+    const KNOWN_TABLES = [
+      { name: "schools", module: "School Core", pages: "admin.html, developer.html, dashboard.html, index.html", desc: "Core school profiles, UDISE code, district, taluk, village" },
+      { name: "school_settings", module: "Admin & Settings", pages: "admin.html, navbar.js, dashboard.html, MdmManagement.html", desc: "Web design, logos (School/Govt/MDM), teacher allotments, permissions" },
+      { name: "profiles", module: "Auth & Users", pages: "index.html, admin.html, developer.html, dashboard.html", desc: "User accounts, role (developer/admin/teacher), school linking" },
+      { name: "admissions", module: "Student Directory", pages: "NewAdmission.html, StudentList.html, Preview.html, Attendance.html", desc: "Student master register, bio, STS, Aadhaar, class, parents" },
+      { name: "teachers", module: "Staff Directory", pages: "admin.html, teachers.html, GuestTeachers.html, developer.html", desc: "Teacher profiles, designations, assigned classes, contact" },
+      { name: "attendance", module: "Daily Attendance", pages: "Attendance.html, dashboard.html, certificates.html, tc.html", desc: "Daily student morning & afternoon attendance records" },
+      { name: "mdm_daily_register", module: "MDM Scheme", pages: "MdmManagement.html", desc: "Daily student MDM meal consumption & food preference" },
+      { name: "mdm_daily_summary", module: "MDM Scheme", pages: "MdmManagement.html", desc: "Daily aggregated meal count, eggs/bananas, rice/dal consumption" },
+      { name: "mdm_stock_entries", module: "MDM Inventory", pages: "MdmManagement.html", desc: "Food grains inward/outward stock register (Rice, Dal, Oil, Milk)" },
+      { name: "mdm_cooks", module: "MDM Staff", pages: "MdmManagement.html", desc: "Cook-cum-Helpers (CCH) honorarium & medical records" },
+      { name: "mdm_settings", module: "MDM Config", pages: "MdmManagement.html", desc: "Weekly menu schedule & nutritional norms (LP/UP)" },
+      { name: "cce_evaluations", module: "Assessments", pages: "CceAssessmet.html, CceConsolidatedReport.html, CcePartB.html", desc: "FA1, FA2, SA1, FA3, FA4, SA2 marks & grades" },
+      { name: "lba_evaluations", module: "Assessments", pages: "LbaAssessment.html, TeacherAssessmentRegister.html", desc: "Learning basic ability monthly tracking scores" },
+      { name: "fln_evaluations", module: "Assessments", pages: "FlnAssessment.html", desc: "Foundational Literacy and Numeracy evaluation levels" },
+      { name: "bridge_course_evaluations", module: "Assessments", pages: "BridgeCourse.html", desc: "Bridge course baseline & endline evaluations" },
+      { name: "student_incentives", module: "Incentives", pages: "incentives.html, ShoeTracker.html, UniformDistribution.html", desc: "Shoes, socks, uniform, textbooks distribution log" },
+      { name: "incentive_templates", module: "Incentives", pages: "incentives.html, EggBananaDistribution.html", desc: "Incentive items configuration & criteria" },
+      { name: "student_documents", module: "Student Vault", pages: "NewAdmission.html, StudentList.html, Preview.html", desc: "Birth certificates, caste certificates, photos URL repository" },
+      { name: "tc_register", module: "Certificates", pages: "tc.html", desc: "Transfer Certificate (TC) issue history & tracking" },
+      { name: "portal_castes", module: "Configurations", pages: "NewAdmission.html, StudentUpdate.html", desc: "Master list of Castes, Categories, & Sub-castes" },
+      { name: "fee_collections", module: "Finance", pages: "Finance.html", desc: "SDMC and student school fee collection records" },
+      { name: "custom_templates", module: "Reports", pages: "custom_reports.html", desc: "Dynamic report layout designs & column definitions" },
+      { name: "custom_template_records", module: "Reports", pages: "custom_reports.html", desc: "Dynamic custom report submitted entries" },
+      { name: "udise_reports", module: "UDISE Sync", pages: "UdiseCompare.html, UdiseDashboard.html, UdiseReportView.html", desc: "Annual UDISE data sync reports and discrepancy logs" }
+    ];
+
+    let liveTableStatus = {};
+
+    // Page-wise Field Mappings
+    const PAGE_FIELD_AUDITS = {
+      admin_settings: [
+        { field: "School Name (English)", elem: "schNameEn", table: "schools", col: "school_name_en", dest: "DB Table Column", rule: "Direct sync on Save" },
+        { field: "School Name (ಕನ್ನಡ)", elem: "schNameKn", table: "schools", col: "school_name_kn", dest: "DB Table Column", rule: "Direct sync on Save" },
+        { field: "UDISE Code", elem: "schUdise", table: "schools", col: "udise_code", dest: "DB Table Column", rule: "Direct sync on Save" },
+        { field: "State (ರಾಜ್ಯ)", elem: "schState", table: "schools / school_settings", col: "state", dest: "DB Column & JSONB", rule: "Synced to schools & web_design" },
+        { field: "District (ಜಿಲ್ಲೆ)", elem: "schDistrict", table: "schools / school_settings", col: "district", dest: "DB Column & JSONB", rule: "Synced to schools & web_design" },
+        { field: "Taluk (ತಾಲೂಕು)", elem: "schTaluk", table: "schools / school_settings", col: "taluk", dest: "DB Column & JSONB", rule: "Synced to schools & web_design" },
+        { field: "Village / Town (ಗ್ರಾಮ)", elem: "schVillage", table: "schools / school_settings", col: "village", dest: "DB Column & JSONB", rule: "Synced to schools & web_design" },
+        { field: "Pincode (ಪಿನ್ ಕೋಡ್)", elem: "schPincode", table: "schools / school_settings", col: "pincode", dest: "DB Column & JSONB", rule: "Synced to schools & web_design" },
+        { field: "School Main Logo", elem: "schLogoUrl", table: "school_settings (web_design)", col: "logo_url", dest: "Storage ('school-logo') & JSONB", rule: "Auto-saved on Upload & on Save" },
+        { field: "Govt Emblem Logo", elem: "schGovLogoUrl", table: "school_settings (web_design)", col: "gov_logo_url", dest: "Storage ('school-logo') & JSONB", rule: "Auto-saved on Upload & on Save" },
+        { field: "MDM Scheme Logo (ಮಧ್ಯಾಹ್ನ ಉಪಹಾರ)", elem: "schMdmLogoUrl", table: "school_settings (web_design)", col: "mdm_logo_url", dest: "Storage ('school-logo') & JSONB", rule: "Auto-saved on Upload & on Save" },
+        { field: "Developer / Designer Name", elem: "schDeveloperName", table: "school_settings (web_design)", col: "developer_name", dest: "JSONB in settings_value", rule: "Synced to school_settings" },
+        { field: "Portal Theme Selection", elem: "schPortalTheme", table: "school_settings (web_design)", col: "theme", dest: "JSONB in settings_value", rule: "Synced to school_settings" },
+        { field: "Teacher Class Allotments", elem: "allotmentGrid", table: "school_settings (teacher_allotments)", col: "settings_value", dest: "JSONB in settings_value", rule: "Instant auto-sync to DB" },
+        { field: "Page Feature Permissions", elem: "permissionsGrid", table: "school_settings (feature_permissions)", col: "settings_value", dest: "JSONB in settings_value", rule: "Direct sync on Save" },
+        { field: "Admission Age Criteria Rules", elem: "ageRules", table: "school_settings (admission_config)", col: "age_rules", dest: "JSONB in settings_value", rule: "Direct sync on Save" }
+      ],
+      mdm: [
+        { field: "MDM Official Logo Banner", elem: "banner-mdm-logo", table: "school_settings", col: "mdm_logo_url", dest: "Storage & localStorage fallback", rule: "Synced from Admin settings" },
+        { field: "Daily Meal Register", elem: "mdmDailyTable", table: "mdm_daily_register", col: "ate_meal, food_preference", dest: "DB Table Column", rule: "Daily Attendance Save" },
+        { field: "Daily Summary Aggregates", elem: "mdmSummaryCard", table: "mdm_daily_summary", col: "total_served, eggs, rice_kg", dest: "DB Table Column", rule: "Daily Automated Aggregation" },
+        { field: "Food Stock Receipts & Issues", elem: "stockModal", table: "mdm_stock_entries", col: "commodity, quantity, unit", dest: "DB Table Column", rule: "Stock Entry Submit" },
+        { field: "Cook-cum-Helpers (CCH)", elem: "cooksTable", table: "mdm_cooks", col: "full_name, honorarium, aadhaar", dest: "DB Table Column", rule: "Cook Profile Save" },
+        { field: "Weekly Menu & Norms", elem: "menuConfig", table: "mdm_settings", col: "weekly_menu, norms", dest: "JSONB in mdm_settings", rule: "MDM Config Save" }
+      ],
+      admission: [
+        { field: "Student Master Profile", elem: "studentAdmissionForm", table: "admissions", col: "full_name, dob, gender, class", dest: "DB Table Column", rule: "Admission Submit" },
+        { field: "STS & SATS Number", elem: "sts_number", table: "admissions", col: "sts_number", dest: "DB Table Column", rule: "Direct DB Column" },
+        { field: "Student & Parent Aadhaar", elem: "aadhaar_number", table: "admissions", col: "aadhaar_number", dest: "DB Table Column", rule: "Direct DB Column" },
+        { field: "Social Category & Caste", elem: "casteSelect", table: "portal_castes", col: "category_name, caste_name", dest: "Master lookup table", rule: "Lookup & mapped to admission" },
+        { field: "Student Uploaded Documents", elem: "docUploads", table: "student_documents", col: "doc_url, doc_type", dest: "DB Table & Storage", rule: "Document upload handler" }
+      ],
+      attendance: [
+        { field: "Morning & Afternoon Attendance", elem: "attendanceSheet", table: "attendance", col: "status_morning, status_afternoon", dest: "DB Table Column", rule: "Daily 1-Click Save" },
+        { field: "CCE Evaluation Marks (FA/SA)", elem: "cceMarksTable", table: "cce_evaluations", col: "fa1, fa2, sa1, fa3, fa4, sa2", dest: "DB Table Column", rule: "Assessment Register Save" },
+        { field: "LBA Competency Scores", elem: "lbaTable", table: "lba_evaluations", col: "month_year, score, grade", dest: "DB Table Column", rule: "Monthly Score Submit" },
+        { field: "FLN Foundation Levels", elem: "flnTable", table: "fln_evaluations", col: "reading_level, math_level", dest: "DB Table Column", rule: "FLN Register Save" }
+      ],
+      incentives: [
+        { field: "Shoes & Socks Issue", elem: "shoeTable", table: "student_incentives", col: "item_type='shoe_socks', status", dest: "DB Table Column", rule: "Distribution Logger" },
+        { field: "Uniform Distribution", elem: "uniformTable", table: "student_incentives", col: "item_type='uniform', status", dest: "DB Table Column", rule: "Distribution Logger" },
+        { field: "Free Textbooks Issue", elem: "textbookTable", table: "student_incentives", col: "item_type='textbooks', status", dest: "DB Table Column", rule: "Distribution Logger" },
+        { field: "Egg & Banana Daily Log", elem: "eggBananaTable", table: "student_incentives", col: "item_type='egg_banana', status", dest: "DB Table Column", rule: "Distribution Logger" }
+      ],
+      tc: [
+        { field: "Transfer Certificate Record", elem: "tcForm", table: "tc_register", col: "tc_number, issue_date, reason", dest: "DB Table Column", rule: "TC Generate & Issue Save" }
+      ]
+    };
 
     document.addEventListener("DOMContentLoaded", async function() {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -235,12 +576,37 @@
       }
 
       loadSchoolsData();
+      renderTableMatrixInitial();
+      renderPageFieldAudit();
+      showSqlPreset('all');
+      toggleAndroidLang('kotlin');
     });
 
+    function switchDevTab(tabKey) {
+      const tabs = ['schools', 'inspector', 'sql'];
+      tabs.forEach(t => {
+        const view = document.getElementById(`view-tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabKey) {
+          view.classList.remove('hidden');
+          btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-indigo-600 text-white shadow-md";
+        } else {
+          view.classList.add('hidden');
+          btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-400 hover:text-white hover:bg-slate-800/80";
+        }
+      });
+
+      if (tabKey === 'inspector' && Object.keys(liveTableStatus).length === 0) {
+        runFullDatabaseAudit();
+      }
+    }
+
+    // ==========================================
+    // TAB 1 LOGIC: SCHOOL DIRECTORY
+    // ==========================================
     async function loadSchoolsData() {
       document.getElementById('loading-overlay').classList.remove('hidden');
       try {
-        // Fetch all schools
         const { data: schools, error: schErr } = await supabaseClient
           .from('schools')
           .select('id, school_name_en, school_name_kn, udise_code, is_approved, created_at')
@@ -248,7 +614,6 @@
 
         if (schErr) throw schErr;
 
-        // Fetch profiles, admissions, and teachers globally to do in-memory aggregate counting
         const { data: profiles } = await supabaseClient.from('profiles').select('school_id');
         const { data: admissions } = await supabaseClient.from('admissions').select('school_id');
         const { data: teachers } = await supabaseClient.from('teachers').select('school_id');
@@ -296,7 +661,6 @@
 
     function setFilter(filterVal) {
       currentFilter = filterVal;
-      
       const buttons = ['all', 'pending', 'approved'];
       buttons.forEach(b => {
         const btn = document.getElementById(`btn-filter-${b}`);
@@ -306,7 +670,6 @@
           btn.className = "px-3 py-1.5 rounded-lg font-bold border-0 cursor-pointer transition text-slate-400 hover:text-white";
         }
       });
-
       renderGrid();
     }
 
@@ -321,18 +684,15 @@
       const searchQuery = document.getElementById('school-search').value.toLowerCase().trim();
 
       const filteredSchools = allSchools.filter(s => {
-        // Apply status filter
         if (currentFilter === 'pending' && s.is_approved !== false) return false;
         if (currentFilter === 'approved' && s.is_approved !== true) return false;
 
-        // Apply text search filter
         if (searchQuery) {
           const nameEn = (s.school_name_en || '').toLowerCase();
           const nameKn = (s.school_name_kn || '').toLowerCase();
           const udise = (s.udise_code || '').toLowerCase();
           return nameEn.includes(searchQuery) || nameKn.includes(searchQuery) || udise.includes(searchQuery);
         }
-
         return true;
       });
 
@@ -394,7 +754,6 @@
           isApproved ? "ಶಾಲೆಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಅನುಮೋದಿಸಲಾಗಿದೆ." : "ಶಾಲೆಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಅಮಾನತುಗೊಳಿಸಲಾಗಿದೆ.",
           "success"
         );
-        
         loadSchoolsData();
       } catch (err) {
         console.error("Failed to update status:", err);
@@ -435,7 +794,6 @@
           return;
         }
 
-        // 1. Update developer's active school_id in public.profiles
         const { error: profileErr } = await supabaseClient
           .from('profiles')
           .update({ school_id: schoolId })
@@ -443,14 +801,13 @@
 
         if (profileErr) throw profileErr;
 
-        // 2. Update user_metadata inside session
         const { error: authErr } = await supabaseClient.auth.updateUser({
           data: { school_id: schoolId }
         });
 
         if (authErr) throw authErr;
 
-        // 3. Save school names and udise code to localStorage
+        localStorage.setItem('school_id', schoolId);
         localStorage.setItem('school_name_en', nameEn || '');
         localStorage.setItem('school_name_kn', nameKn || '');
         localStorage.setItem('school_udise', udise || '');
@@ -475,7 +832,6 @@
           return;
         }
 
-        // 1. Update profiles set school_id = null
         const { error: profileErr } = await supabaseClient
           .from('profiles')
           .update({ school_id: null })
@@ -483,14 +839,13 @@
 
         if (profileErr) throw profileErr;
 
-        // 2. Update user_metadata inside session
         const { error: authErr } = await supabaseClient.auth.updateUser({
           data: { school_id: null }
         });
 
         if (authErr) throw authErr;
 
-        // 3. Clear localStorage
+        localStorage.removeItem('school_id');
         localStorage.removeItem('school_name_en');
         localStorage.removeItem('school_name_kn');
         localStorage.removeItem('school_udise');
@@ -505,6 +860,530 @@
         showToast("Error", "ನಿರ್ಗಮಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: " + err.message, "error");
         document.getElementById('loading-overlay').classList.add('hidden');
       }
+    }
+
+
+    // ==========================================
+    // TAB 2 LOGIC: DATABASE & FIELDS INSPECTOR
+    // ==========================================
+    function renderTableMatrixInitial() {
+      const tbody = document.getElementById('db-matrix-tbody');
+      tbody.innerHTML = '';
+
+      KNOWN_TABLES.forEach((t, i) => {
+        const tr = document.createElement('tr');
+        tr.id = `row-tbl-${t.name}`;
+        tr.className = "border-b border-slate-800/60 hover:bg-slate-800/40 transition";
+        tr.innerHTML = `
+          <td class="p-3 text-center border-r border-slate-800/60 text-slate-500 font-mono">${i + 1}</td>
+          <td class="p-3 border-r border-slate-800/60 font-mono font-bold text-indigo-300">
+            <i class="fa-solid fa-table text-slate-500 mr-1.5"></i> ${t.name}
+          </td>
+          <td class="p-3 border-r border-slate-800/60">
+            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 mr-1.5">${t.module}</span>
+            <span class="text-slate-400 text-[11px]">${t.desc}</span>
+          </td>
+          <td class="p-3 border-r border-slate-800/60 font-mono text-[10px] text-slate-400 max-w-[200px] truncate" title="${t.pages}">
+            ${t.pages}
+          </td>
+          <td class="p-3 border-r border-slate-800/60 text-center" id="status-cell-${t.name}">
+            <span class="px-2 py-1 rounded-full text-[9px] font-bold tracking-wider uppercase bg-slate-800 text-slate-400 border border-slate-700">Pending Scan</span>
+          </td>
+          <td class="p-3 border-r border-slate-800/60 text-center font-bold text-slate-300" id="count-cell-${t.name}">--</td>
+          <td class="p-3 text-center">
+            <button onclick="probeSingleTable('${t.name}')" class="bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer">
+              <i class="fa-solid fa-bolt"></i> Probe
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function probeSingleTable(tableName) {
+      const statusCell = document.getElementById(`status-cell-${tableName}`);
+      const countCell = document.getElementById(`count-cell-${tableName}`);
+      if (statusCell) statusCell.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-indigo-400"></i>`;
+
+      const t0 = performance.now();
+      try {
+        const { data, count, error } = await supabaseClient
+          .from(tableName)
+          .select('*', { count: 'exact', head: true });
+
+        const latency = Math.round(performance.now() - t0);
+
+        if (error) {
+          if (error.code === '42P01' || (error.message || '').includes('does not exist')) {
+            liveTableStatus[tableName] = { status: 'missing', error: error.message };
+            if (statusCell) statusCell.innerHTML = `<span class="px-2 py-1 rounded-full text-[9px] font-bold uppercase bg-rose-500/10 text-rose-400 border border-rose-500/30"><i class="fa-solid fa-circle-xmark mr-1"></i> Missing</span>`;
+            if (countCell) countCell.innerText = '0 (N/A)';
+          } else {
+            liveTableStatus[tableName] = { status: 'rls_error', error: error.message };
+            if (statusCell) statusCell.innerHTML = `<span class="px-2 py-1 rounded-full text-[9px] font-bold uppercase bg-amber-500/10 text-amber-400 border border-amber-500/30" title="${error.message}"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Permission / RLS</span>`;
+            if (countCell) countCell.innerText = 'Blocked';
+          }
+        } else {
+          liveTableStatus[tableName] = { status: 'connected', count: count || 0, latency };
+          if (statusCell) statusCell.innerHTML = `<span class="px-2 py-1 rounded-full text-[9px] font-bold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"><i class="fa-solid fa-circle-check mr-1"></i> Connected (${latency}ms)</span>`;
+          if (countCell) countCell.innerText = count !== null && count !== undefined ? count : 'OK';
+        }
+      } catch (err) {
+        liveTableStatus[tableName] = { status: 'missing', error: err.message };
+        if (statusCell) statusCell.innerHTML = `<span class="px-2 py-1 rounded-full text-[9px] font-bold uppercase bg-rose-500/10 text-rose-400 border border-rose-500/30">Error</span>`;
+        if (countCell) countCell.innerText = '0';
+      }
+      updateDiagnosticSummary();
+    }
+
+    async function runFullDatabaseAudit() {
+      const btn = document.getElementById('btn-run-audit');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ತಪಾಸಣೆ ನಡೆಯುತ್ತಿದೆ... / Scanning Tables...`;
+      }
+
+      for (const t of KNOWN_TABLES) {
+        await probeSingleTable(t.name);
+      }
+
+      await testStorageUploadProbe(true);
+
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> 1-ಕ್ಲಿಕ್ ಲೈವ್ ಸ್ಕ್ಯಾನ್ / Run Live DB Scan`;
+      }
+      showToast("Scan Complete", "ಎಲ್ಲಾ ಟೇಬಲ್‌ಗಳ ತಪಾಸಣೆ ಪೂರ್ಣಗೊಂಡಿದೆ.", "success");
+    }
+
+    function updateDiagnosticSummary() {
+      let connected = 0;
+      let missing = 0;
+
+      Object.keys(liveTableStatus).forEach(k => {
+        const item = liveTableStatus[k];
+        if (item.status === 'connected') connected++;
+        else missing++;
+      });
+
+      document.getElementById('diag-total-tables').innerText = KNOWN_TABLES.length;
+      document.getElementById('diag-connected-tables').innerText = connected;
+      document.getElementById('diag-missing-tables').innerText = missing;
+    }
+
+    function filterTableMatrix(type) {
+      currentTableMatrixFilter = type;
+      ['all', 'missing', 'connected'].forEach(b => {
+        const btn = document.getElementById(`btn-tbl-${b}`);
+        if (b === type) btn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white cursor-pointer";
+        else btn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white bg-slate-800/60 cursor-pointer";
+      });
+
+      KNOWN_TABLES.forEach(t => {
+        const row = document.getElementById(`row-tbl-${t.name}`);
+        if (!row) return;
+        const st = (liveTableStatus[t.name] || {}).status || 'pending';
+        if (type === 'all') {
+          row.classList.remove('hidden');
+        } else if (type === 'missing') {
+          if (st === 'missing' || st === 'rls_error' || st === 'pending') row.classList.remove('hidden');
+          else row.classList.add('hidden');
+        } else if (type === 'connected') {
+          if (st === 'connected') row.classList.remove('hidden');
+          else row.classList.add('hidden');
+        }
+      });
+    }
+
+    async function testStorageUploadProbe(silent = false) {
+      const resElem = document.getElementById('storage-probe-result');
+      const badge = document.getElementById('diag-storage-status');
+      if (resElem) resElem.innerHTML = `<span class="text-indigo-400"><i class="fa-solid fa-spinner fa-spin"></i> Testing Storage upload to bucket 'school-logo'...</span>`;
+
+      try {
+        // 1-pixel transparent PNG probe
+        const probeBase64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        const res = await fetch(probeBase64);
+        const blob = await res.blob();
+        const testFile = new File([blob], `probe_test_${Date.now()}.png`, { type: 'image/png' });
+
+        const { data, error } = await supabaseClient.storage
+          .from('school-logo')
+          .upload(`dev_probe_${Date.now()}.png`, testFile, { upsert: true });
+
+        if (error) {
+          if (badge) {
+            badge.innerText = "Upload Blocked / RLS Error";
+            badge.className = "text-sm font-bold text-rose-400 mt-1";
+          }
+          if (resElem) {
+            resElem.innerHTML = `<span class="text-rose-400 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i> Upload Failed: ${error.message}. (ದಯವಿಟ್ಟು SQL Tab ನಿಂದ 'Storage & Logo Policy Fix' ರನ್ ಮಾಡಿ).</span>`;
+          }
+          if (!silent) showToast("Storage Error", "ಲೋಗೋ ಅಪ್ಲೋಡ್ ಪರ್ಮಿಷನ್ ದೋಷ: " + error.message, "error");
+        } else {
+          if (badge) {
+            badge.innerText = "Active & Public";
+            badge.className = "text-sm font-bold text-emerald-400 mt-1";
+          }
+          if (resElem) {
+            resElem.innerHTML = `<span class="text-emerald-400 font-bold"><i class="fa-solid fa-circle-check mr-1"></i> Storage Success! 'school-logo' ಬಕೆಟ್‌ಗೆ ಇಮೇಜ್ ಅಪ್ಲೋಡ್ ಮತ್ತು ಓದುವಿಕೆ ಸಕ್ರಿಯವಾಗಿದೆ.</span>`;
+          }
+          if (!silent) showToast("Storage Ready", "ಶಾಲಾ ಮತ್ತು MDM ಲೋಗೋ ಅಪ್ಲೋಡ್ ಪರೀಕ್ಷೆ ಯಶಸ್ವಿಯಾಗಿದೆ!", "success");
+        }
+      } catch (err) {
+        if (badge) badge.innerText = "Error";
+        if (resElem) resElem.innerHTML = `<span class="text-rose-400"><i class="fa-solid fa-circle-xmark mr-1"></i> Storage Probe Exception: ${err.message}</span>`;
+      }
+    }
+
+    function renderPageFieldAudit() {
+      const pageKey = document.getElementById('select-audit-page').value;
+      const fields = PAGE_FIELD_AUDITS[pageKey] || [];
+      const tbody = document.getElementById('page-fields-tbody');
+      tbody.innerHTML = '';
+
+      fields.forEach((f, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = "border-b border-slate-800/60 hover:bg-slate-800/40 transition";
+        tr.innerHTML = `
+          <td class="p-3 border-r border-slate-800/60 font-bold text-slate-200">
+            <i class="fa-solid fa-circle-dot text-indigo-400 mr-1.5 text-[8px]"></i> ${f.field}
+          </td>
+          <td class="p-3 border-r border-slate-800/60 font-mono text-[11px] text-amber-300">
+            ${f.elem}
+          </td>
+          <td class="p-3 border-r border-slate-800/60 font-mono text-[11px] text-sky-300 font-bold">
+            ${f.table}
+          </td>
+          <td class="p-3 border-r border-slate-800/60 font-mono text-[11px] text-emerald-300">
+            ${f.col}
+          </td>
+          <td class="p-3 border-r border-slate-800/60 text-slate-300 text-[11px]">
+            <span class="bg-slate-800 px-2 py-0.5 rounded text-[10px] font-semibold border border-slate-700">${f.dest}</span>
+          </td>
+          <td class="p-3 text-slate-400 text-[11px]">
+            ${f.rule}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+
+    // ==========================================
+    // TAB 3 LOGIC: SQL GENERATOR & PRESETS
+    // ==========================================
+    const SQL_PRESETS = {
+      storage: `-- ==============================================================================
+-- 1. FIX SUPABASE STORAGE 'school-logo' BUCKET & PUBLIC ACCESS POLICIES
+-- ==============================================================================
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'school-logo',
+    'school-logo',
+    true,
+    5242880,
+    ARRAY['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml', 'image/webp', 'image/gif']
+)
+ON CONFLICT (id) DO UPDATE SET 
+    public = true,
+    file_size_limit = 5242880,
+    allowed_mime_types = ARRAY['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml', 'image/webp', 'image/gif'];
+
+-- Drop existing storage policies
+DROP POLICY IF EXISTS "Allow public read school-logo" ON storage.objects;
+DROP POLICY IF EXISTS "Allow public insert school-logo" ON storage.objects;
+DROP POLICY IF EXISTS "Allow public update school-logo" ON storage.objects;
+DROP POLICY IF EXISTS "Allow public delete school-logo" ON storage.objects;
+
+-- Create open storage policies for multi-tenant logo uploads
+CREATE POLICY "Allow public read school-logo" ON storage.objects FOR SELECT TO public USING (bucket_id = 'school-logo');
+CREATE POLICY "Allow public insert school-logo" ON storage.objects FOR INSERT TO public WITH CHECK (bucket_id = 'school-logo');
+CREATE POLICY "Allow public update school-logo" ON storage.objects FOR UPDATE TO public USING (bucket_id = 'school-logo') WITH CHECK (bucket_id = 'school-logo');
+CREATE POLICY "Allow public delete school-logo" ON storage.objects FOR DELETE TO public USING (bucket_id = 'school-logo');`,
+
+      mdm: `-- ==============================================================================
+-- 2. CREATE MDM (PM POSHAN / MID DAY MEAL) SCHEME TABLES
+-- ==============================================================================
+
+-- 1. Daily MDM Attendance & Meals Register
+CREATE TABLE IF NOT EXISTS public.mdm_daily_register (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    school_id TEXT,
+    entry_date DATE NOT NULL,
+    class_name TEXT NOT NULL,
+    student_id UUID REFERENCES public.admissions(id) ON DELETE CASCADE,
+    student_name TEXT,
+    gender TEXT,
+    ate_meal BOOLEAN DEFAULT TRUE,
+    food_preference TEXT DEFAULT 'Regular',
+    rice_consumed_grams NUMERIC(8,2) DEFAULT 0,
+    dal_consumed_grams NUMERIC(8,2) DEFAULT 0,
+    oil_consumed_grams NUMERIC(8,2) DEFAULT 0,
+    veg_cost NUMERIC(8,2) DEFAULT 0,
+    recorded_by TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    CONSTRAINT unique_mdm_daily_student UNIQUE (entry_date, student_id)
+);
+
+-- 2. Daily MDM Summary Aggregates
+CREATE TABLE IF NOT EXISTS public.mdm_daily_summary (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    school_id TEXT,
+    summary_date DATE NOT NULL,
+    lp_enrolled INT DEFAULT 0,
+    lp_served INT DEFAULT 0,
+    up_enrolled INT DEFAULT 0,
+    up_served INT DEFAULT 0,
+    total_served INT DEFAULT 0,
+    eggs_distributed INT DEFAULT 0,
+    bananas_distributed INT DEFAULT 0,
+    chikkis_distributed INT DEFAULT 0,
+    milk_served_litres NUMERIC(8,2) DEFAULT 0,
+    rice_consumed_kg NUMERIC(8,2) DEFAULT 0,
+    dal_consumed_kg NUMERIC(8,2) DEFAULT 0,
+    oil_consumed_ltr NUMERIC(8,2) DEFAULT 0,
+    veg_cost_total NUMERIC(10,2) DEFAULT 0,
+    menu_served TEXT,
+    remarks TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    CONSTRAINT unique_mdm_daily_summary UNIQUE (school_id, summary_date)
+);
+
+-- 3. Food Stock & Inventory Register
+CREATE TABLE IF NOT EXISTS public.mdm_stock_entries (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    school_id TEXT,
+    entry_date DATE NOT NULL,
+    commodity TEXT NOT NULL,
+    transaction_type TEXT NOT NULL,
+    quantity NUMERIC(10,2) NOT NULL,
+    unit TEXT NOT NULL,
+    invoice_or_challan_no TEXT,
+    supplier_agency TEXT,
+    cost_amount NUMERIC(10,2) DEFAULT 0,
+    remarks TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 4. Cook-cum-Helpers Staff Register
+CREATE TABLE IF NOT EXISTS public.mdm_cooks (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    school_id TEXT,
+    full_name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'Assistant Cook',
+    phone_number TEXT,
+    aadhaar_number TEXT,
+    bank_account_number TEXT,
+    bank_ifsc TEXT,
+    monthly_honorarium NUMERIC(10,2) DEFAULT 3500.00,
+    medical_checkup_date DATE,
+    training_status TEXT DEFAULT 'Completed',
+    is_active BOOLEAN DEFAULT TRUE,
+    photo_url TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 5. MDM Weekly Menu & Norms Configuration
+CREATE TABLE IF NOT EXISTS public.mdm_settings (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    school_id TEXT UNIQUE,
+    weekly_menu JSONB DEFAULT '{
+        "Monday": {"dish": "ಅನ್ನ + ಸಾಂಬಾರ್ + ಹಾಲು", "type": "Rice & Sambar", "egg_day": true},
+        "Tuesday": {"dish": "ಬಿಸಿಬೇಳೆಬಾತ್ + ಮೊಟ್ಟೆ / ಬಾಳೆಹಣ್ಣು", "type": "Bisibelebath", "egg_day": true},
+        "Wednesday": {"dish": "ಅನ್ನ + ಕಾಳು ಸಾಂಬಾರ್ + ಹಾಲು", "type": "Rice & Veg Sambar", "egg_day": false},
+        "Thursday": {"dish": "ವೆಜ್ ಪಲಾವ್ / ಚಿತ್ರಾನ್ನ + ಮೊಟ್ಟೆ / ಬಾಳೆಹಣ್ಣು", "type": "Pulao", "egg_day": true},
+        "Friday": {"dish": "ಅನ್ನ + ಸೊಪ್ಪು ಸಾಂಬಾರ್ + ಹಾಲು", "type": "Rice & Sambar", "egg_day": false},
+        "Saturday": {"dish": "ಅನ್ನ + ತಿಳಿಸಾರು + ಪಾಯಸ / ಸಿಹಿ", "type": "Rice & Rasam", "egg_day": false}
+    }'::jsonb,
+    norms JSONB DEFAULT '{
+        "lp": {"rice_g": 100, "dal_g": 20, "oil_g": 5, "veg_g": 50, "cost_rs": 5.45, "calories": 450, "protein_g": 12},
+        "up": {"rice_g": 150, "dal_g": 30, "oil_g": 7.5, "veg_g": 75, "cost_rs": 8.17, "calories": 700, "protein_g": 20}
+    }'::jsonb,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Enable RLS & Policies
+ALTER TABLE public.mdm_daily_register ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.mdm_daily_summary ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.mdm_stock_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.mdm_cooks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.mdm_settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public all access on mdm_daily_register" ON public.mdm_daily_register FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public all access on mdm_daily_summary" ON public.mdm_daily_summary FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public all access on mdm_stock_entries" ON public.mdm_stock_entries FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public all access on mdm_cooks" ON public.mdm_cooks FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public all access on mdm_settings" ON public.mdm_settings FOR ALL USING (true) WITH CHECK (true);`,
+
+      settings: `-- ==============================================================================
+-- 3. ENSURE SCHOOL_SETTINGS & LOCATION COLUMNS
+-- ==============================================================================
+
+DO $$ 
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'schools' AND column_name = 'state') THEN
+        ALTER TABLE public.schools ADD COLUMN state TEXT DEFAULT 'ಕರ್ನಾಟಕ';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'schools' AND column_name = 'district') THEN
+        ALTER TABLE public.schools ADD COLUMN district TEXT DEFAULT 'ಕಲಬುರಗಿ';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'schools' AND column_name = 'taluk') THEN
+        ALTER TABLE public.schools ADD COLUMN taluk TEXT DEFAULT 'ಚಿಂಚೋಳಿ';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'schools' AND column_name = 'village') THEN
+        ALTER TABLE public.schools ADD COLUMN village TEXT DEFAULT 'ಮಾರ್ಚೆಡ್';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'schools' AND column_name = 'pincode') THEN
+        ALTER TABLE public.schools ADD COLUMN pincode TEXT DEFAULT '585306';
+    END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS public.school_settings (
+    id BIGSERIAL PRIMARY KEY,
+    school_id UUID REFERENCES public.schools(id) ON DELETE CASCADE,
+    settings_key TEXT NOT NULL,
+    settings_value JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.schools ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.school_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow all access to schools" ON public.schools;
+CREATE POLICY "Allow all access to schools" ON public.schools FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow all access to school_settings" ON public.school_settings;
+CREATE POLICY "Allow all access to school_settings" ON public.school_settings FOR ALL USING (true) WITH CHECK (true);`
+    };
+
+    function showSqlPreset(presetKey) {
+      ['all', 'storage', 'mdm', 'settings'].forEach(k => {
+        const btn = document.getElementById(`btn-sql-${k}`);
+        if (k === presetKey) btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer transition";
+        else btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white bg-slate-800/80 cursor-pointer transition";
+      });
+
+      const box = document.getElementById('sql-code-box');
+      if (presetKey === 'all') {
+        box.innerText = `${SQL_PRESETS.storage}\n\n${SQL_PRESETS.settings}\n\n${SQL_PRESETS.mdm}`;
+      } else {
+        box.innerText = SQL_PRESETS[presetKey] || '';
+      }
+    }
+
+    function copyGeneratedSQL() {
+      const code = document.getElementById('sql-code-box').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        showToast("SQL Copied / ನಕಲಿಸಲಾಗಿದೆ", "SQL ಕೋಡ್ ಅನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಕಾಪಿ ಮಾಡಲಾಗಿದೆ. ಸುಪಾಬೇಸ್‌ನಲ್ಲಿ ರನ್ ಮಾಡಿ.", "success");
+      }).catch(() => {
+        showToast("Copy Failed", "ದಯವಿಟ್ಟು ಕೈಯಾರೆ ಕೋಡ್ ಸೆಲೆಕ್ಟ್ ಮಾಡಿ ಕಾಪಿ ಮಾಡಿ.", "error");
+      });
+    }
+
+    const ANDROID_SNIPPETS = {
+      kotlin: `// 1. WebAppInterface.kt (ಅಥವಾ MainActivity.kt ಯ ಒಳಗೇ ಸೇರಿಸಿ)
+import android.content.Context
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+
+class WebAppInterface(private val context: Context, private val webView: WebView) {
+    @JavascriptInterface
+    fun printPage() {
+        // UI Thread ನಲ್ಲಿ PrintManager ರನ್ ಮಾಡುವುದು
+        webView.post {
+            try {
+                val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
+                val jobName = "School_Document_" + System.currentTimeMillis()
+                val printAdapter = webView.createPrintDocumentAdapter(jobName)
+                printManager.print(jobName, printAdapter, PrintAttributes.Builder().build())
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+}
+
+// 2. MainActivity.kt ಯ onCreate() ನಲ್ಲಿ WebView ಸೆಟಪ್ ಮಾಡಿ:
+val myWebView: WebView = findViewById(R.id.webView)
+myWebView.settings.javaScriptEnabled = true
+myWebView.settings.domStorageEnabled = true
+myWebView.settings.allowFileAccess = true
+
+// AndroidPrint ಇಂಟರ್ಫೇಸ್ ಜೋಡಿಸಿ:
+myWebView.addJavascriptInterface(WebAppInterface(this, myWebView), "AndroidPrint")
+myWebView.loadUrl("https://your-domain.com/index.html")`,
+      java: `// 1. WebAppInterface.java (ಅಥವಾ MainActivity.java ಯ ಒಳಗೇ ಸೇರಿಸಿ)
+import android.content.Context;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.print.PrintDocumentAdapter;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+public class WebAppInterface {
+    private Context mContext;
+    private WebView mWebView;
+
+    public WebAppInterface(Context c, WebView w) {
+        mContext = c;
+        mWebView = w;
+    }
+
+    @JavascriptInterface
+    public void printPage() {
+        mWebView.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    PrintManager printManager = (PrintManager) mContext.getSystemService(Context.PRINT_SERVICE);
+                    String jobName = "School_Document_" + System.currentTimeMillis();
+                    PrintDocumentAdapter printAdapter = mWebView.createPrintDocumentAdapter(jobName);
+                    printManager.print(jobName, printAdapter, new PrintAttributes.Builder().build());
+                } catch (Exception e) {
+                    e.printStackTrace;
+                }
+            }
+        });
+    }
+}
+
+// 2. MainActivity.java ಯ onCreate() ನಲ್ಲಿ WebView ಸೆಟಪ್ ಮಾಡಿ:
+WebView myWebView = findViewById(R.id.webView);
+myWebView.getSettings().setJavaScriptEnabled(true);
+myWebView.getSettings().setDomStorageEnabled(true);
+myWebView.getSettings().setAllowFileAccess(true);
+
+// AndroidPrint ಇಂಟರ್ಫೇಸ್ ಜೋಡಿಸಿ:
+myWebView.addJavascriptInterface(new WebAppInterface(this, myWebView), "AndroidPrint");
+myWebView.loadUrl("https://your-domain.com/index.html");`
+    };
+
+    let currentAndroidLang = 'kotlin';
+    function toggleAndroidLang(lang) {
+      currentAndroidLang = lang;
+      document.getElementById('btn-and-kt').className = lang === 'kotlin' 
+        ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer transition"
+        : "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white bg-slate-800 cursor-pointer transition";
+      document.getElementById('btn-and-java').className = lang === 'java'
+        ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer transition"
+        : "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white bg-slate-800 cursor-pointer transition";
+
+      document.getElementById('android-code-box').innerText = ANDROID_SNIPPETS[lang];
+    }
+
+    function copyAndroidCode() {
+      const code = document.getElementById('android-code-box').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        showToast("Android Code Copied", "Android Studio ಕೋಡ್ ಅನ್ನು ಕಾಪಿ ಮಾಡಲಾಗಿದೆ. ನಿಮ್ಮ MainActivity ನಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ.", "success");
+      });
     }
 
     async function handleLogout() {
@@ -540,4 +1419,3 @@
   </script>
 </body>
 </html>
-

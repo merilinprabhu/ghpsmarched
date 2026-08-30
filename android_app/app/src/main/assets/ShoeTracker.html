@@ -240,7 +240,7 @@
 
           <!-- Developer Badge -->
           <span class="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-bold border border-slate-200 dark:border-slate-700">
-            <i class="fa-solid fa-code text-indigo-500"></i> Dev: <strong class="text-indigo-600 dark:text-indigo-400">Merilin Prabhu</strong>
+            <i class="fa-solid fa-code text-indigo-500"></i> Dev: <strong class="text-indigo-600 dark:text-indigo-400">Merilin Prabhu (7848036744)</strong>
           </span>
         </div>
       </div>
@@ -2796,12 +2796,13 @@
   <!-- Footer -->
   <footer class="mt-8 py-4 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 font-semibold no-print space-y-1">
     <p><span id="footerSchoolName">GHPS MARCHED</span> &bull; ಶಾಲಾ ನಿರ್ವಹಣಾ ತಂತ್ರಾಂಶ 2026-27</p>
-    <p class="text-[11px]">ವಿನ್ಯಾಸ & ಅಭಿವೃದ್ಧಿ (Designed & Developed by): <strong class="text-indigo-600 dark:text-indigo-400">Merilin Prabhu</strong></p>
+    <p class="text-[11px]">ವಿನ್ಯಾಸ & ಅಭಿವೃದ್ಧಿ (Designed & Developed by): <strong class="text-indigo-600 dark:text-indigo-400">Merilin Prabhu (7848036744)</strong></p>
   </footer>
 
   <!-- JavaScript Implementation -->
+  <script>
     function getActiveSchoolId() {
-      return localStorage.getItem('school_id') || '';
+      return localStorage.getItem('school_id') || localStorage.getItem('dbSchoolId') || 'f592831e-69a8-4138-b82d-69649cb46605';
     }
     const DEFAULT_SPREADSHEET_URL = "";
 
@@ -3278,8 +3279,52 @@
     }
 
     // --- 2. LOAD SAVED MEASUREMENTS & DISTRIBUTION ---
+    function getStudentMeasurement(s) {
+      if (!s) return {};
+      if (typeof s === 'string') {
+        const cleanKey = s.replace(/[\s\-_.]/g, '');
+        return shoeMeasurementsMap[cleanKey] || shoeMeasurementsMap[s] || {};
+      }
+      const cleanSts1 = String(s.app_no || '').replace(/[\s\-_.]/g, '');
+      const cleanSts2 = String(s.student_sts || '').replace(/[\s\-_.]/g, '');
+      const cleanSts3 = String(s.enrolment_no || '').replace(/[\s\-_.]/g, '');
+      const rawAppNo = String(s.app_no || '').trim();
+      const rawSts = String(s.student_sts || '').trim();
+      const uuid = String(s.id || '').trim();
+
+      return (cleanSts1 && shoeMeasurementsMap[cleanSts1]) ||
+             (cleanSts2 && shoeMeasurementsMap[cleanSts2]) ||
+             (cleanSts3 && shoeMeasurementsMap[cleanSts3]) ||
+             (rawAppNo && shoeMeasurementsMap[rawAppNo]) ||
+             (rawSts && shoeMeasurementsMap[rawSts]) ||
+             (uuid && shoeMeasurementsMap[uuid]) ||
+             {};
+    }
+
+    function synchronizeStudentMeasurements() {
+      if (!allStudentsList || allStudentsList.length === 0) return;
+      allStudentsList.forEach(s => {
+        const cleanSts1 = String(s.app_no || '').replace(/[\s\-_.]/g, '');
+        const cleanSts2 = String(s.student_sts || '').replace(/[\s\-_.]/g, '');
+        const cleanSts3 = String(s.enrolment_no || '').replace(/[\s\-_.]/g, '');
+        const rawAppNo = String(s.app_no || '').trim();
+        const rawSts = String(s.student_sts || '').trim();
+        const uuid = String(s.id || '').trim();
+
+        const entry = getStudentMeasurement(s);
+        if (entry && (entry.size_cm || entry.size_no || entry.distributed || entry.remarks)) {
+          if (cleanSts1) shoeMeasurementsMap[cleanSts1] = entry;
+          if (cleanSts2) shoeMeasurementsMap[cleanSts2] = entry;
+          if (cleanSts3) shoeMeasurementsMap[cleanSts3] = entry;
+          if (rawAppNo) shoeMeasurementsMap[rawAppNo] = entry;
+          if (rawSts) shoeMeasurementsMap[rawSts] = entry;
+          if (uuid) shoeMeasurementsMap[uuid] = entry;
+        }
+      });
+    }
+
     async function loadShoeMeasurements() {
-      const sId = getActiveSchoolId();
+      const sId = getActiveSchoolId() || localStorage.getItem('school_id');
       try {
         const localData = localStorage.getItem(`shoe_tracker_measurements_${sId}`) || localStorage.getItem('shoe_tracker_measurements');
         if (localData) {
@@ -3289,13 +3334,27 @@
 
       try {
         if (!supabaseClient) initSupabaseClient();
-        if (supabaseClient && sId) {
-          const { data, error } = await supabaseClient
+        if (supabaseClient) {
+          let query = supabaseClient
             .from('school_settings')
             .select('settings_value')
-            .eq('school_id', sId)
-            .eq('settings_key', 'shoe_tracker_measurements')
-            .maybeSingle();
+            .eq('settings_key', 'shoe_tracker_measurements');
+
+          if (sId) {
+            query = query.eq('school_id', sId);
+          }
+          let { data, error } = await query.maybeSingle();
+          if ((!data || !data.settings_value) && sId) {
+            const fallback = await supabaseClient
+              .from('school_settings')
+              .select('settings_value')
+              .eq('settings_key', 'shoe_tracker_measurements')
+              .maybeSingle();
+            if (fallback && fallback.data && fallback.data.settings_value) {
+              data = fallback.data;
+              error = null;
+            }
+          }
 
           if (!error && data && data.settings_value) {
             let dbMeasurements = data.settings_value;
@@ -3312,19 +3371,105 @@
       }
     }
 
-    // --- 3. FETCH STUDENTS FROM SATS GOOGLE SPREADSHEET ---
+    // --- 3. FETCH STUDENTS FROM DATABASE (SUPABASE) & LOCALSTORAGE ---
     async function fetchStudentsList() {
-      const cached = localStorage.getItem('shoe_tracker_sheet_students');
-      if (cached) {
-        try {
-          allStudentsList = JSON.parse(cached);
-          renderClassPills();
-          updateMetrics();
-          renderStudentsTable();
-        } catch (e) {}
+      let foundStudents = false;
+      const sId = getActiveSchoolId() || localStorage.getItem('school_id');
+
+      // 1. Fetch directly from Supabase `admissions` table (Single Official Source of Truth)
+      try {
+        if (!supabaseClient) initSupabaseClient();
+        if (supabaseClient) {
+          let query = supabaseClient
+            .from('admissions')
+            .select('*')
+            .order('created_at', { ascending: true })
+            .range(0, 5000);
+
+          if (sId) {
+            query = query.eq('school_id', sId);
+          }
+          let { data: dbStudents, error } = await query;
+          if ((!dbStudents || dbStudents.length === 0) && sId) {
+            const { data: fallbackAdm } = await supabaseClient.from('admissions').select('*').range(0, 5000);
+            if (fallbackAdm && fallbackAdm.length > 0) {
+              dbStudents = fallbackAdm;
+              error = null;
+            }
+          }
+
+          if (!error && dbStudents && dbStudents.length > 0) {
+            const localTrashed = JSON.parse(localStorage.getItem('trashed_students_list') || '[]');
+            const trashedKeys = new Set(localTrashed.map(t => String(t.id || t.app_no || t.student_sts || '').replace(/\s+/g, '').toLowerCase()));
+
+            // Filter ONLY active enrolled students (Exclude TC Issued, Deleted, Removed)
+            const activeStudents = dbStudents.filter(s => {
+              const status = (s.status || 'ACTIVE').toUpperCase().trim();
+              const isNotOut = status !== 'TC_OUT' && status !== 'DELETED' && status !== 'REMOVED' && status !== 'INACTIVE' && status !== 'LEFT';
+              const sKey1 = String(s.id || '').replace(/\s+/g, '').toLowerCase();
+              const sKey2 = String(s.student_sts || s.app_no || '').replace(/\s+/g, '').toLowerCase();
+              const isNotTrashed = (!sKey1 || !trashedKeys.has(sKey1)) && (!sKey2 || !trashedKeys.has(sKey2));
+              return isNotOut && isNotTrashed;
+            });
+
+            allStudentsList = activeStudents.map((s, idx) => {
+              const cleanSts = String(s.student_sts || s.app_no || s.enrolment_no || '').replace(/[\s\-_.]/g, '');
+              const formattedSts = cleanSts.length === 9 ? `${cleanSts.substr(0,3)} ${cleanSts.substr(3,3)} ${cleanSts.substr(6,3)}` : (s.student_sts || s.app_no || `ST_${idx+1}`);
+              const gen = (s.gender || '').toLowerCase();
+              const isGirl = gen.includes('girl') || gen.includes('female') || gen.includes('ಹೆಣ್ಣು');
+              const cls = normalizeClass(s.enroll_class || s.className || s.class || '');
+
+              return {
+                id: s.id || cleanSts || formattedSts,
+                sr_no: idx + 1,
+                app_no: s.app_no || formattedSts,
+                student_sts: formattedSts,
+                enrolment_no: formattedSts,
+                name_english: s.name_english || s.student_name || '',
+                student_name: s.student_name || s.name_english || '',
+                father_name_az: s.father_name_az || s.father_name_en || s.father_name || '-',
+                father_name_kn: s.father_name_kn || s.father_name_az || s.father_name || '-',
+                enroll_class: cls || '1',
+                className: cls || '1',
+                gender: isGirl ? 'Girl' : 'Boy',
+                dob: s.dob || s.birth_date || '',
+                caste: s.caste || s.social_category || 'OTHERS',
+                medium: s.medium || 'Kannada',
+                status: s.status || 'ACTIVE'
+              };
+            });
+
+            localStorage.setItem('shoe_tracker_sheet_students', JSON.stringify(allStudentsList));
+            foundStudents = true;
+            synchronizeStudentMeasurements();
+            renderClassPills();
+            updateMetrics();
+            renderStudentsTable();
+            return;
+          }
+        }
+      } catch (dbErr) {
+        console.warn("Supabase admissions fetch error in ShoeTracker:", dbErr);
       }
 
-      await syncWithGoogleSheet(true);
+      // 2. Fallback to cached students if offline
+      const cached = localStorage.getItem('shoe_tracker_sheet_students') || localStorage.getItem(`students_cache_${sId}`) || localStorage.getItem('studentList');
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            allStudentsList = parsed.filter(s => {
+              const st = (s.status || 'ACTIVE').toUpperCase();
+              return st !== 'TC_OUT' && st !== 'DELETED' && st !== 'REMOVED';
+            });
+            foundStudents = true;
+            synchronizeStudentMeasurements();
+            renderClassPills();
+            updateMetrics();
+            renderStudentsTable();
+          }
+        } catch (e) {}
+      }
     }
 
     function parseSatsSheetData(jsonRows) {
@@ -3656,10 +3801,8 @@
         let measuredInCls = 0;
         let distInCls = 0;
         classStudents.forEach(s => {
-          const studentId = s.id || s.app_no || s.student_sts;
-          const cleanId = String(studentId || '').replace(/\s+/g, '');
-          const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId];
-          if (entry && entry.size_cm) {
+          const entry = getStudentMeasurement(s);
+          if (entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-'))) {
             measuredInCls++;
           }
           if (entry && entry.distributed) {
@@ -3693,28 +3836,26 @@
     let sortAsc = true;
 
     function setViewMode(mode) {
-      currentViewMode = mode || 'cards';
+      currentViewMode = mode;
       const btnCards = document.getElementById('btnViewCards');
       const btnTable = document.getElementById('btnViewTable');
+      const cardContainer = document.getElementById('studentsCardContainer');
+      const tableContainer = document.getElementById('studentsTableContainer');
 
-      if (currentViewMode === 'cards') {
-        document.body.classList.add('view-cards-active');
-        document.body.classList.remove('view-table-active');
-        if (btnCards) {
-          btnCards.className = 'px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1 bg-indigo-600 text-white shadow-xs';
-        }
-        if (btnTable) {
-          btnTable.className = 'px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-slate-900';
-        }
+      if (mode === 'cards') {
+        btnCards?.classList.add('bg-indigo-600', 'text-white');
+        btnCards?.classList.remove('bg-slate-100', 'text-slate-700');
+        btnTable?.classList.add('bg-slate-100', 'text-slate-700');
+        btnTable?.classList.remove('bg-indigo-600', 'text-white');
+        cardContainer?.classList.remove('hidden');
+        tableContainer?.classList.add('hidden');
       } else {
-        document.body.classList.add('view-table-active');
-        document.body.classList.remove('view-cards-active');
-        if (btnCards) {
-          btnCards.className = 'px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-slate-900';
-        }
-        if (btnTable) {
-          btnTable.className = 'px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1 bg-indigo-600 text-white shadow-xs';
-        }
+        btnTable?.classList.add('bg-indigo-600', 'text-white');
+        btnTable?.classList.remove('bg-slate-100', 'text-slate-700');
+        btnCards?.classList.add('bg-slate-100', 'text-slate-700');
+        btnCards?.classList.remove('bg-indigo-600', 'text-white');
+        cardContainer?.classList.add('hidden');
+        tableContainer?.classList.remove('hidden');
       }
       try {
         localStorage.setItem('shoe_tracker_view_mode', currentViewMode);
@@ -3722,76 +3863,24 @@
       renderStudentsTable();
     }
 
-    function toggleSort(field) {
+    function sortTable(field) {
       if (sortField === field) {
         sortAsc = !sortAsc;
       } else {
         sortField = field;
         sortAsc = true;
       }
-
-      const sortSelect = document.getElementById('sortSelect');
-      if (sortSelect) {
-        const optionVal = `${field}_${sortAsc ? 'asc' : 'desc'}`;
-        if (sortSelect.querySelector(`option[value="${optionVal}"]`)) {
-          sortSelect.value = optionVal;
-        } else if (sortSelect.querySelector(`option[value="${field}_asc"]`)) {
-          sortSelect.value = `${field}_asc`;
-        }
-      }
-
-      updateSortIcons();
       renderStudentsTable();
     }
 
-    function onSortSelectChange() {
-      const val = document.getElementById('sortSelect')?.value || 'sr_asc';
-      if (val === 'sr_asc') { sortField = 'sr'; sortAsc = true; }
-      else if (val === 'name_asc') { sortField = 'name'; sortAsc = true; }
-      else if (val === 'name_desc') { sortField = 'name'; sortAsc = false; }
-      else if (val === 'sts_asc') { sortField = 'sts'; sortAsc = true; }
-      else if (val === 'class_asc') { sortField = 'class'; sortAsc = true; }
-      else if (val === 'size_asc') { sortField = 'size'; sortAsc = true; }
-      else if (val === 'size_desc') { sortField = 'size'; sortAsc = false; }
-      else if (val === 'status_pending') { sortField = 'status'; sortAsc = true; }
-      else if (val === 'status_completed') { sortField = 'status'; sortAsc = false; }
-      else if (val === 'dist_pending') { sortField = 'dist'; sortAsc = true; }
-      else if (val === 'dist_completed') { sortField = 'dist'; sortAsc = false; }
-
-      updateSortIcons();
-      renderStudentsTable();
-    }
-
-    function updateSortIcons() {
-      const fields = ['sr', 'sts', 'name', 'class', 'gender', 'size', 'status'];
-      fields.forEach(f => {
-        const icon = document.getElementById(`sortIcon-${f}`);
-        if (icon) {
-          if (sortField === f) {
-            icon.className = sortAsc ? 'fa-solid fa-sort-up ml-1 text-xs text-indigo-400 no-print' : 'fa-solid fa-sort-down ml-1 text-xs text-indigo-400 no-print';
-          } else {
-            icon.className = 'fa-solid fa-sort ml-1 text-[10px] text-slate-500 no-print';
-          }
-        }
-      });
-    }
-
-    function checkSizeRangeWarning(cls, sizeNo) {
+    function checkSizeRangeWarning(className, sizeNo) {
       if (!sizeNo || sizeNo === '-') return null;
-      const c = normalizeClass(cls);
-      const s = String(sizeNo).toUpperCase();
+      const c = normalizeClass(className);
+      const s = sizeNo.trim();
 
-      if (c === 'LKG' || c === 'UKG') {
-        if (!['7C', '8C', '9C'].includes(s)) {
-          return '⚠️ ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಭಿನ್ನವಾಗಿದೆ (ಸಾಮಾನ್ಯ: 7C-8C)';
-        }
-      } else if (c === '1' || c === '2') {
-        if (!['8C', '9C', '10C', '11C'].includes(s)) {
-          return '⚠️ ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಭಿನ್ನವಾಗಿದೆ (ಸಾಮಾನ್ಯ: 9C-10C)';
-        }
-      } else if (c === '3' || c === '4' || c === '5') {
-        if (!['11C', '12C', '13C', '1', '2'].includes(s)) {
-          return '⚠️ ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಭಿನ್ನವಾಗಿದೆ (ಸಾಮಾನ್ಯ: 11C-1)';
+      if (['1', '2'].includes(c)) {
+        if (['1', '2', '3', '4', '5', '6'].includes(s)) {
+          return '⚠️ ಕಿರಿಯ ತರಗತಿಗೆ ದೊಡ್ಡ ಸೈಜ್ ಆಗಿದೆ (ಸಾಮಾನ್ಯ: 9C-11C)';
         }
       } else if (parseInt(c, 10) >= 6) {
         if (['7C', '8C', '9C'].includes(s)) {
@@ -3816,10 +3905,8 @@
 
         if (genFilter && s.gender !== genFilter) return false;
 
-        const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId] || {};
-        const isMeasured = !!(entry && entry.size_cm);
+        const entry = getStudentMeasurement(s);
+        const isMeasured = !!(entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-')));
         const isDistributed = !!(entry && entry.distributed);
 
         if (statusFilter === 'completed' && !isMeasured) return false;
@@ -3842,13 +3929,8 @@
 
       filtered.sort((a, b) => {
         let comp = 0;
-        const studentIdA = a.id || a.app_no || a.student_sts;
-        const cleanIdA = String(studentIdA || '').replace(/\s+/g, '');
-        const entryA = shoeMeasurementsMap[cleanIdA] || shoeMeasurementsMap[studentIdA] || {};
-
-        const studentIdB = b.id || b.app_no || b.student_sts;
-        const cleanIdB = String(studentIdB || '').replace(/\s+/g, '');
-        const entryB = shoeMeasurementsMap[cleanIdB] || shoeMeasurementsMap[studentIdB] || {};
+        const entryA = getStudentMeasurement(a);
+        const entryB = getStudentMeasurement(b);
 
         if (sortField === 'sr') {
           comp = (a.sr_no || 0) - (b.sr_no || 0);
@@ -3857,8 +3939,8 @@
           const nameB = (b.name_english || b.student_name || '').toLowerCase();
           comp = nameA.localeCompare(nameB);
         } else if (sortField === 'sts') {
-          const stsA = cleanIdA;
-          const stsB = cleanIdB;
+          const stsA = String(a.app_no || a.student_sts || '');
+          const stsB = String(b.app_no || b.student_sts || '');
           comp = stsA.localeCompare(stsB);
         } else if (sortField === 'class') {
           const clsA = normalizeClass(a.enroll_class || a.className || a.standard || '');
@@ -3872,8 +3954,8 @@
           const sizeB = parseFloat(entryB.size_cm || 0);
           comp = sizeA - sizeB;
         } else if (sortField === 'status') {
-          const isA = !!(entryA && entryA.size_cm);
-          const isB = !!(entryB && entryB.size_cm);
+          const isA = !!(entryA && (entryA.size_cm || entryA.size_no));
+          const isB = !!(entryB && (entryB.size_cm || entryB.size_no));
           comp = (isA === isB) ? 0 : (isA ? 1 : -1);
         } else if (sortField === 'dist') {
           const isA = !!(entryA && entryA.distributed);
@@ -3907,12 +3989,11 @@
       if (cardContainer) {
         cardContainer.innerHTML = filtered.map((s, idx) => {
           const studentId = s.id || s.app_no || s.student_sts;
-          const cleanId = String(studentId || '').replace(/\s+/g, '');
-          const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId] || {};
+          const entry = getStudentMeasurement(s);
           const sizeVal = entry.size_cm !== undefined && entry.size_cm !== null ? entry.size_cm : '';
-          const sizeNo = sizeVal !== '' ? mmToPlaetoUKSize(sizeVal) : '-';
+          const sizeNo = sizeVal !== '' ? mmToPlaetoUKSize(sizeVal) : (entry.size_no || '-');
           const remarks = entry.remarks || '';
-          const isMeasured = sizeVal !== '';
+          const isMeasured = sizeVal !== '' || (sizeNo && sizeNo !== '-');
           const isDistributed = !!entry.distributed;
           const distDate = entry.distributed_date || '';
 
@@ -4055,12 +4136,11 @@
       if (tbody) {
         tbody.innerHTML = filtered.map((s, idx) => {
           const studentId = s.id || s.app_no || s.student_sts;
-          const cleanId = String(studentId || '').replace(/\s+/g, '');
-          const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId] || {};
+          const entry = getStudentMeasurement(s);
           const sizeVal = entry.size_cm !== undefined && entry.size_cm !== null ? entry.size_cm : '';
-          const sizeNo = sizeVal !== '' ? mmToPlaetoUKSize(sizeVal) : '-';
+          const sizeNo = sizeVal !== '' ? mmToPlaetoUKSize(sizeVal) : (entry.size_no || '-');
           const remarks = entry.remarks || '';
-          const isMeasured = sizeVal !== '';
+          const isMeasured = sizeVal !== '' || (sizeNo && sizeNo !== '-');
           const isDistributed = !!entry.distributed;
           const distDate = entry.distributed_date || '';
 
@@ -4186,10 +4266,10 @@
     // --- 6. AUTO-SAVE & MEASUREMENT / DISTRIBUTION UPDATE HANDLERS ---
     async function updateStudentShoeSize(studentId, sizeVal) {
       if (!studentId) return;
-      const cleanId = String(studentId || '').replace(/\s+/g, '');
+      const student = allStudentsList.find(s => s.id === studentId || s.app_no === studentId || s.student_sts === studentId || String(s.app_no || '').replace(/\s+/g, '') === String(studentId).replace(/\s+/g, ''));
       const cleanVal = (sizeVal !== '' && sizeVal !== null && !isNaN(parseFloat(sizeVal))) ? parseFloat(sizeVal) : null;
 
-      const existing = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId] || {};
+      const existing = getStudentMeasurement(student || studentId);
 
       const obj = {
         ...existing,
@@ -4201,14 +4281,27 @@
         updated_at: new Date().toISOString()
       };
 
+      const cleanId = String(studentId || '').replace(/[\s\-_.]/g, '');
       shoeMeasurementsMap[cleanId] = obj;
       shoeMeasurementsMap[studentId] = obj;
+      if (student) {
+        const cleanSts1 = String(student.app_no || '').replace(/[\s\-_.]/g, '');
+        const cleanSts2 = String(student.student_sts || '').replace(/[\s\-_.]/g, '');
+        const rawAppNo = String(student.app_no || '').trim();
+        const uuid = String(student.id || '').trim();
+        if (cleanSts1) shoeMeasurementsMap[cleanSts1] = obj;
+        if (cleanSts2) shoeMeasurementsMap[cleanSts2] = obj;
+        if (rawAppNo) shoeMeasurementsMap[rawAppNo] = obj;
+        if (uuid) shoeMeasurementsMap[uuid] = obj;
+      }
 
       const sizeNoEl = document.getElementById(`sizeNo-${studentId}`);
       if (sizeNoEl) sizeNoEl.innerText = obj.size_no;
       const sizeNoCardEl = document.getElementById(`sizeNo-card-${studentId}`);
       if (sizeNoCardEl) sizeNoCardEl.innerText = obj.size_no;
 
+      const sId = getActiveSchoolId() || localStorage.getItem('school_id');
+      if (sId) localStorage.setItem(`shoe_tracker_measurements_${sId}`, JSON.stringify(shoeMeasurementsMap));
       localStorage.setItem('shoe_tracker_measurements', JSON.stringify(shoeMeasurementsMap));
       updateMetrics();
       renderClassPills();
@@ -4227,19 +4320,35 @@
 
     async function updateStudentDistribution(studentId, isDist) {
       if (!studentId) return;
-      const cleanId = String(studentId || '').replace(/\s+/g, '');
-      if (!shoeMeasurementsMap[cleanId]) shoeMeasurementsMap[cleanId] = {};
-      if (!shoeMeasurementsMap[studentId]) shoeMeasurementsMap[studentId] = {};
+      const student = allStudentsList.find(s => s.id === studentId || s.app_no === studentId || s.student_sts === studentId || String(s.app_no || '').replace(/\s+/g, '') === String(studentId).replace(/\s+/g, ''));
+      const cleanId = String(studentId || '').replace(/[\s\-_.]/g, '');
+      const existing = getStudentMeasurement(student || studentId);
 
       const todayStr = new Date().toISOString().split('T')[0];
-      shoeMeasurementsMap[cleanId].distributed = isDist;
-      shoeMeasurementsMap[cleanId].distributed_date = isDist ? (shoeMeasurementsMap[cleanId].distributed_date || todayStr) : '';
-      shoeMeasurementsMap[cleanId].socks_distributed = isDist;
-      shoeMeasurementsMap[cleanId].socks_qty = isDist ? 2 : 0;
-      shoeMeasurementsMap[cleanId].updated_at = new Date().toISOString();
+      const obj = {
+        ...existing,
+        distributed: isDist,
+        distributed_date: isDist ? (existing.distributed_date || todayStr) : '',
+        socks_distributed: isDist,
+        socks_qty: isDist ? 2 : 0,
+        updated_at: new Date().toISOString()
+      };
 
-      shoeMeasurementsMap[studentId] = shoeMeasurementsMap[cleanId];
+      shoeMeasurementsMap[cleanId] = obj;
+      shoeMeasurementsMap[studentId] = obj;
+      if (student) {
+        const cleanSts1 = String(student.app_no || '').replace(/[\s\-_.]/g, '');
+        const cleanSts2 = String(student.student_sts || '').replace(/[\s\-_.]/g, '');
+        const rawAppNo = String(student.app_no || '').trim();
+        const uuid = String(student.id || '').trim();
+        if (cleanSts1) shoeMeasurementsMap[cleanSts1] = obj;
+        if (cleanSts2) shoeMeasurementsMap[cleanSts2] = obj;
+        if (rawAppNo) shoeMeasurementsMap[rawAppNo] = obj;
+        if (uuid) shoeMeasurementsMap[uuid] = obj;
+      }
 
+      const sId = getActiveSchoolId() || localStorage.getItem('school_id');
+      if (sId) localStorage.setItem(`shoe_tracker_measurements_${sId}`, JSON.stringify(shoeMeasurementsMap));
       localStorage.setItem('shoe_tracker_measurements', JSON.stringify(shoeMeasurementsMap));
       updateMetrics();
       renderClassPills();
@@ -4358,10 +4467,8 @@
       let girlsDemand = 0;
 
       allStudentsList.forEach(s => {
-        const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId];
-        if (entry && entry.size_cm) {
+        const entry = getStudentMeasurement(s);
+        if (entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-'))) {
           measured++;
           if (s.gender === 'Boy') boysDemand++;
           else if (s.gender === 'Girl') girlsDemand++;
@@ -4403,17 +4510,15 @@
       const sizeStats = {};
 
       allStudentsList.forEach(s => {
-        const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId];
-        if (entry && entry.size_cm) {
+        const entry = getStudentMeasurement(s);
+        if (entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-'))) {
           const rawVal = parseFloat(entry.size_cm);
-          const mm = rawVal < 40 ? rawVal * 10 : rawVal;
-          const plaetoSize = mmToPlaetoUKSize(mm);
+          const mm = !isNaN(rawVal) && rawVal > 0 ? (rawVal < 40 ? rawVal * 10 : rawVal) : 0;
+          const plaetoSize = entry.size_no && entry.size_no !== '-' ? entry.size_no : mmToPlaetoUKSize(mm);
           const key = plaetoSize;
 
           if (!sizeStats[key]) {
-            sizeStats[key] = { plaetoSize: plaetoSize, mmText: `${Math.round(mm)} mm`, boys: 0, girls: 0, total: 0, numMm: mm };
+            sizeStats[key] = { plaetoSize: plaetoSize, mmText: mm > 0 ? `${Math.round(mm)} mm` : '-', boys: 0, girls: 0, total: 0, numMm: mm };
           }
           if (s.gender === 'Boy') sizeStats[key].boys++;
           else sizeStats[key].girls++;
@@ -4580,14 +4685,12 @@
           const isBoy = (s.gender === 'Boy' || s.gender === 'BOY' || s.gender === 'Male' || s.gender === 'ಗಂಡು');
           if (isBoy) boys++; else girls++;
 
-          const studentId = s.id || s.app_no || s.student_sts;
-          const cleanId = String(studentId || '').replace(/\s+/g, '');
-          const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId];
+          const entry = getStudentMeasurement(s);
 
-          if (entry && entry.size_cm) {
+          if (entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-'))) {
             const rawVal = parseFloat(entry.size_cm);
-            const mm = rawVal < 40 ? rawVal * 10 : rawVal;
-            const sz = getStandardPlaetoSize(mm);
+            const mm = !isNaN(rawVal) && rawVal > 0 ? (rawVal < 40 ? rawVal * 10 : rawVal) : 0;
+            const sz = entry.size_no && entry.size_no !== '-' ? entry.size_no : getStandardPlaetoSize(mm);
 
             if (rowSizes[sz] !== undefined) {
               rowSizes[sz]++;
@@ -4692,13 +4795,11 @@
         allStudentsList.forEach(s => {
           const sClass = normalizeClass(s.enroll_class || s.className || s.standard || s.class);
           if (sClass === c) {
-            const studentId = s.id || s.app_no || s.student_sts;
-            const cleanId = String(studentId || '').replace(/\s+/g, '');
-            const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId];
-            if (entry && entry.size_cm) {
+            const entry = getStudentMeasurement(s);
+            if (entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-'))) {
               const rawVal = parseFloat(entry.size_cm);
-              const mm = rawVal < 40 ? rawVal * 10 : rawVal;
-              const sz = mmToPlaetoUKSize(mm);
+              const mm = !isNaN(rawVal) && rawVal > 0 ? (rawVal < 40 ? rawVal * 10 : rawVal) : 0;
+              const sz = entry.size_no && entry.size_no !== '-' ? entry.size_no : mmToPlaetoUKSize(mm);
               if (rowObj[`Size ${sz}`] !== undefined) rowObj[`Size ${sz}`]++;
               if (s.gender === 'Boy') rowObj['Boys']++;
               else rowObj['Girls']++;
@@ -4760,10 +4861,8 @@
         if (!selectedClasses.includes('ALL') && !selectedClasses.includes(sClass)) return false;
         if (genFilter && s.gender !== genFilter) return false;
 
-        const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId] || {};
-        const isMeasured = !!(entry && entry.size_cm);
+        const entry = getStudentMeasurement(s);
+        const isMeasured = !!(entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-')));
         const isDistributed = !!(entry && entry.distributed);
 
         if (statusFilter === 'completed' && !isMeasured) return false;
@@ -4784,13 +4883,8 @@
 
       filtered.sort((a, b) => {
         let comp = 0;
-        const studentIdA = a.id || a.app_no || a.student_sts;
-        const cleanIdA = String(studentIdA || '').replace(/\s+/g, '');
-        const entryA = shoeMeasurementsMap[cleanIdA] || shoeMeasurementsMap[studentIdA] || {};
-
-        const studentIdB = b.id || b.app_no || b.student_sts;
-        const cleanIdB = String(studentIdB || '').replace(/\s+/g, '');
-        const entryB = shoeMeasurementsMap[cleanIdB] || shoeMeasurementsMap[studentIdB] || {};
+        const entryA = getStudentMeasurement(a);
+        const entryB = getStudentMeasurement(b);
 
         if (sortField === 'sr') {
           comp = (a.sr_no || 0) - (b.sr_no || 0);
@@ -4799,7 +4893,9 @@
           const nameB = (b.name_english || b.student_name || '').toLowerCase();
           comp = nameA.localeCompare(nameB);
         } else if (sortField === 'sts') {
-          comp = cleanIdA.localeCompare(cleanIdB);
+          const stsA = String(a.app_no || a.student_sts || '');
+          const stsB = String(b.app_no || b.student_sts || '');
+          comp = stsA.localeCompare(stsB);
         } else if (sortField === 'class') {
           const clsA = normalizeClass(a.enroll_class || a.className || a.standard || '');
           const clsB = normalizeClass(b.enroll_class || b.className || b.standard || '');
@@ -4812,8 +4908,8 @@
           const sizeB = parseFloat(entryB.size_cm || 0);
           comp = sizeA - sizeB;
         } else if (sortField === 'status') {
-          const isA = !!(entryA && entryA.size_cm);
-          const isB = !!(entryB && entryB.size_cm);
+          const isA = !!(entryA && (entryA.size_cm || entryA.size_no));
+          const isB = !!(entryB && (entryB.size_cm || entryB.size_no));
           comp = (isA === isB) ? 0 : (isA ? 1 : -1);
         } else if (sortField === 'dist') {
           const isA = !!(entryA && entryA.distributed);
@@ -4842,10 +4938,9 @@
 
       const rowsHtml = filtered.length > 0 ? filtered.map((s, idx) => {
         const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId] || {};
+        const entry = getStudentMeasurement(s);
         const sizeVal = entry.size_cm !== undefined && entry.size_cm !== null ? entry.size_cm : '';
-        const sizeNo = sizeVal !== '' ? mmToPlaetoUKSize(sizeVal) : '-';
+        const sizeNo = sizeVal !== '' ? mmToPlaetoUKSize(sizeVal) : (entry.size_no || '-');
         const remarks = entry.remarks || '-';
         const isDistributed = !!entry.distributed;
         const distDate = entry.distributed_date || '';
@@ -5112,11 +5207,9 @@
 
     function exportToExcel() {
       const dataToExport = allStudentsList.map((s, idx) => {
-        const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId] || {};
+        const entry = getStudentMeasurement(s);
         const sizeVal = entry.size_cm !== undefined && entry.size_cm !== null ? entry.size_cm : '';
-        const sizeNo = sizeVal !== '' ? mmToPlaetoUKSize(sizeVal) : '';
+        const sizeNo = sizeVal !== '' ? mmToPlaetoUKSize(sizeVal) : (entry.size_no || '');
         const isDist = !!entry.distributed;
         const distDate = entry.distributed_date || '';
 
@@ -5135,7 +5228,7 @@
           'Distribution Date': distDate,
           'Socks Pairs': isDist ? 2 : 0,
           'Remarks': entry.remarks || '',
-          'Measurement Status': sizeVal !== '' ? 'Measured' : 'Pending'
+          'Measurement Status': (sizeVal !== '' || sizeNo) ? 'Measured' : 'Pending'
         };
       });
 
@@ -6030,12 +6123,9 @@
       if (!tbody) return;
 
       const pendingList = getReportStudents().filter(s => {
-        const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId] || {};
-
-        const isMeasured = !!entry.size_cm;
-        const isDist = !!entry.distributed;
+        const entry = getStudentMeasurement(s);
+        const isMeasured = !!(entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-')));
+        const isDist = !!(entry && entry.distributed);
 
         if (currentPendingFilter === 'meas_pending') return !isMeasured;
         if (currentPendingFilter === 'dist_pending') return !isDist;
@@ -6051,11 +6141,9 @@
       }
 
       tbody.innerHTML = pendingList.map((s, idx) => {
-        const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId] || {};
-        const isMeasured = !!entry.size_cm;
-        const isDist = !!entry.distributed;
+        const entry = getStudentMeasurement(s);
+        const isMeasured = !!(entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-')));
+        const isDist = !!(entry && entry.distributed);
 
         const sClass = normalizeClass(s.enroll_class || s.className || s.standard || s.class) || '-';
         const sNameEn = s.name_english || s.student_name || s.name || '-';
@@ -6068,9 +6156,9 @@
         let plaetoVal = '-';
         if (isMeasured) {
           const raw = parseFloat(entry.size_cm);
-          const mm = raw < 40 ? raw * 10 : raw;
-          mmVal = `${Math.round(mm)} mm`;
-          plaetoVal = getStandardPlaetoSize(mm);
+          const mm = !isNaN(raw) && raw > 0 ? (raw < 40 ? raw * 10 : raw) : 0;
+          mmVal = mm > 0 ? `${Math.round(mm)} mm` : '-';
+          plaetoVal = entry.size_no && entry.size_no !== '-' ? entry.size_no : getStandardPlaetoSize(mm);
         }
 
         return `
@@ -6147,15 +6235,13 @@
         if (isBoy) catMap[targetKey].boys++; else catMap[targetKey].girls++;
         catMap[targetKey].total++;
 
-        const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId];
+        const entry = getStudentMeasurement(s);
 
-        if (entry && entry.size_cm) {
+        if (entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-'))) {
           catMap[targetKey].measured++;
           const rawVal = parseFloat(entry.size_cm);
-          const mm = rawVal < 40 ? rawVal * 10 : rawVal;
-          const plaetoSize = getStandardPlaetoSize(mm);
+          const mm = !isNaN(rawVal) && rawVal > 0 ? (rawVal < 40 ? rawVal * 10 : rawVal) : 0;
+          const plaetoSize = entry.size_no && entry.size_no !== '-' ? entry.size_no : getStandardPlaetoSize(mm);
           if (catMap[targetKey].sizes[plaetoSize] !== undefined) {
             catMap[targetKey].sizes[plaetoSize]++;
             colTotals[plaetoSize]++;
@@ -6393,27 +6479,24 @@
 
       if (filteredStudents.length > 0) {
         filteredStudents.forEach(st => {
-          const studentId = st.id || st.app_no || st.student_sts;
-          const cleanId = String(studentId || '').replace(/\s+/g, '');
-          const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId] || {};
-
+          const entry = getStudentMeasurement(st);
           const isBoy = (st.gender === 'Boy' || st.gender === 'BOY' || st.gender === 'Male' || st.gender === 'ಗಂಡು');
 
           let footCm = null;
 
-          if (entry.size_cm) {
+          if (entry && entry.size_cm) {
             const rawVal = parseFloat(entry.size_cm);
             if (!isNaN(rawVal) && rawVal > 0) {
               footCm = rawVal > 40 ? Math.round(rawVal / 10) : Math.round(rawVal);
             }
           }
 
-          if (!footCm && entry.size_uk) {
-            const ukStr = String(entry.size_uk).trim();
-            if (plaetoToCmMap[ukStr]) {
-              footCm = plaetoToCmMap[ukStr];
+          const szUk = (entry && (entry.size_no || entry.size_uk)) ? String(entry.size_no || entry.size_uk).trim() : '';
+          if (!footCm && szUk && szUk !== '-') {
+            if (plaetoToCmMap[szUk]) {
+              footCm = plaetoToCmMap[szUk];
             } else {
-              const num = parseInt(ukStr);
+              const num = parseInt(szUk);
               if (!isNaN(num) && num >= 16 && num <= 32) footCm = num;
             }
           }
@@ -6744,15 +6827,14 @@
       // 1. Calculate Requirements & Distributions from getReportStudents()
       getReportStudents().forEach(s => {
         const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId];
+        const entry = getStudentMeasurement(s);
         const isBoy = (s.gender === 'Boy' || s.gender === 'BOY' || s.gender === 'Male' || s.gender === 'ಗಂಡು');
 
         let sz = null;
-        if (entry && entry.size_cm) {
+        if (entry && (entry.size_cm !== undefined && entry.size_cm !== null && entry.size_cm !== '' || (entry.size_no && entry.size_no !== '-'))) {
           const rawVal = parseFloat(entry.size_cm);
-          const mm = rawVal < 40 ? rawVal * 10 : rawVal;
-          sz = getStandardPlaetoSize(mm);
+          const mm = !isNaN(rawVal) && rawVal > 0 ? (rawVal < 40 ? rawVal * 10 : rawVal) : 0;
+          sz = entry.size_no && entry.size_no !== '-' ? entry.size_no : getStandardPlaetoSize(mm);
         } else {
           // fallback estimation based on class
           const cls = normalizeClass(s.enroll_class || s.className || s.standard || s.class);
@@ -6812,9 +6894,7 @@
       const socksTotalReq = totalStudentsCount * 2;
       let socksDistributed = 0;
       allStudentsList.forEach(s => {
-        const studentId = s.id || s.app_no || s.student_sts;
-        const cleanId = String(studentId || '').replace(/\s+/g, '');
-        const entry = shoeMeasurementsMap[cleanId] || shoeMeasurementsMap[studentId];
+        const entry = getStudentMeasurement(s);
         if (entry && entry.distributed) socksDistributed += 2;
       });
       const socksBalance = Math.max(0, totalSocksInward - socksDistributed);

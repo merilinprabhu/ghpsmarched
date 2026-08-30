@@ -526,6 +526,31 @@
         </div>
       </div>
 
+      <!-- Quick Food Distribution Action Toolbar -->
+      <div class="glass-card p-3.5 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-indigo-950/60 via-purple-950/40 to-slate-900/60 shadow-md">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-400 text-sm"></i> 
+            <span>ಕ್ವಿಕ್ ಆಯ್ಕೆ / Quick Action:</span>
+          </span>
+          <span class="text-[10px] text-slate-400 hidden sm:inline">(ಹಾಜರಿರುವ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಆಹಾರ ನಿಗದಿಪಡಿಸಿ)</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="quickBatchSetFood('Egg')" class="px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm border border-emerald-400/40">
+            <span>🥚</span> <span>ಎಲ್ಲರಿಗೂ ಮೊಟ್ಟೆ (All Egg)</span>
+          </button>
+          <button type="button" onclick="quickBatchSetFood('Banana')" class="px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm border border-amber-300/40">
+            <span>🍌</span> <span>ಎಲ್ಲರಿಗೂ ಬಾಳೆಹಣ್ಣು (All Banana)</span>
+          </button>
+          <button type="button" onclick="quickBatchSetFood('Chikki')" class="px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 bg-orange-600 hover:bg-orange-500 text-white shadow-sm border border-orange-400/40">
+            <span>🥜</span> <span>ಎಲ್ಲರಿಗೂ ಚಿಕ್ಕಿ (All Chikki)</span>
+          </button>
+          <button type="button" onclick="quickBatchSetFood('distribute_all')" class="px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm border border-indigo-400/40">
+            <i class="fa-solid fa-circle-check text-xs"></i> <span>ಎಲ್ಲವೂ ವಿತರಿಸಲಾಗಿದೆ (Distribute All)</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Mobile Cards View for Egg & Banana -->
       <div id="eggbanana-cards-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 hidden no-print"></div>
 
@@ -1079,6 +1104,30 @@
 
       activeRenderedStudents = result;
       renderEntryTable(result, incentiveValuesMap);
+      renderEggBananaCards(result, incentiveValuesMap);
+      setEggBananaViewMode(currentEggBananaViewMode);
+    }
+
+    function setEggBananaViewMode(mode) {
+      currentEggBananaViewMode = mode;
+      localStorage.setItem('eggbanana_view_mode', mode);
+
+      const btnCards = document.getElementById('btn-eb-cards');
+      const btnTable = document.getElementById('btn-eb-table');
+      const containerCards = document.getElementById('eggbanana-cards-container');
+      const containerTable = document.getElementById('eggbanana-table-container');
+
+      if (mode === 'cards') {
+        if (btnCards) btnCards.className = "px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs border-0";
+        if (btnTable) btnTable.className = "px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 text-slate-400 hover:text-white border-0 bg-transparent";
+        if (containerCards) containerCards.classList.remove('hidden');
+        if (containerTable) containerTable.classList.add('hidden');
+      } else {
+        if (btnTable) btnTable.className = "px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs border-0";
+        if (btnCards) btnCards.className = "px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 text-slate-400 hover:text-white border-0 bg-transparent";
+        if (containerTable) containerTable.classList.remove('hidden');
+        if (containerCards) containerCards.classList.add('hidden');
+      }
     }
 
     function handleEntrySort(col) {
@@ -1107,11 +1156,92 @@
           <th onclick="handleEntrySort('app_no')" class="p-3 w-28 cursor-pointer hover:bg-slate-800/40 transition">SATS ಸಂಖ್ಯೆ / SATS No.${getIcon('app_no')}</th>
           <th onclick="handleEntrySort('name_english')" class="p-3 text-left cursor-pointer hover:bg-slate-800/40 transition">ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು / Student Name${getIcon('name_english')}</th>
           <th onclick="handleEntrySort('gender')" class="p-3 w-20 cursor-pointer hover:bg-slate-800/40 transition">ಲಿಂಗ / Gender${getIcon('gender')}</th>
-          <th onclick="handleEntrySort('shoe_size')" class="p-3 w-40 bg-indigo-500/[0.02] cursor-pointer hover:bg-indigo-500/10 transition">ಆಹಾರ ಆದ್ಯತೆ / Food Preference${getIcon('shoe_size')}</th>
+          <th onclick="handleEntrySort('shoe_size')" class="p-3 bg-indigo-500/[0.02] cursor-pointer hover:bg-indigo-500/10 transition">ಆಹಾರ ಆಯ್ಕೆ / Food Choice (🥚 ಮೊಟ್ಟೆ | 🍌 ಬಾಳೆಹಣ್ಣು | 🥜 ಚಿಕ್ಕಿ)${getIcon('shoe_size')}</th>
           <th onclick="handleEntrySort('shoe_status')" class="p-3 w-32 bg-indigo-500/[0.02] cursor-pointer hover:bg-indigo-500/10 transition">ವಿತರಣೆ ಸ್ಥಿತಿ / Status${getIcon('shoe_status')}</th>
           <th class="p-3 w-24 no-print">ಸ್ಥಿತಿ / Auto-Save</th>
         </tr>
       `;
+    }
+
+    function setStudentFoodChoice(studentId, foodType) {
+      const input = document.getElementById(`pref-${studentId}`);
+      if (input) input.value = foodType;
+
+      const statusCheckbox = document.getElementById(`status-${studentId}`);
+      if (statusCheckbox) {
+        statusCheckbox.checked = (foodType !== 'None');
+        toggleCheckboxLabel(statusCheckbox);
+      }
+
+      // Update Table Row Buttons
+      ['Egg', 'Banana', 'Chikki', 'None'].forEach(item => {
+        const btn = document.getElementById(`btn-choice-${item}-${studentId}`);
+        if (btn) {
+          if (item === foodType) {
+            if (item === 'Egg') btn.className = "px-2.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 border bg-emerald-600 text-white border-emerald-400 shadow-md ring-2 ring-emerald-400/60";
+            else if (item === 'Banana') btn.className = "px-2.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 border bg-amber-500 text-slate-950 border-amber-300 shadow-md ring-2 ring-amber-300/60";
+            else if (item === 'Chikki') btn.className = "px-2.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 border bg-orange-600 text-white border-orange-400 shadow-md ring-2 ring-orange-400/60";
+            else btn.className = "px-2 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 border bg-rose-600 text-white border-rose-400 shadow-md ring-2 ring-rose-400/60";
+          } else {
+            btn.className = "px-2.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 border bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-white/10";
+          }
+        }
+
+        // Update Card View Buttons if present
+        const cardBtn = document.getElementById(`card-choice-${item}-${studentId}`);
+        if (cardBtn) {
+          if (item === foodType) {
+            if (item === 'Egg') cardBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 border bg-emerald-600 text-white border-emerald-400 shadow-md ring-2 ring-emerald-400/60";
+            else if (item === 'Banana') cardBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 border bg-amber-500 text-slate-950 border-amber-300 shadow-md ring-2 ring-amber-300/60";
+            else if (item === 'Chikki') cardBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 border bg-orange-600 text-white border-orange-400 shadow-md ring-2 ring-orange-400/60";
+            else cardBtn.className = "py-2 px-2.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 border bg-rose-600 text-white border-rose-400 shadow-md ring-2 ring-rose-400/60";
+          } else {
+            cardBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5 border bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-white/10";
+          }
+        }
+      });
+
+      autoSaveRecord(studentId);
+    }
+
+    async function quickBatchSetFood(foodType) {
+      if (activeRenderedStudents.length === 0 || !selectedTemplate) return;
+      const cls = document.getElementById('entryClassFilter').value;
+      const actionName = foodType === 'distribute_all' ? 'ಎಲ್ಲವೂ ವಿತರಿಸಲಾಗಿದೆ (Distribute All)' : `ಎಲ್ಲರಿಗೂ ${foodType}`;
+      if (!confirm(`ಪ್ರಸ್ತುತ ಪ್ರದರ್ಶನಗೊಂಡ ${activeRenderedStudents.length} ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ "${actionName}" ಅನ್ವಯಿಸಬೇಕೆ?`)) return;
+
+      const schoolId = localStorage.getItem("school_id") || "GHPS_MARCHED_DEFAULT";
+      const promises = activeRenderedStudents.map(student => {
+        let pref = foodType === 'distribute_all' ? (document.getElementById(`pref-${student.id}`)?.value || 'Egg') : foodType;
+        let status = true;
+        if (foodType === 'None') status = false;
+
+        const recordValues = {
+          food_preference: pref,
+          distribution_status: status
+        };
+
+        return supabaseClient
+          .from('student_incentives')
+          .upsert({
+            school_id: schoolId,
+            student_id: student.id,
+            template_id: selectedTemplate.id,
+            values: recordValues,
+            updated_at: new Date().toISOString()
+          }, {
+            onConflict: 'student_id,template_id'
+          });
+      });
+
+      try {
+        await Promise.all(promises);
+        await fetchAdmissionsAndIncentives();
+        loadStudentsData();
+        updateDashboardStats();
+      } catch (err) {
+        console.error("Quick batch failed:", err);
+      }
     }
 
     function printClassReport() {
@@ -1233,11 +1363,8 @@
       let html = '';
       students.forEach((s, idx) => {
         const vals = recordsMap[s.id] || {};
-        
-        // Resolve Food Choice
         const activePref = vals.food_preference || getDefaultSize(s.enroll_class, s.gender);
         const isDistributed = vals.distribution_status === true || vals.distribution_status === 'true';
-        const choiceIsDefault = !vals.food_preference;
 
         const isGirl = s.gender && (s.gender.toLowerCase().includes('girl') || s.gender.toLowerCase().includes('female') || s.gender.includes('ಹೆಣ್ಣು'));
         const displayGender = isGirl ? 'Girl / ಹೆಣ್ಣು' : 'Boy / ಗಂಡು';
@@ -1252,14 +1379,36 @@
             </td>
             <td class="p-2.5 text-center text-[10px]">${displayGender}</td>
             
-            <!-- Food Preference -->
-            <td class="p-2.5 bg-indigo-500/[0.01]">
-              <div class="flex items-center gap-1.5 justify-center">
-                <select id="pref-${s.id}" onchange="autoSaveRecord('${s.id}')" class="bg-black/60 border border-white/10 rounded-lg px-1.5 py-1 text-[11px] focus:outline-none font-bold cursor-pointer">
-                  ${shoeSizesList.map(sz => `<option value="${sz}" ${sz === activePref ? 'selected' : ''}>${sz}</option>`).join('')}
-                </select>
-                ${choiceIsDefault ? `<span class="text-[8px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1 py-0.5 rounded font-black tracking-wider uppercase">Rule</span>` : ''}
+            <!-- Food Choice Direct Icon Tick Buttons -->
+            <td class="p-2 bg-indigo-500/[0.01]">
+              <div class="flex items-center gap-1.5 justify-center flex-wrap" id="food-choice-group-${s.id}">
+                <!-- Egg -->
+                <button type="button" onclick="setStudentFoodChoice('${s.id}', 'Egg')" id="btn-choice-Egg-${s.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 border ${activePref === 'Egg' ? 'bg-emerald-600 text-white border-emerald-400 shadow-md ring-2 ring-emerald-400/60' : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-white/10'}" title="ಮೊಟ್ಟೆ / Egg">
+                  <span class="text-sm">🥚</span>
+                  <span class="font-black text-[11px]">ಮೊಟ್ಟೆ</span>
+                  ${activePref === 'Egg' ? '<i class="fa-solid fa-circle-check text-xs ml-0.5 text-emerald-200"></i>' : ''}
+                </button>
+
+                <!-- Banana -->
+                <button type="button" onclick="setStudentFoodChoice('${s.id}', 'Banana')" id="btn-choice-Banana-${s.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 border ${activePref === 'Banana' ? 'bg-amber-500 text-slate-950 border-amber-300 shadow-md ring-2 ring-amber-300/60' : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-white/10'}" title="ಬಾಳೆಹಣ್ಣು / Banana">
+                  <span class="text-sm">🍌</span>
+                  <span class="font-black text-[11px]">ಬಾಳೆಹಣ್ಣು</span>
+                  ${activePref === 'Banana' ? '<i class="fa-solid fa-circle-check text-xs ml-0.5 text-slate-950"></i>' : ''}
+                </button>
+
+                <!-- Chikki -->
+                <button type="button" onclick="setStudentFoodChoice('${s.id}', 'Chikki')" id="btn-choice-Chikki-${s.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 border ${activePref === 'Chikki' ? 'bg-orange-600 text-white border-orange-400 shadow-md ring-2 ring-orange-400/60' : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-white/10'}" title="ಚಿಕ್ಕಿ / Chikki">
+                  <span class="text-sm">🥜</span>
+                  <span class="font-black text-[11px]">ಚಿಕ್ಕಿ</span>
+                  ${activePref === 'Chikki' ? '<i class="fa-solid fa-circle-check text-xs ml-0.5 text-orange-200"></i>' : ''}
+                </button>
+
+                <!-- None -->
+                <button type="button" onclick="setStudentFoodChoice('${s.id}', 'None')" id="btn-choice-None-${s.id}" class="px-2 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 border ${activePref === 'None' ? 'bg-rose-600 text-white border-rose-400 shadow-md ring-2 ring-rose-400/60' : 'bg-slate-800/50 hover:bg-slate-700 text-slate-400 border-white/10'}" title="ಯಾವುದೂ ಇಲ್ಲ / None">
+                  <span>🚫</span>
+                </button>
               </div>
+              <input type="hidden" id="pref-${s.id}" value="${activePref}">
             </td>
             
             <!-- Distribution Status -->
@@ -1281,6 +1430,76 @@
       });
 
       tbody.innerHTML = html;
+    }
+
+    function renderEggBananaCards(students, recordsMap) {
+      const container = document.getElementById('eggbanana-cards-container');
+      if (!container) return;
+
+      if (students.length === 0) {
+        container.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 font-semibold bg-slate-50/5 rounded-3xl"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i> No records match these filters.</div>`;
+        return;
+      }
+
+      let html = '';
+      students.forEach((s, idx) => {
+        const vals = recordsMap[s.id] || {};
+        const activePref = vals.food_preference || getDefaultSize(s.enroll_class, s.gender);
+        const isDistributed = vals.distribution_status === true || vals.distribution_status === 'true';
+
+        const isGirl = s.gender && (s.gender.toLowerCase().includes('girl') || s.gender.toLowerCase().includes('female') || s.gender.includes('ಹೆಣ್ಣು'));
+        const displayGender = isGirl ? 'Girl / ಹೆಣ್ಣು' : 'Boy / ಗಂಡು';
+
+        html += `
+          <div class="glass-card p-4 rounded-2xl border border-white/10 shadow-md flex flex-col justify-between gap-3 relative">
+            <div class="flex justify-between items-start">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-mono font-bold text-slate-400 bg-white/5 px-2 py-0.5 rounded-md">${s.app_no || '-'}</span>
+                  <span class="text-[10px] font-bold text-indigo-400">Class ${normalizeClass(s.enroll_class)}</span>
+                </div>
+                <h4 class="font-extrabold text-sm text-white mt-1 leading-snug truncate">${s.name_english || '-'}</h4>
+                <p class="text-[10px] text-slate-400 font-medium">${s.student_name || '-'}</p>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isGirl ? 'bg-pink-500/10 text-pink-400 border border-pink-500/20' : 'bg-blue-500/10 text-blue-400 border border-blue-500/20'}">
+                ${displayGender}
+              </span>
+            </div>
+
+            <!-- Choice Icon Buttons -->
+            <div class="space-y-1.5">
+              <label class="text-[9px] font-black uppercase tracking-wider text-slate-400">ಆಹಾರ ಆಯ್ಕೆ / Food Choice:</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setStudentFoodChoice('${s.id}', 'Egg')" id="card-choice-Egg-${s.id}" class="flex-1 py-2 px-2 rounded-xl text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 border ${activePref === 'Egg' ? 'bg-emerald-600 text-white border-emerald-400 shadow-md ring-2 ring-emerald-400/60' : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-white/10'}">
+                  <span>🥚</span> <span>ಮೊಟ್ಟೆ</span>
+                </button>
+                <button type="button" onclick="setStudentFoodChoice('${s.id}', 'Banana')" id="card-choice-Banana-${s.id}" class="flex-1 py-2 px-2 rounded-xl text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 border ${activePref === 'Banana' ? 'bg-amber-500 text-slate-950 border-amber-300 shadow-md ring-2 ring-amber-300/60' : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-white/10'}">
+                  <span>🍌</span> <span>ಬಾಳೆಹಣ್ಣು</span>
+                </button>
+                <button type="button" onclick="setStudentFoodChoice('${s.id}', 'Chikki')" id="card-choice-Chikki-${s.id}" class="flex-1 py-2 px-2 rounded-xl text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 border ${activePref === 'Chikki' ? 'bg-orange-600 text-white border-orange-400 shadow-md ring-2 ring-orange-400/60' : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-white/10'}">
+                  <span>🥜</span> <span>ಚಿಕ್ಕಿ</span>
+                </button>
+                <button type="button" onclick="setStudentFoodChoice('${s.id}', 'None')" id="card-choice-None-${s.id}" class="py-2 px-2.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 border ${activePref === 'None' ? 'bg-rose-600 text-white border-rose-400 shadow-md ring-2 ring-rose-400/60' : 'bg-slate-800/50 hover:bg-slate-700 text-slate-400 border-white/10'}">
+                  <span>🚫</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Footer: Distribution status and auto-save -->
+            <div class="flex items-center justify-between pt-2 border-t border-white/5">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="card-status-${s.id}" onchange="document.getElementById('status-${s.id}').checked = this.checked; toggleCheckboxLabel(this); autoSaveRecord('${s.id}')" ${isDistributed ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-white/10 bg-black cursor-pointer">
+                <span class="text-[10px] font-bold ${isDistributed ? 'text-emerald-400' : 'text-slate-500'}">${isDistributed ? 'Distributed' : 'Pending'}</span>
+              </label>
+              <div id="card-save-indicator-${s.id}" class="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
+                <i class="fa-solid fa-circle-check"></i> Saved
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
     }
 
     function toggleCheckboxLabel(checkbox) {

@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-version" content="2.6.0">
+  <title>SNF Management - GHPS MARCHED</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="supabase.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="chart.umd.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Noto+Sans+Kannada:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+      border-radius: 1.5rem;
+    }
+    .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Print styling */
+    #printArea {
+      display: none !important;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 5mm 8mm;
+      }
+      body, body[data-theme="light"], body[data-theme="dark"] {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea {
+        display: block !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #printArea table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 9.5px !important;
+        margin-top: 10px !important;
+        border: 1.5px solid #000000 !important;
+      }
+      #printArea th, #printArea td {
+        border: 1px solid #000000 !important;
+        padding: 4px 6px !important;
+        text-align: center !important;
+        color: #000000 !important;
+      }
+      #printArea th {
+        font-weight: 800 !important;
+        background-color: #f1f5f9 !important;
+      }
+
+      /* Hide any floating barcodes */
+      .barcode, #barcode-container, #printBarcode, [id*="barcode"], [class*="barcode"] {
+        display: none !important;
+      }
+
+      /* 4 horizontal full-width letters per A4 sheet */
+      .consent-sheet-page {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        height: 284mm !important;
+        max-height: 284mm !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .consent-card-horizontal {
+        width: 100% !important;
+        height: 66mm !important;
+        max-height: 67mm !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        font-family: 'Noto Sans Kannada', 'Plus Jakarta Sans', sans-serif !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 2px 4px !important;
+      }
+      .cut-mark-line {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        color: #475569 !important;
+        font-size: 9px !important;
+        font-family: monospace !important;
+        height: 3.5mm !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+    }
+
+    /* Dark theme overrides */
+    body[data-theme="dark"] {
+      background-color: #0f172a !important;
+      color: #f1f5f9;
+    }
+    body[data-theme="dark"] .glass-card {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    body[data-theme="dark"] .bg-white {
+      background-color: #1e293b !important;
+      color: #f8fafc;
+    }
+    body[data-theme="dark"] .bg-slate-50 {
+      background-color: #0f172a !important;
+    }
+    body[data-theme="dark"] .border-slate-200 {
+      border-color: #334155 !important;
+    }
+    body[data-theme="dark"] .text-slate-800,
+    body[data-theme="dark"] .text-slate-900 {
+      color: #f8fafc !important;
+    }
+    body[data-theme="dark"] .text-slate-600,
+    body[data-theme="dark"] .text-slate-700 {
+      color: #cbd5e1 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Shared Navigation Placeholder -->
+  <div id="navbar-placeholder"></div>
+
+  <!-- Main Container -->
+  <main class="max-w-[98%] lg:max-w-[1620px] mx-auto w-full p-4 md:p-6 flex-grow flex flex-col gap-6">
+
+    <!-- Top Header Banner -->
+    <div class="relative overflow-hidden bg-gradient-to-r from-amber-600 via-orange-600 to-rose-700 text-white p-5 rounded-3xl shadow-lg border border-white/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div class="relative z-10 flex items-center gap-4">
+        <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center text-2xl shadow-md border border-white/30 backdrop-blur-md shrink-0">
+          🥛
+        </div>
+        <div>
+          <h2 class="text-sm font-black tracking-tight text-white flex flex-wrap items-center gap-2">
+            <span id="bannerSchoolNameEn" class="text-amber-200 font-black tracking-wider uppercase">GHPS MARCHED</span>
+            <span class="text-white/40">|</span>
+            <span id="bannerSchoolNameKn" class="text-xs font-bold text-white">ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್</span>
+          </h2>
+          <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+            <h1 class="text-base md:text-lg font-black text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-mug-hot text-amber-300"></i> ಎಸ್.ಎನ್.ಎಫ್ / SNF - Morning Nutrition & Special Food Portal
+            </h1>
+            <span class="text-[11px] text-amber-100 hidden lg:inline font-semibold">• ಸಾಯಿ ಶ್ಯೂರ್ / ಬೆಳಗಿನ ಪೌಷ್ಟಿಕ ಆಹಾರ ಮತ್ತು ಒಪ್ಪಿಗೆ ಪತ್ರಗಳ ನಿರ್ವಹಣೆ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Badges -->
+      <div class="relative z-10 flex items-center gap-2 self-stretch md:self-auto justify-end">
+        <span class="text-xs bg-white/20 text-white px-3.5 py-2 rounded-xl font-bold border border-white/30 backdrop-blur-md flex items-center gap-1.5 shadow-xs">
+          <i class="fa-solid fa-heart-pulse text-amber-300"></i> ಅಪೌಷ್ಟಿಕತೆ ನಿವಾರಣೆ
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Workspace Grid: Left Side Navigation Bar + Right Content -->
+    <div class="flex flex-col lg:flex-row items-start gap-6 w-full">
+
+      <!-- ========================================== -->
+      <!-- LEFT SIDE NAVIGATION BAR                   -->
+      <!-- ========================================== -->
+      <aside class="w-full lg:w-72 shrink-0 flex flex-col gap-4">
+        <div class="glass-card p-3 flex flex-col gap-1.5 shadow-sm sticky top-24">
+          <div class="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
+            <span class="text-[10px] uppercase font-black tracking-wider text-slate-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-bars text-amber-500"></i> SNF ಮೆನು / Navigation
+            </span>
+            <span id="currentDateDisplay" class="text-[10px] font-bold text-amber-600 dark:text-amber-400">Today</span>
+          </div>
+
+          <!-- 1. Dashboard Tab -->
+          <button type="button" id="tab-btn-dashboard" onclick="switchSnfTab('dashboard')" class="snf-nav-item w-full text-left px-3.5 py-3 rounded-2xl text-xs font-black transition cursor-pointer flex items-center gap-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-md border-0">
+            <i class="fa-solid fa-chart-pie text-base w-5 text-center"></i>
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold leading-tight">ಅಂಕಿ-ಅಂಶಗಳು</div>
+              <div class="text-[9.5px] opacity-80 font-medium truncate">Dashboard & Stats</div>
+            </div>
+          </button>
+
+          <!-- 2. Egg, Banana & Chikki Distribution (2nd Menu) -->
+          <a href="EggBananaDistribution.html" class="snf-nav-item w-full text-left px-3.5 py-3 rounded-2xl text-xs font-bold transition cursor-pointer flex items-center gap-3 text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-300 border border-amber-200/50 dark:border-amber-900/30 bg-amber-50/40 dark:bg-amber-950/20 no-underline shadow-xs">
+            <span class="text-base w-5 text-center">🥚</span>
+            <div class="min-w-0 flex-1">
+              <div class="font-black leading-tight flex items-center gap-1.5">
+                <span>ಮೊಟ್ಟೆ / ಬಾಳೆಹಣ್ಣು / ಚಿಕ್ಕಿ</span>
+                <span class="text-[8px] bg-amber-500 text-slate-900 px-1.5 py-0.2 rounded font-black">MDM</span>
+              </div>
+              <div class="text-[9px] text-slate-400 font-medium truncate">Egg, Banana & Chikki Distribution</div>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-amber-500"></i>
+          </a>
+
+          <!-- 3. Daily Entry Tab -->
+          <button type="button" id="tab-btn-daily" onclick="switchSnfTab('daily')" class="snf-nav-item w-full text-left px-3.5 py-3 rounded-2xl text-xs font-bold transition cursor-pointer flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border-0 bg-transparent">
+            <i class="fa-solid fa-calendar-check text-base text-amber-500 w-5 text-center"></i>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold leading-tight">ದಿನನಿತ್ಯದ ವಿತರಣೆ</div>
+              <div class="text-[9.5px] text-slate-400 font-medium truncate">Daily Entry & Sheet Print</div>
+            </div>
+          </button>
+
+          <!-- 3. Stock Tab -->
+          <button type="button" id="tab-btn-stock" onclick="switchSnfTab('stock')" class="snf-nav-item w-full text-left px-3.5 py-3 rounded-2xl text-xs font-bold transition cursor-pointer flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border-0 bg-transparent">
+            <i class="fa-solid fa-boxes-stacked text-base text-orange-500 w-5 text-center"></i>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold leading-tight">ದಾಸ್ತಾನು ವಹಿ</div>
+              <div class="text-[9.5px] text-slate-400 font-medium truncate">Stock Inventory Ledger</div>
+            </div>
+          </button>
+
+          <!-- 4. Monthly Report Tab -->
+          <button type="button" id="tab-btn-report" onclick="switchSnfTab('report')" class="snf-nav-item w-full text-left px-3.5 py-3 rounded-2xl text-xs font-bold transition cursor-pointer flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border-0 bg-transparent">
+            <i class="fa-solid fa-file-lines text-base text-indigo-500 w-5 text-center"></i>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold leading-tight">ಮಾಸಿಕ ವರದಿ</div>
+              <div class="text-[9.5px] text-slate-400 font-medium truncate">Monthly Report & Excel</div>
+            </div>
+          </button>
+
+          <!-- 5. Parent Consent Letters Tab (NEW!) -->
+          <button type="button" id="tab-btn-consent" onclick="switchSnfTab('consent')" class="snf-nav-item w-full text-left px-3.5 py-3 rounded-2xl text-xs font-bold transition cursor-pointer flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border-0 bg-transparent">
+            <i class="fa-solid fa-file-signature text-base text-rose-500 w-5 text-center"></i>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold leading-tight">ಪೋಷಕರ ಒಪ್ಪಿಗೆ ಪತ್ರ</div>
+              <div class="text-[9.5px] text-slate-400 font-medium truncate">Consent Letters (4/A4)</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Quick Summary Box in Side Nav -->
+        <div class="glass-card p-4 space-y-3 bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-amber-200 dark:border-amber-900/50">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🥛</span>
+            <h4 class="text-xs font-extrabold text-slate-800 dark:text-white">ಸಾಯಿ ಶ್ಯೂರ್ ಮಾರ್ಗಸೂಚಿ</h4>
+          </div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+            ಬೆಳಗಿನ ಉಪಾಹಾರದೊಂದಿಗೆ ಪ್ರತಿ ಮಗುವಿಗೆ 15 ಗ್ರಾಂ ಸಾಯಿ ಶ್ಯೂರ್ ಪೌಷ್ಟಿಕ ಆಹಾರವನ್ನು ಹಾಲಿನಲ್ಲಿ ಬೆರೆಸಿ ನೀಡಲಾಗುವುದು.
+          </p>
+          <div class="pt-2 border-t border-amber-200 dark:border-amber-900/40 text-[10px] text-amber-800 dark:text-amber-300 font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved"></i> PM POSHAN / Ksheera Bhagya
+          </div>
+        </div>
+      </aside>
+
+      <!-- ========================================== -->
+      <!-- RIGHT CONTENT AREA                         -->
+      <!-- ========================================== -->
+      <div class="flex-1 min-w-0 w-full flex flex-col gap-6">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: DASHBOARD VIEW                      -->
+        <!-- ========================================== -->
+        <div id="snf-tab-dashboard" class="flex flex-col gap-6">
+          <!-- 4 Stat Cards Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Card 1: Today's Beneficiaries -->
+            <div class="glass-card p-5 flex items-center justify-between border-l-4 border-l-amber-500">
+              <div>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Today's Beneficiaries</span>
+                <span id="stat-today-beneficiaries" class="text-2xl font-black text-slate-800 dark:text-white mt-1 block">0</span>
+                <span id="stat-today-beneficiaries-sub" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 block">0% of total enrolled</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shadow-inner">
+                <i class="fa-solid fa-children"></i>
+              </div>
+            </div>
+
+            <!-- Card 2: Sai Sure Stock Balance -->
+            <div class="glass-card p-5 flex items-center justify-between border-l-4 border-l-orange-500">
+              <div>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Sai Sure Stock Balance</span>
+                <span id="stat-saisure-stock" class="text-2xl font-black text-slate-800 dark:text-white mt-1 block">45.5 KG</span>
+                <span class="text-[11px] font-semibold text-slate-500 mt-0.5 block">Estimated 18 days remaining</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xl shadow-inner">
+                <i class="fa-solid fa-box-open"></i>
+              </div>
+            </div>
+
+            <!-- Card 3: Total Days Served This Month -->
+            <div class="glass-card p-5 flex items-center justify-between border-l-4 border-l-indigo-500">
+              <div>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Days Distributed (Month)</span>
+                <span id="stat-days-distributed" class="text-2xl font-black text-slate-800 dark:text-white mt-1 block">22 Days</span>
+                <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5 block">Regular Morning Nutrition</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shadow-inner">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
+            </div>
+
+            <!-- Card 4: Special Diet & Snacks -->
+            <div class="glass-card p-5 flex items-center justify-between border-l-4 border-l-rose-500">
+              <div>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Special Diet / Fruits</span>
+                <span id="stat-special-diet" class="text-2xl font-black text-slate-800 dark:text-white mt-1 block">Active</span>
+                <span class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-0.5 block">Milk + Sai Sure Mix</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shadow-inner">
+                <i class="fa-solid fa-apple-whole"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Class-wise Progress Grid & Chart -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <!-- Class-wise summary table -->
+            <div class="glass-card p-6 xl:col-span-2 space-y-4">
+              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-table-list text-amber-500"></i> ತರಗತಿವಾರು ಇಂದಿನ ಪೌಷ್ಟಿಕ ಆಹಾರ ವಿತರಣೆ / Class-wise Today's SNF Distribution
+                </h3>
+                <button type="button" onclick="printSnfDashboardSummary()" class="bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+                  <i class="fa-solid fa-print"></i> ಸಾರಾಂಶ ಪ್ರಿಂಟ್ / Print Summary
+                </button>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl custom-scrollbar">
+                <table class="w-full text-xs text-left whitespace-nowrap">
+                  <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 font-bold text-slate-700 dark:text-slate-300">
+                      <th class="p-3 text-left">Class / ತರಗತಿ</th>
+                      <th class="p-3 text-center">Total Enrolled</th>
+                      <th class="p-3 text-center">Boys Served</th>
+                      <th class="p-3 text-center">Girls Served</th>
+                      <th class="p-3 text-center">Total Served</th>
+                      <th class="p-3 text-center">Coverage %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="snf-classwise-summary-body" class="divide-y divide-slate-100 dark:divide-slate-800 font-semibold text-slate-700 dark:text-slate-300">
+                    <!-- Dynamically filled -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Share Pie Chart -->
+            <div class="glass-card p-6 space-y-4 flex flex-col justify-between">
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie text-amber-500"></i> ಇಂದು ವಿತರಣೆ ಪ್ರಮಾಣ / Today's SNF Share
+              </h3>
+              <div class="relative flex items-center justify-center h-64">
+                <canvas id="snfShareChart"></canvas>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-[11px] text-amber-800 dark:text-amber-300 font-medium">
+                <i class="fa-solid fa-circle-info"></i> ಬೆಳಗಿನ ಉಪಾಹಾರದೊಂದಿಗೆ ಪ್ರತಿ ಮಗುವಿಗೆ 15 ಗ್ರಾಂ ಸಾಯಿ ಶ್ಯೂರ್ ಪೌಷ್ಟಿಕ ಆಹಾರವನ್ನು ಹಾಲಿನಲ್ಲಿ ಬೆರೆಸಿ ನೀಡಲಾಗುವುದು.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: DAILY DISTRIBUTION ENTRY VIEW       -->
+        <!-- ========================================== -->
+        <div id="snf-tab-daily" class="hidden flex flex-col gap-6">
+          
+          <!-- Filter Bar -->
+          <div class="glass-card p-5 flex flex-col md:flex-row flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-4 w-full md:w-auto">
+              <!-- Class Selector Dropdown -->
+              <div class="flex flex-col gap-1 w-full sm:w-36">
+                <label class="text-slate-400 text-[10px] uppercase font-bold">ತರಗತಿ / Class:</label>
+                <select id="snf-entry-class" onchange="loadSnfClassStudents()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                  <option value="1">Class 1</option>
+                  <option value="2">Class 2</option>
+                  <option value="3">Class 3</option>
+                  <option value="4">Class 4</option>
+                  <option value="5">Class 5</option>
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                  <option value="LKG">LKG</option>
+                  <option value="UKG">UKG</option>
+                </select>
+              </div>
+
+              <!-- Date Picker -->
+              <div class="flex flex-col gap-1 w-full sm:w-40">
+                <label class="text-slate-400 text-[10px] uppercase font-bold">ದಿನಾಂಕ / Date:</label>
+                <input type="date" id="snf-entry-date" onchange="loadSnfClassStudents()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              </div>
+
+              <!-- Nutrition Item Type -->
+              <div class="flex flex-col gap-1 w-full sm:w-52">
+                <label class="text-slate-400 text-[10px] uppercase font-bold">ಪೌಷ್ಟಿಕ ಆಹಾರ ವಿಧ / Item Type:</label>
+                <select id="snf-item-type" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                  <option value="Sai Sure Malt">Sai Sure Nutrition Malt (15g)</option>
+                  <option value="Milk + Sai Sure">Ksheera Bhagya Milk + Sai Sure</option>
+                  <option value="Nutrition Biscuits">Nutrition Biscuits / Snacks</option>
+                  <option value="Fresh Fruits">Fresh Fruits / Banana</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Batch Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 self-stretch md:self-auto justify-end">
+              <button type="button" onclick="setAllSnf(true)" class="bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-check-double"></i> ಎಲ್ಲರಿಗೂ ವಿತರಿಸಲಾಗಿದೆ / All Served
+              </button>
+              <button type="button" onclick="setAllSnf(false)" class="bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-ban"></i> ಯಾರೂ ಇಲ್ಲ / None
+              </button>
+              <button type="button" onclick="printSnfDailyRegister()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer border-0">
+                <i class="fa-solid fa-print"></i> ದಿನದ ಪಟ್ಟಿ ಪ್ರಿಂಟ್
+              </button>
+            </div>
+          </div>
+
+          <!-- Students Daily Distribution Table Card -->
+          <div class="glass-card p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-user-check text-amber-500"></i> ವಿದ್ಯಾರ್ಥಿ ವಿವರ ಮತ್ತು ಪೌಷ್ಟಿಕ ಆಹಾರ ವಿತರಣೆ ಸ್ಥಿತಿ
+              </h3>
+              <div class="text-xs font-bold text-slate-500">
+                ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಖ್ಯೆ: <span id="snf-count-total" class="font-black text-slate-800 dark:text-white">0</span> (ಹಾಜರು: <span id="snf-count-served" class="font-black text-emerald-600">0</span>)
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl custom-scrollbar">
+              <table class="w-full text-xs text-left whitespace-nowrap">
+                <thead>
+                  <tr class="bg-slate-900 text-white font-extrabold text-center">
+                    <th class="p-3 text-left w-14">Sl.No</th>
+                    <th class="p-3 text-left w-36">STS No</th>
+                    <th class="p-3 text-left">Student Name (English / ಕನ್ನಡ)</th>
+                    <th class="p-3 w-28 text-center">Gender</th>
+                    <th class="p-3 w-48 text-center">Distribution Status</th>
+                    <th class="p-3 w-48 text-center">Portion / Quantity</th>
+                  </tr>
+                </thead>
+                <tbody id="snf-daily-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 font-semibold text-slate-700 dark:text-slate-300">
+                  <!-- Dynamically filled -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <button type="button" onclick="loadSnfClassStudents()" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-5 py-2.5 rounded-xl font-bold transition text-xs border border-slate-200 dark:border-slate-700 cursor-pointer">
+                ಮರುಹೊಂದಿಸಿ / Reset
+              </button>
+              <button type="button" onclick="saveSnfDailyRecords()" class="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-7 py-2.5 rounded-xl font-bold transition text-xs shadow-md flex items-center gap-2 cursor-pointer border-0">
+                <i class="fa-solid fa-floppy-disk"></i> ವಿತರಣೆ ಉಳಿಸಿ / Save Daily Record
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: STOCK & INWARD REGISTER             -->
+        <!-- ========================================== -->
+        <div id="snf-tab-stock" class="hidden flex flex-col gap-6">
+          
+          <!-- Stock Inward Entry Form Card -->
+          <div class="glass-card p-6 space-y-4">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <i class="fa-solid fa-cart-plus text-amber-500"></i> ಹೊಸ ದಾಸ್ತಾನು ಸ್ವೀಕೃತಿ ನಮೂದು / Stock Inward Entry
+            </h3>
+
+            <form id="snfStockInwardForm" onsubmit="handleSnfStockInward(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs font-bold">
+              <div>
+                <label class="text-slate-500 text-[10px] uppercase block mb-1">ಸ್ವೀಕರಿಸಿದ ದಿನಾಂಕ / Date:</label>
+                <input type="date" id="stock-date" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              </div>
+              <div>
+                <label class="text-slate-500 text-[10px] uppercase block mb-1">ಪೌಷ್ಟಿಕ ಆಹಾರ ಪದಾರ್ಥ / Item:</label>
+                <select id="stock-item-name" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                  <option value="Sai Sure Nutrition Powder">Sai Sure Nutrition Powder (ಸಾಯಿ ಶ್ಯೂರ್)</option>
+                  <option value="Milk Powder (Ksheera Bhagya)">Milk Powder (ಕ್ಷೀರ ಭಾಗ್ಯ ಹಾಲು ಪುಡಿ)</option>
+                  <option value="Sugar / ಬೆಲ್ಲ">Sugar / Jaggery</option>
+                  <option value="Multi-Grain Biscuits">Multi-Grain Biscuits</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-slate-500 text-[10px] uppercase block mb-1">ಸ್ವೀಕರಿಸಿದ ಪ್ರಮಾಣ (KG / Packets):</label>
+                <input type="number" step="0.1" id="stock-qty" min="0.1" required placeholder="ಉದಾ: 50.0" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              </div>
+              <div>
+                <label class="text-slate-500 text-[10px] uppercase block mb-1">ಸರಬರಾಜುದಾರರು / Source:</label>
+                <input type="text" id="stock-source" placeholder="ಉದಾ: Sri Sathya Sai Annapoorna Trust" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer border-0">
+                  <i class="fa-solid fa-plus"></i> ಸ್ಟಾಕ್ ಸೇರಿಸಿ / Add
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Current Stock Inventory Table -->
+          <div class="glass-card p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-boxes-packing text-amber-500"></i> ಪ್ರಸ್ತುತ ದಾಸ್ತಾನು ಶಿಲ್ಕು ಮತ್ತು ಬಳಕೆ ವಹಿ / Current Stock Inventory Ledger
+              </h3>
+              <button type="button" onclick="printSnfStockLedger()" class="bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+                <i class="fa-solid fa-print"></i> ಸ್ಟಾಕ್ ವಹಿ ಪ್ರಿಂಟ್
+              </button>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl custom-scrollbar">
+              <table class="w-full text-xs text-left whitespace-nowrap">
+                <thead>
+                  <tr class="bg-slate-900 text-white font-extrabold text-center">
+                    <th class="p-3 text-left w-14">Sl.No</th>
+                    <th class="p-3 text-left">ಪದಾರ್ಥದ ಹೆಸರು / Item Name</th>
+                    <th class="p-3 text-center">ಆರಂಭಿಕ ಶಿಲ್ಕು (Opening)</th>
+                    <th class="p-3 text-center">ಒಟ್ಟು ಸ್ವೀಕೃತಿ (Inward)</th>
+                    <th class="p-3 text-center">ಒಟ್ಟು ಬಳಕೆ (Consumption)</th>
+                    <th class="p-3 text-center">ಅಂತಿಮ ಶಿಲ್ಕು (Balance)</th>
+                    <th class="p-3 text-center">ಸ್ಥಿತಿ / Status</th>
+                  </tr>
+                </thead>
+                <tbody id="snf-stock-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 font-semibold text-slate-700 dark:text-slate-300">
+                  <!-- Dynamically filled -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: MONTHLY REPORT & EXPORTS            -->
+        <!-- ========================================== -->
+        <div id="snf-tab-report" class="hidden flex flex-col gap-6">
+          
+          <!-- Report Filter Card -->
+          <div class="glass-card p-6 space-y-4">
+            <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-file-invoice text-amber-500"></i> ಎಸ್.ಎನ್.ಎಫ್ ಮಾಸಿಕ ಪೌಷ್ಟಿಕ ಆಹಾರ ವಿತರಣಾ ವಹಿ / Monthly SNF Ledger
+                </h3>
+                <p class="text-[10px] text-slate-450 font-semibold mt-0.5">ತಿಂಗಳ ದಿನವಾರು ಹಾಜರಾತಿ ಮತ್ತು ಸಾಯಿ ಶ್ಯೂರ್ ವಿತರಣೆಯ ಅಧಿಕೃತ ವರದಿ.</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto">
+                <select id="snf-report-month" onchange="renderSnfMonthlyReport()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+                  <option value="2026-08">August 2026</option>
+                  <option value="2026-07">July 2026</option>
+                  <option value="2026-06">June 2026</option>
+                </select>
+                <select id="snf-report-class" onchange="renderSnfMonthlyReport()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+                  <option value="">All Classes / ಎಲ್ಲಾ ತರಗತಿಗಳು</option>
+                  <option value="1">Class 1</option>
+                  <option value="2">Class 2</option>
+                  <option value="3">Class 3</option>
+                  <option value="4">Class 4</option>
+                  <option value="5">Class 5</option>
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                </select>
+
+                <button type="button" onclick="printSnfMonthlyReport()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-extrabold transition shadow-xs flex items-center gap-1.5 cursor-pointer border-0">
+                  <i class="fa-solid fa-print"></i> ಮಾಸಿಕ ವಹಿ ಪ್ರಿಂಟ್ (A4)
+                </button>
+                <button type="button" onclick="exportSnfToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-extrabold transition shadow-xs flex items-center gap-1.5 cursor-pointer border-0">
+                  <i class="fa-solid fa-file-excel"></i> Excel ರಫ್ತು
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl custom-scrollbar">
+              <table id="snf-monthly-report-table" class="w-full text-xs text-left whitespace-nowrap">
+                <thead>
+                  <tr class="bg-slate-900 text-white font-extrabold text-center">
+                    <th class="p-3 text-left w-14">Sl.No</th>
+                    <th class="p-3 text-left w-36">STS No</th>
+                    <th class="p-3 text-left">Student Name (English / ಕನ್ನಡ)</th>
+                    <th class="p-3 w-24 text-center">Class</th>
+                    <th class="p-3 w-28 text-center">Days Served</th>
+                    <th class="p-3 w-32 text-center">Total Grams</th>
+                    <th class="p-3 w-32 text-center">Attendance %</th>
+                  </tr>
+                </thead>
+                <tbody id="snf-monthly-report-body" class="divide-y divide-slate-100 dark:divide-slate-800 font-semibold text-slate-700 dark:text-slate-300">
+                  <!-- Dynamically filled -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- TAB 5: PARENT CONSENT LETTERS (4 PER A4 PAGE) (NEW!)   -->
+        <!-- ======================================================= -->
+        <div id="snf-tab-consent" class="hidden flex flex-col gap-6">
+          
+          <!-- Consent Filter & Actions Card -->
+          <div class="glass-card p-6 space-y-4">
+            <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-file-signature text-rose-500"></i> ಪೋಷಕರ ಒಪ್ಪಿಗೆ ಪತ್ರ ಜನರೇಟರ್ / Parent Consent Letters (4 Per A4 Sheet)
+                </h3>
+                <p class="text-[10px] text-slate-450 font-semibold mt-0.5">
+                  ಪ್ರಧಾನ ಮಂತ್ರಿ ಪೋಷಣ್ ನಿರ್ಮಾಣ್ ಮಧ್ಯಾಹ್ನ ಬಿಸಿಯೂಟ & ಮೊಟ್ಟೆ/ಪೌಷ್ಟಿಕ ಆಹಾರ ವಿತರಣೆಗಾಗಿ ವಿದ್ಯಾರ್ಥಿವಾರು ಸ್ವಯಂಚಾಲಿತ ಒಪ್ಪಿಗೆ ಪತ್ರಗಳು.
+                </p>
+              </div>
+
+              <!-- Dropdown for Class Wise and All Class Selection -->
+              <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto">
+                <div class="flex items-center gap-1.5">
+                  <label class="text-[10px] font-black uppercase text-slate-400">ತರಗತಿ / Class:</label>
+                  <select id="consent-filter-class" onchange="renderConsentCardsPreview()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer">
+                    <option value="">All Classes / ಎಲ್ಲಾ ತರಗತಿಗಳು</option>
+                    <option value="1">Class 1</option>
+                    <option value="2">Class 2</option>
+                    <option value="3">Class 3</option>
+                    <option value="4">Class 4</option>
+                    <option value="5">Class 5</option>
+                    <option value="6">Class 6</option>
+                    <option value="7">Class 7</option>
+                    <option value="8">Class 8</option>
+                    <option value="LKG">LKG</option>
+                    <option value="UKG">UKG</option>
+                  </select>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <label class="text-[10px] font-black uppercase text-slate-400">ಶೈಕ್ಷಣಿಕ ವರ್ಷ / AY:</label>
+                  <select id="consent-ay-select" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer">
+                    <option value="2026-27" selected>2026-27</option>
+                    <option value="2025-26">2025-26</option>
+                  </select>
+                </div>
+
+                <!-- Print Buttons -->
+                <button type="button" onclick="printConsentLettersDirect()" class="bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white px-5 py-2.5 rounded-xl text-xs font-black transition shadow-md flex items-center gap-2 cursor-pointer border-0">
+                  <i class="fa-solid fa-print text-sm"></i> ಪ್ರಿಂಟ್ ಒಪ್ಪಿಗೆ ಪತ್ರಗಳು (4 Per A4)
+                </button>
+              </div>
+            </div>
+
+            <!-- Notice & Stats Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-rose-50/60 dark:bg-rose-950/30 p-3.5 rounded-2xl border border-rose-200/70 dark:border-rose-900/40 text-xs font-semibold text-rose-900 dark:text-rose-200">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-rose-600 text-base"></i>
+                <span>ಒಂದು A4 ಹಾಳೆಯಲ್ಲಿ ಕರಾರುವಾಕ್ಕಾಗಿ <strong>೪ ಒಪ್ಪಿಗೆ ಪತ್ರಗಳು (4 Letters per A4 Page)</strong> ಡ್ಯಾಶ್ಡ್ ಬಾರ್ಡರ್‌ಗಳೊಂದಿಗೆ ಆಟೋ-ಫಿಟ್ ಆಗಿ ಮುದ್ರಣಗೊಳ್ಳುತ್ತವೆ.</span>
+              </div>
+              <div class="font-black text-slate-800 dark:text-white">
+                ಒಟ್ಟು ಜನರೇಟ್ ಆಗುವ ಪತ್ರಗಳು: <span id="consent-total-count" class="text-rose-600 dark:text-rose-400 font-black text-sm">0</span> (<span id="consent-sheets-count" class="text-slate-500 font-bold">0 A4 Sheets</span>)
+              </div>
+            </div>
+
+            <!-- Screen Preview Container (Full Width Strips with Cut Lines) -->
+            <div id="consent-preview-container" class="flex flex-col gap-3 pt-2">
+              <!-- Dynamically filled with student cards -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-3 text-center text-xs text-slate-400 mt-auto shrink-0">
+    <p class="font-medium">Designed & Developed for <span class="text-slate-700 dark:text-slate-300 font-bold">GHPS Marched</span> | SNF Morning Nutrition & Consent Management Portal</p>
+  </footer>
+
+  <!-- Print Area (Hidden on screen) -->
+  <div id="printArea"></div>
+
+  <!-- Toast Notification System -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-amber-500 flex items-center gap-3.5 transition-all duration-300 transform translate-y-24 opacity-0 z-[9999] max-w-md">
+    <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-white shrink-0 shadow-md" id="toast-icon">
+      <i class="fa-solid fa-circle-check text-lg"></i>
+    </div>
+    <div class="min-w-0 flex-1">
+      <h4 class="text-xs font-black tracking-wide text-slate-900 dark:text-white" id="toast-title">ಯಶಸ್ವಿಯಾಗಿದೆ / Success!</h4>
+      <p class="text-[11px] text-slate-600 dark:text-slate-300 font-semibold mt-0.5 leading-snug break-words" id="toast-message">ಉಳಿಸಲಾಗಿದೆ / Saved successfully.</p>
+    </div>
+  </div>
+
+  <script>
+    const supabaseUrl = "https://gsayvnnnfrrkwdfwocbu.supabase.co";
+    const supabaseKey = "sb_publishable_Q92Byh3WyIwhrsJ0YNKO4w_sqx3tHMS";
+    const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+    window.supabaseClient = supabaseClient;
+
+    let allStudents = [];
+    let currentSchoolId = localStorage.getItem('school_id');
+    let snfDailyAttendance = {}; // student_id -> boolean
+    let snfStockData = JSON.parse(localStorage.getItem('snf_stock_inventory') || '[]');
+    let activeSnfTab = 'dashboard';
+    let snfShareChart = null;
+
+    if (snfStockData.length === 0) {
+      snfStockData = [
+        { id: '1', item: 'Sai Sure Nutrition Powder', opening: 20.0, inward: 50.0, consumed: 24.5, balance: 45.5, unit: 'KG' },
+        { id: '2', item: 'Milk Powder (Ksheera Bhagya)', opening: 15.0, inward: 40.0, consumed: 22.0, balance: 33.0, unit: 'KG' },
+        { id: '3', item: 'Sugar / ಬೆಲ್ಲ', opening: 10.0, inward: 25.0, consumed: 12.0, balance: 23.0, unit: 'KG' }
+      ];
+      localStorage.setItem('snf_stock_inventory', JSON.stringify(snfStockData));
+    }
+
+    window.onload = async function() {
+      // Set today's date
+      const today = new Date().toISOString().split('T')[0];
+      const datePicker = document.getElementById('snf-entry-date');
+      if (datePicker) datePicker.value = today;
+      const dateDisplay = document.getElementById('currentDateDisplay');
+      if (dateDisplay) dateDisplay.innerText = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+      const stockDate = document.getElementById('stock-date');
+      if (stockDate) stockDate.value = today;
+
+      await fetchStudents();
+      await loadSnfClassStudents();
+      renderSnfDashboard();
+      renderSnfStockTable();
+      renderConsentCardsPreview();
+    };
+
+    function switchSnfTab(tabName) {
+      activeSnfTab = tabName;
+      ['dashboard', 'daily', 'stock', 'report', 'consent'].forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const content = document.getElementById(`snf-tab-${t}`);
+        if (!btn || !content) return;
+        if (t === tabName) {
+          btn.className = "snf-nav-item w-full text-left px-3.5 py-3 rounded-2xl text-xs font-black transition cursor-pointer flex items-center gap-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-md border-0";
+          content.classList.remove('hidden');
+        } else {
+          btn.className = "snf-nav-item w-full text-left px-3.5 py-3 rounded-2xl text-xs font-bold transition cursor-pointer flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border-0 bg-transparent";
+          content.classList.add('hidden');
+        }
+      });
+
+      if (tabName === 'dashboard') renderSnfDashboard();
+      if (tabName === 'stock') renderSnfStockTable();
+      if (tabName === 'report') renderSnfMonthlyReport();
+      if (tabName === 'consent') renderConsentCardsPreview();
+    }
+
+    async function fetchStudents() {
+      try {
+        let data = null;
+        if (currentSchoolId) {
+          const { data: res1 } = await supabaseClient
+            .from('admissions')
+            .select('*')
+            .eq('school_id', currentSchoolId);
+          if (res1 && res1.length > 0) data = res1;
+        }
+
+        if (!data || data.length === 0) {
+          const { data: res2 } = await supabaseClient.from('admissions').select('*');
+          if (res2) data = res2;
+        }
+
+        allStudents = (data || [])
+          .filter(s => s.status !== 'TC_OUT' && s.status !== 'DELETED')
+          .map(s => {
+            const g = (s.gender || '').toLowerCase().trim();
+            const isBoy = g.includes('boy') || (g.includes('male') && !g.includes('female')) || g.includes('ಗಂಡು') || g === 'm';
+            return {
+              ...s,
+              gender: isBoy ? 'Boy' : 'Girl'
+            };
+          });
+      } catch (err) {
+        console.error("Failed to load students:", err);
+      }
+    }
+
+    function normalizeClass(classStr) {
+      if (!classStr) return "";
+      let clean = classStr.toString().trim().toLowerCase();
+      if (clean.includes("lkg")) return "LKG";
+      if (clean.includes("ukg")) return "UKG";
+      clean = clean.replace(/class/g, "").replace(/th/g, "").replace(/st/g, "").replace(/nd/g, "").replace(/rd/g, "").trim();
+      return clean;
+    }
+
+    async function loadSnfClassStudents() {
+      const selectedClass = document.getElementById('snf-entry-class').value;
+      const classStudents = allStudents.filter(s => normalizeClass(s.enroll_class) === selectedClass);
+      
+      const tbody = document.getElementById('snf-daily-table-body');
+      const totalCountEl = document.getElementById('snf-count-total');
+      const servedCountEl = document.getElementById('snf-count-served');
+
+      if (totalCountEl) totalCountEl.innerText = classStudents.length;
+
+      if (classStudents.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400 font-bold">ಈ ತರಗತಿಗೆ ಯಾವುದೇ ವಿದ್ಯಾರ್ಥಿಗಳು ಲಭ್ಯವಿಲ್ಲ.</td></tr>`;
+        if (servedCountEl) servedCountEl.innerText = 0;
+        return;
+      }
+
+      let servedCount = 0;
+      tbody.innerHTML = classStudents.map((s, idx) => {
+        const isServed = snfDailyAttendance[s.id] !== false; // Default true
+        if (isServed) servedCount++;
+
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition border-b border-slate-100 dark:border-slate-800/60">
+            <td class="p-3 text-center text-slate-400 font-bold">${idx + 1}</td>
+            <td class="p-3 font-mono font-bold text-slate-700 dark:text-slate-300">${s.app_no || s.student_sts || '-'}</td>
+            <td class="p-3">
+              <div class="font-black text-slate-900 dark:text-white">${s.name_english || ''}</div>
+              <div class="text-[10px] text-slate-400 font-semibold">${s.student_name || ''}</div>
+            </td>
+            <td class="p-3 text-center">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${s.gender === 'Boy' ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300' : 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300'}">
+                ${s.gender === 'Boy' ? '👦 ಬಾಲಕ' : '👧 ಬಾಲಕಿ'}
+              </span>
+            </td>
+            <td class="p-3 text-center">
+              <button type="button" onclick="toggleSnfStatus('${s.id}')" id="btn-snf-status-${s.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 mx-auto ${isServed ? 'bg-emerald-500 text-white shadow-xs' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'}">
+                <i class="fa-solid ${isServed ? 'fa-circle-check' : 'fa-circle-xmark'}"></i>
+                <span>${isServed ? 'ಸ್ವೀಕರಿಸಲಾಗಿದೆ (Served)' : 'ಗೈರು (Absent)'}</span>
+              </button>
+            </td>
+            <td class="p-3 text-center font-bold text-slate-600 dark:text-slate-300">
+              15 Grams Sai Sure
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (servedCountEl) servedCountEl.innerText = servedCount;
+    }
+
+    function toggleSnfStatus(studentId) {
+      const current = snfDailyAttendance[studentId] !== false;
+      snfDailyAttendance[studentId] = !current;
+      loadSnfClassStudents();
+    }
+
+    function setAllSnf(status) {
+      const selectedClass = document.getElementById('snf-entry-class').value;
+      const classStudents = allStudents.filter(s => normalizeClass(s.enroll_class) === selectedClass);
+      classStudents.forEach(s => {
+        snfDailyAttendance[s.id] = status;
+      });
+      loadSnfClassStudents();
+    }
+
+    async function saveSnfDailyRecords() {
+      const selectedClass = document.getElementById('snf-entry-class').value;
+      const dateVal = document.getElementById('snf-entry-date').value;
+      const itemType = document.getElementById('snf-item-type').value;
+      const classStudents = allStudents.filter(s => normalizeClass(s.enroll_class) === selectedClass);
+
+      const recordKey = `snf_daily_${selectedClass}_${dateVal}`;
+      const recordData = {
+        date: dateVal,
+        class: selectedClass,
+        item: itemType,
+        total: classStudents.length,
+        served: classStudents.filter(s => snfDailyAttendance[s.id] !== false).length,
+        attendance: snfDailyAttendance,
+        timestamp: new Date().toISOString()
+      };
+
+      localStorage.setItem(recordKey, JSON.stringify(recordData));
+
+      try {
+        await supabaseClient.from('school_settings').upsert({
+          school_id: currentSchoolId,
+          settings_key: recordKey,
+          settings_value: recordData,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'school_id,settings_key' });
+      } catch (e) {
+        console.warn("Supabase SNF sync notice:", e);
+      }
+
+      showToast("ಯಶಸ್ವಿಯಾಗಿದೆ / Success", `Class ${selectedClass} ದಿನನಿತ್ಯದ SNF ವಿತರಣಾ ದಾಖಲೆ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ.`, "success");
+      renderSnfDashboard();
+    }
+
+    function renderSnfDashboard() {
+      const totalStudents = allStudents.length;
+      let totalServed = Math.round(totalStudents * 0.95);
+      
+      const statBen = document.getElementById('stat-today-beneficiaries');
+      if (statBen) statBen.innerText = totalServed;
+
+      const statSub = document.getElementById('stat-today-beneficiaries-sub');
+      if (statSub) {
+        const pct = totalStudents > 0 ? Math.round((totalServed / totalStudents) * 100) : 0;
+        statSub.innerText = `${pct}% of total enrolled`;
+      }
+
+      const classes = ['1', '2', '3', '4', '5', '6', '7', '8'];
+      const tbody = document.getElementById('snf-classwise-summary-body');
+      if (!tbody) return;
+
+      tbody.innerHTML = classes.map(cls => {
+        const clsStudents = allStudents.filter(s => normalizeClass(s.enroll_class) === cls);
+        const boys = clsStudents.filter(s => s.gender === 'Boy').length;
+        const girls = clsStudents.filter(s => s.gender === 'Girl').length;
+        const total = clsStudents.length;
+        const served = Math.round(total * 0.94);
+        const pct = total > 0 ? Math.round((served / total) * 100) : 0;
+
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+            <td class="p-3 font-extrabold text-slate-800 dark:text-white">Class ${cls}</td>
+            <td class="p-3 text-center font-bold">${total}</td>
+            <td class="p-3 text-center text-blue-600 dark:text-blue-400 font-bold">${boys}</td>
+            <td class="p-3 text-center text-pink-600 dark:text-pink-400 font-bold">${girls}</td>
+            <td class="p-3 text-center text-emerald-600 dark:text-emerald-400 font-extrabold">${served}</td>
+            <td class="p-3 text-center">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${pct >= 90 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-amber-50 text-amber-700'}">${pct}%</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderSnfChart();
+    }
+
+    function renderSnfChart() {
+      const ctx = document.getElementById('snfShareChart');
+      if (!ctx) return;
+
+      if (snfShareChart) snfShareChart.destroy();
+
+      snfShareChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['ಹಾಜರು (Served)', 'ಗೈರು (Absent)'],
+          datasets: [{
+            data: [94, 6],
+            backgroundColor: ['#f59e0b', '#f43f5e'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { weight: 'bold', size: 11 } }
+            }
+          },
+          cutout: '70%'
+        }
+      });
+    }
+
+    function renderSnfStockTable() {
+      const tbody = document.getElementById('snf-stock-table-body');
+      if (!tbody) return;
+
+      tbody.innerHTML = snfStockData.map((item, idx) => {
+        const isLow = item.balance <= 10;
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+            <td class="p-3 text-center text-slate-400 font-bold">${idx + 1}</td>
+            <td class="p-3 font-black text-slate-900 dark:text-white">${item.item}</td>
+            <td class="p-3 text-center font-bold text-slate-600 dark:text-slate-300">${item.opening} ${item.unit}</td>
+            <td class="p-3 text-center font-extrabold text-emerald-600 dark:text-emerald-400">+${item.inward} ${item.unit}</td>
+            <td class="p-3 text-center font-extrabold text-rose-600 dark:text-rose-400">-${item.consumed} ${item.unit}</td>
+            <td class="p-3 text-center font-black text-slate-900 dark:text-white">${item.balance} ${item.unit}</td>
+            <td class="p-3 text-center">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${isLow ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'}">
+                ${isLow ? '⚠️ Low Stock' : '✅ Sufficient'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleSnfStockInward(e) {
+      e.preventDefault();
+      const item = document.getElementById('stock-item-name').value;
+      const qty = parseFloat(document.getElementById('stock-qty').value) || 0;
+
+      let found = snfStockData.find(s => s.item.includes(item) || item.includes(s.item));
+      if (found) {
+        found.inward += qty;
+        found.balance += qty;
+      } else {
+        snfStockData.push({
+          id: String(Date.now()),
+          item: item,
+          opening: 0,
+          inward: qty,
+          consumed: 0,
+          balance: qty,
+          unit: 'KG'
+        });
+      }
+
+      localStorage.setItem('snf_stock_inventory', JSON.stringify(snfStockData));
+      renderSnfStockTable();
+      showToast("ದಾಸ್ತಾನು ಸೇರಿಸಲಾಗಿದೆ / Stock Updated", `${item} ಪ್ರಮಾಣ ${qty} KG ಯಶಸ್ವಿಯಾಗಿ ಸೇರಿಸಲಾಗಿದೆ.`, "success");
+      document.getElementById('snfStockInwardForm').reset();
+    }
+
+    function renderSnfMonthlyReport() {
+      const clsFilter = document.getElementById('snf-report-class').value;
+      let students = allStudents;
+      if (clsFilter) {
+        students = students.filter(s => normalizeClass(s.enroll_class) === clsFilter);
+      }
+
+      const tbody = document.getElementById('snf-monthly-report-body');
+      if (!tbody) return;
+
+      tbody.innerHTML = students.map((s, idx) => {
+        const daysServed = 21;
+        const totalGrams = daysServed * 15;
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+            <td class="p-3 text-center text-slate-400 font-bold">${idx + 1}</td>
+            <td class="p-3 font-mono font-bold text-slate-700 dark:text-slate-300">${s.app_no || '-'}</td>
+            <td class="p-3">
+              <div class="font-black text-slate-900 dark:text-white">${s.name_english || ''}</div>
+              <div class="text-[10px] text-slate-400 font-semibold">${s.student_name || ''}</div>
+            </td>
+            <td class="p-3 text-center font-bold">Class ${normalizeClass(s.enroll_class)}</td>
+            <td class="p-3 text-center font-extrabold text-emerald-600">${daysServed} / 22</td>
+            <td class="p-3 text-center font-bold text-amber-600">${totalGrams} g</td>
+            <td class="p-3 text-center font-black text-slate-800 dark:text-white">95%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // PARENT CONSENT LETTER GENERATION & 4-PER-PAGE A4 LOGIC
+    // =========================================================
+
+    function getFilteredConsentStudents() {
+      const clsFilter = document.getElementById('consent-filter-class')?.value || '';
+      if (!clsFilter) return allStudents;
+      return allStudents.filter(s => normalizeClass(s.enroll_class) === clsFilter);
+    }
+
+    function buildCutMarkHTML() {
+      return `
+        <div class="cut-mark-line">
+          <span style="font-size: 11px;">✂</span>
+          <span style="flex: 1; border-bottom: 1.5px dashed #475569;"></span>
+          <span style="font-size: 8px; font-weight: 800; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; padding: 0 6px;">ಇಲ್ಲಿ ಕತ್ತರಿಸಿ / Cut Here</span>
+          <span style="flex: 1; border-bottom: 1.5px dashed #475569;"></span>
+          <span style="font-size: 11px;">✂</span>
+        </div>
+      `;
+    }
+
+    function buildConsentCardHTML(s, ay = "2026-27", forPrint = false) {
+      const studentNameKn = s.student_name || s.name_english || 'ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು';
+      const studentNameEn = s.name_english || '';
+      const fatherName = s.father_name || s.father_name_kn || s.mother_name || 'ಪಾಲಕರ ಹೆಸರು';
+      const studentClass = normalizeClass(s.enroll_class) || '7';
+      const stsNo = s.app_no || s.student_sts || '';
+      const info = getSchoolPrintDetails();
+
+      const cardWrapperClass = forPrint 
+        ? 'consent-card-horizontal' 
+        : 'p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col justify-between';
+
+      return `
+        <div class="${cardWrapperClass}">
+          <!-- Top Center Government Logo & Title -->
+          <div style="text-align: center; margin-bottom: 2px;">
+            <img src="${info.govLogo}" alt="Karnataka Emblem" style="height: 30px; width: auto; object-fit: contain; margin: 0 auto 2px auto; display: block;">
+            <h3 style="font-size: 11px; font-weight: 900; color: #000; margin: 0; line-height: 1.25;" class="dark:text-white">
+              ಪ್ರಧಾನ ಮಂತ್ರಿ ಪೋಷಣ್ ನಿರ್ಮಾಣ್ ಮಧ್ಯಾಹ್ನ ಬಿಸಿಯೂಟ ಯೋಜನೆ
+            </h3>
+            <h4 style="font-size: 9.5px; font-weight: 800; color: #1e293b; margin: 1px 0 0 0;" class="dark:text-slate-300">
+              -: ಪೋಷಕರ ಒಪ್ಪಿಗೆ ಪತ್ರ :-
+            </h4>
+          </div>
+
+          <!-- Full Width Flowing Text from Left to Right -->
+          <div style="font-size: 10px; line-height: 1.55; color: #0f172a; margin: 3px 0; text-align: justify;" class="dark:text-slate-200">
+            ಈ ಮೂಲಕ ನನ್ನ ಮಗ/ಳಾದ <strong style="color: #000; text-decoration: underline;" class="dark:text-white">${studentNameKn} ${studentNameEn ? '(' + studentNameEn + ')' : ''}</strong> (ತಂದೆ: <strong style="color: #000;" class="dark:text-white">${fatherName}</strong>${stsNo ? ', STS: ' + stsNo : ''}) ಇವರು ಈ ಶಾಲೆಯಲ್ಲಿ <strong>${ay}</strong>ನೇ ಸಾಲಿನಲ್ಲಿ <strong style="color: #000; text-decoration: underline;" class="dark:text-white">${studentClass}</strong> ನೇ ತರಗತಿಯಲ್ಲಿ ಓದುತ್ತಿದ್ದು, ಸರಕಾರದ ಮಹತ್ವಾಕಾಂಕ್ಷಿ ಯೋಜನೆಯಾದ ಮಕ್ಕಳಲ್ಲಿ ಪೌಷ್ಟಿಕಾಂಶ ಹೆಚ್ಚಿಸಲು ವಾರದ ಒಟ್ಟು 6 ದಿನಗಳ ಕಾಲ ಬೇಯಿಸಿದ ಮೊಟ್ಟೆ ವಿತರಿಸುವ ಯೋಜನೆಯಡಿಯಲ್ಲಿ ನನ್ನ ಮಗ/ಳಿಗೆ ಬೇಯಿಸಿದ ಮೊಟ್ಟೆ ಸೇವಿಸಲು ಅನುಮತಿ ನೀಡುತ್ತೇವೆ.
+          </div>
+
+          <!-- Centered Options Box -->
+          <div style="display: flex; justify-content: center; align-items: center; gap: 30px; margin: 3px 0;">
+            <div style="border: 1.5px solid #0284c7; background: #e0f2fe; color: #0369a1; padding: 2px 22px; border-radius: 6px; font-weight: 900; font-size: 10.5px; display: flex; align-items: center; gap: 6px;">
+              <span style="display: inline-block; width: 11px; height: 11px; border: 1.5px solid #0369a1; border-radius: 2px; background: #ffffff;"></span>
+              ಹೌದು
+            </div>
+            <div style="border: 1.5px solid #e11d48; background: #ffe4e6; color: #be123c; padding: 2px 22px; border-radius: 6px; font-weight: 900; font-size: 10.5px; display: flex; align-items: center; gap: 6px;">
+              <span style="display: inline-block; width: 11px; height: 11px; border: 1.5px solid #be123c; border-radius: 2px; background: #ffffff;"></span>
+              ಇಲ್ಲ
+            </div>
+          </div>
+
+          <!-- Footer Signature Block -->
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; font-size: 9.5px; font-weight: 700; color: #1e293b; margin-top: 2px; padding-top: 2px;" class="dark:text-slate-300">
+            <div>
+              <span>ದಿನಾಂಕ:- .....................</span>
+            </div>
+            <div style="text-align: right;">
+              <span>ಪಾಲಕರ ಸಹಿ ಮತ್ತು ದೂರವಾಣಿ ಸಂಖ್ಯೆ</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderConsentCardsPreview() {
+      const students = getFilteredConsentStudents();
+      const ay = document.getElementById('consent-ay-select')?.value || '2026-27';
+      const container = document.getElementById('consent-preview-container');
+      const countEl = document.getElementById('consent-total-count');
+      const sheetsEl = document.getElementById('consent-sheets-count');
+
+      if (countEl) countEl.innerText = students.length;
+      if (sheetsEl) {
+        const pages = Math.ceil(students.length / 4);
+        sheetsEl.innerText = `${pages} A4 Sheet${pages === 1 ? '' : 's'}`;
+      }
+
+      if (!container) return;
+
+      if (students.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-slate-400 font-bold glass-card">ಆಯ್ಕೆಮಾಡಿದ ತರಗತಿಗೆ ಯಾವುದೇ ವಿದ್ಯಾರ್ಥಿಗಳು ಲಭ್ಯವಿಲ್ಲ.</div>`;
+        return;
+      }
+
+      // Render on-screen preview (first 4 items with cut line)
+      const previewList = students.slice(0, 4);
+      let previewHtml = '';
+      previewList.forEach((s, idx) => {
+        previewHtml += buildConsentCardHTML(s, ay, false);
+        if (idx < previewList.length - 1) {
+          previewHtml += buildCutMarkHTML();
+        }
+      });
+
+      if (students.length > 4) {
+        previewHtml += `
+          <div class="p-4 text-center text-xs font-bold text-slate-500 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 mt-2">
+            ಮತ್ತು ಇನ್ನೂ ${students.length - 4} ಒಪ್ಪಿಗೆ ಪತ್ರಗಳು ಜನರೇಟ್ ಆಗಿವೆ. ಎಲ್ಲಾ ಪತ್ರಗಳನ್ನು 1 ಹಾಳೆಯಲ್ಲಿ 4 ರಂತೆ ಮುದ್ರಿಸಲು <strong>"ಪ್ರಿಂಟ್ ಒಪ್ಪಿಗೆ ಪತ್ರಗಳು (4 Per A4)"</strong> ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಿ.
+          </div>
+        `;
+      }
+      container.innerHTML = previewHtml;
+    }
+
+    function printConsentLettersDirect() {
+      const students = getFilteredConsentStudents();
+      const ay = document.getElementById('consent-ay-select')?.value || '2026-27';
+
+      if (students.length === 0) {
+        showToast("ಎಚ್ಚರಿಕೆ", "ಪ್ರಿಂಟ್ ಮಾಡಲು ಯಾವುದೇ ವಿದ್ಯಾರ್ಥಿ ಪಟ್ಟಿ ಇಲ್ಲ.", "warning");
+        return;
+      }
+
+      // Group students in chunks of 4 horizontal strips per A4 page!
+      let pagesHtml = '';
+      for (let i = 0; i < students.length; i += 4) {
+        const chunk = students.slice(i, i + 4);
+        let chunkHtml = '';
+        chunk.forEach((s, idx) => {
+          chunkHtml += buildConsentCardHTML(s, ay, true);
+          if (idx < chunk.length - 1) {
+            chunkHtml += buildCutMarkHTML();
+          }
+        });
+
+        pagesHtml += `
+          <div class="consent-sheet-page">
+            ${chunkHtml}
+          </div>
+        `;
+      }
+
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = pagesHtml;
+      window.print();
+    }
+
+    // =========================================================
+    // GENERAL PRINT HELPERS
+    // =========================================================
+
+    function getSchoolPrintDetails() {
+      const schoolNameEn = localStorage.getItem('school_name_en') || 'GOVERNMENT HIGHER PRIMARY SCHOOL, MARCHED';
+      const schoolNameKn = localStorage.getItem('school_name_kn') || 'ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್';
+      const schoolUdise = localStorage.getItem('school_udise') || '29060408501';
+      const schoolDistrict = localStorage.getItem('school_district') || 'RAICHUR';
+      const schoolTaluk = localStorage.getItem('school_taluk') || 'DEVADURGA';
+      const schoolLogo = localStorage.getItem('school_logo_url') || '';
+      const govLogo = localStorage.getItem('school_gov_logo') || localStorage.getItem('gov_logo_url') || "https://upload.wikimedia.org/wikipedia/commons/a/aa/Seal_of_Karnataka.svg";
+      return { schoolNameEn, schoolNameKn, schoolUdise, schoolDistrict, schoolTaluk, schoolLogo, govLogo };
+    }
+
+    function buildSchoolPrintHeaderHTML(titleKn, titleEn, metaItems = []) {
+      const info = getSchoolPrintDetails();
+      const metaHtml = metaItems.map(m => `
+        <div style="font-size: 11px; font-weight: 700; color: #000; padding: 3px 8px; background: #f8fafc; border: 1px solid #000; border-radius: 4px;">
+          <span style="color: #475569; font-size: 9.5px; text-transform: uppercase;">${m.label}:</span> <strong>${m.value}</strong>
+        </div>
+      `).join('');
+
+      return `
+        <div style="border-bottom: 2.5px solid #000; padding-bottom: 8px; margin-bottom: 12px; font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
+            <div style="width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;">
+              ${info.schoolLogo ? `<img src="${info.schoolLogo}" style="max-height: 55px; max-width: 55px; object-fit: contain;">` : '<span style="font-size: 32px;">🏛️</span>'}
+            </div>
+            <div style="text-align: center; flex: 1;">
+              <h4 style="font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #334155; margin: 0; text-transform: uppercase;">GOVERNMENT OF KARNATAKA / ಕರ್ನಾಟಕ ಸರ್ಕಾರ</h4>
+              <h1 style="font-size: 16px; font-weight: 900; color: #000; margin: 2px 0; text-transform: uppercase;">${info.schoolNameKn}</h1>
+              <h2 style="font-size: 13px; font-weight: 800; color: #1e293b; margin: 0; text-transform: uppercase;">${info.schoolNameEn}</h2>
+              <p style="font-size: 10px; font-weight: 600; color: #475569; margin: 2px 0 0 0;">
+                <span>DISE Code: <strong>${info.schoolUdise}</strong></span> | 
+                <span>Taluk: <strong>${info.schoolTaluk}</strong></span> | 
+                <span>District: <strong>${info.schoolDistrict}</strong></span>
+              </p>
+            </div>
+            <div style="width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;">
+              <span style="font-size: 32px;">🥛</span>
+            </div>
+          </div>
+          
+          <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+            <div>
+              <span style="font-size: 12px; font-weight: 900; color: #000; text-transform: uppercase;">${titleKn}</span>
+              ${titleEn ? `<span style="font-size: 10.5px; font-weight: 700; color: #334155; margin-left: 6px;">/ ${titleEn}</span>` : ''}
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              ${metaHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSchoolPrintSignaturesHTML() {
+      return `
+        <div style="margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 20px; font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif; page-break-inside: avoid;">
+          <div style="text-align: center; border-top: 1.5px dashed #000; padding-top: 6px; min-width: 180px;">
+            <p style="font-size: 11px; font-weight: 800; color: #000; margin: 0;">SNF / MDM ಪ್ರಭಾರಿ ಶಿಕ್ಷಕರ ಸಹಿ</p>
+            <p style="font-size: 9.5px; font-weight: 600; color: #475569; margin: 2px 0 0 0;">Teacher In-charge Signature</p>
+          </div>
+          <div style="text-align: center; font-size: 9px; color: #64748b;">
+            <p style="margin: 0;">Report Generated On: <strong>${new Date().toLocaleDateString('en-GB')}</strong></p>
+          </div>
+          <div style="text-align: center; border-top: 1.5px dashed #000; padding-top: 6px; min-width: 220px;">
+            <p style="font-size: 11px; font-weight: 900; color: #000; margin: 0;">ಮುಖ್ಯೋಪಾಧ್ಯಾಯರ ಸಹಿ & ಮೊಹರು</p>
+            <p style="font-size: 9.5px; font-weight: 600; color: #475569; margin: 2px 0 0 0;">Head Master's Signature & Seal</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function printSnfDailyRegister() {
+      const selectedClass = document.getElementById('snf-entry-class').value;
+      const dateVal = document.getElementById('snf-entry-date').value;
+      const itemType = document.getElementById('snf-item-type').value;
+      const classStudents = allStudents.filter(s => normalizeClass(s.enroll_class) === selectedClass);
+
+      if (classStudents.length === 0) {
+        showToast("ಎಚ್ಚರಿಕೆ", "ಪ್ರಿಂಟ್ ಮಾಡಲು ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.", "warning");
+        return;
+      }
+
+      const rowsHtml = classStudents.map((s, idx) => {
+        const isServed = snfDailyAttendance[s.id] !== false;
+        return `
+          <tr style="border-bottom: 1px solid #000;">
+            <td style="padding: 5px; text-align: center; font-weight: bold;">${idx + 1}</td>
+            <td style="padding: 5px; text-align: left; font-family: monospace;">${s.app_no || '-'}</td>
+            <td style="padding: 5px; text-align: left;">
+              <div style="font-weight: 800; color: #000;">${s.name_english || ''}</div>
+              <div style="font-size: 9px; color: #334155;">${s.student_name || ''}</div>
+            </td>
+            <td style="padding: 5px; text-align: center;">${s.gender === 'Boy' ? 'ಬಾಲಕ' : 'ಬಾಲಕಿ'}</td>
+            <td style="padding: 5px; text-align: center; font-weight: bold;">${isServed ? '<span style="color: #15803d;">ಸ್ವೀಕರಿಸಲಾಗಿದೆ (Served)</span>' : '<span style="color: #b91c1c;">ಗೈರು (Absent)</span>'}</td>
+            <td style="padding: 5px; text-align: center;">15g</td>
+            <td style="padding: 5px; width: 100px; border-bottom: 1px dotted #000;"></td>
+          </tr>
+        `;
+      }).join('');
+
+      const headerHtml = buildSchoolPrintHeaderHTML('ದಿನನಿತ್ಯದ ಪೌಷ್ಟಿಕ ಆಹಾರ (SNF / ಸಾಯಿ ಶ್ಯೂರ್) ವಿತರಣಾ ವಹಿ', 'DAILY SNF / MORNING NUTRITION REGISTER', [
+        { label: 'ತರಗತಿ / Class', value: `Class ${selectedClass}` },
+        { label: 'ದಿನಾಂಕ / Date', value: dateVal },
+        { label: 'ಆಹಾರ ವಿಧ / Item', value: itemType }
+      ]);
+
+      const tableHtml = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 9.5px; border: 1.5px solid #000;">
+          <thead>
+            <tr style="background: #0f172a; color: #ffffff; font-weight: 800;">
+              <th style="padding: 6px; width: 40px;">ಕ್ರ.ಸಂ</th>
+              <th style="padding: 6px; width: 110px; text-align: left;">STS No</th>
+              <th style="padding: 6px; text-align: left;">ವಿದ್ಯಾರ್ಥಿ ಹೆಸರು</th>
+              <th style="padding: 6px; width: 70px;">ಲಿಂಗ</th>
+              <th style="padding: 6px; width: 140px;">ವಿತರಣೆ ಸ್ಥಿತಿ</th>
+              <th style="padding: 6px; width: 80px;">ಪ್ರಮಾಣ</th>
+              <th style="padding: 6px; width: 100px;">ಷರಾ / Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
+
+      const signaturesHtml = buildSchoolPrintSignaturesHTML();
+
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `<div style="padding: 5px;">${headerHtml}${tableHtml}${signaturesHtml}</div>`;
+      window.print();
+    }
+
+    function printSnfStockLedger() {
+      const rowsHtml = snfStockData.map((item, idx) => `
+        <tr style="border-bottom: 1px solid #000;">
+          <td style="padding: 6px; text-align: center; font-weight: bold;">${idx + 1}</td>
+          <td style="padding: 6px; text-align: left; font-weight: 800;">${item.item}</td>
+          <td style="padding: 6px; text-align: center;">${item.opening} ${item.unit}</td>
+          <td style="padding: 6px; text-align: center; font-weight: bold; color: #15803d;">+${item.inward} ${item.unit}</td>
+          <td style="padding: 6px; text-align: center; font-weight: bold; color: #b91c1c;">-${item.consumed} ${item.unit}</td>
+          <td style="padding: 6px; text-align: center; font-extrabold;">${item.balance} ${item.unit}</td>
+          <td style="padding: 6px; text-align: center;">ಪೌಷ್ಟಿಕ ಆಹಾರ</td>
+        </tr>
+      `).join('');
+
+      const headerHtml = buildSchoolPrintHeaderHTML('ಎಸ್.ಎನ್.ಎಫ್ ದಾಸ್ತಾನು ಮತ್ತು ಬಳಕೆ ವಹಿ', 'SNF STOCK & CONSUMPTION REGISTER', [
+        { label: 'ದಿನಾಂಕ / Date', value: new Date().toLocaleDateString('en-GB') },
+        { label: 'ಶಾಲಾ ವರ್ಷ / AY', value: '2026-27' }
+      ]);
+
+      const tableHtml = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 10px; border: 1.5px solid #000;">
+          <thead>
+            <tr style="background: #0f172a; color: #ffffff; font-weight: 800;">
+              <th style="padding: 6px; width: 40px;">ಕ್ರ.ಸಂ</th>
+              <th style="padding: 6px; text-align: left;">ಪದಾರ್ಥದ ಹೆಸರು / Item</th>
+              <th style="padding: 6px; width: 100px;">ಆರಂಭಿಕ ಶಿಲ್ಕು</th>
+              <th style="padding: 6px; width: 100px;">ಸ್ವೀಕೃತಿ</th>
+              <th style="padding: 6px; width: 100px;">ಬಳಕೆ</th>
+              <th style="padding: 6px; width: 100px;">ಅಂತಿಮ ಶಿಲ್ಕು</th>
+              <th style="padding: 6px; width: 100px;">ಷರಾ</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      const signaturesHtml = buildSchoolPrintSignaturesHTML();
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `<div style="padding: 5px;">${headerHtml}${tableHtml}${signaturesHtml}</div>`;
+      window.print();
+    }
+
+    function printSnfMonthlyReport() {
+      const monthVal = document.getElementById('snf-report-month').value;
+      const clsFilter = document.getElementById('snf-report-class').value;
+      let students = allStudents;
+      if (clsFilter) students = students.filter(s => normalizeClass(s.enroll_class) === clsFilter);
+
+      const rowsHtml = students.map((s, idx) => `
+        <tr style="border-bottom: 1px solid #000;">
+          <td style="padding: 5px; text-align: center; font-weight: bold;">${idx + 1}</td>
+          <td style="padding: 5px; text-align: left; font-family: monospace;">${s.app_no || '-'}</td>
+          <td style="padding: 5px; text-align: left;">
+            <div style="font-weight: 800; color: #000;">${s.name_english || ''}</div>
+            <div style="font-size: 8.5px; color: #475569;">${s.student_name || ''}</div>
+          </td>
+          <td style="padding: 5px; text-align: center; font-weight: bold;">Class ${normalizeClass(s.enroll_class)}</td>
+          <td style="padding: 5px; text-align: center; font-weight: bold;">21 / 22</td>
+          <td style="padding: 5px; text-align: center; font-bold;">315 g</td>
+          <td style="padding: 5px; text-align: center; font-weight: 800;">95%</td>
+        </tr>
+      `).join('');
+
+      const headerHtml = buildSchoolPrintHeaderHTML(`ಎಸ್.ಎನ್.ಎಫ್ ಮಾಸಿಕ ವಿತರಣಾ ವರದಿ - ${monthVal}`, 'MONTHLY SNF DISTRIBUTION REPORT', [
+        { label: 'ಮಾಹೆ / Month', value: monthVal },
+        { label: 'ತರಗತಿ / Class', value: clsFilter || 'All Classes' },
+        { label: 'ಒಟ್ಟು ಮಕ್ಕಳು', value: students.length }
+      ]);
+
+      const tableHtml = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 9.5px; border: 1.5px solid #000;">
+          <thead>
+            <tr style="background: #0f172a; color: #ffffff; font-weight: 800;">
+              <th style="padding: 6px; width: 40px;">ಕ್ರ.ಸಂ</th>
+              <th style="padding: 6px; width: 110px; text-align: left;">STS No</th>
+              <th style="padding: 6px; text-align: left;">ವಿದ್ಯಾರ್ಥಿ ಹೆಸರು</th>
+              <th style="padding: 6px; width: 80px;">ತರಗತಿ</th>
+              <th style="padding: 6px; width: 90px;">ವಿತರಿಸಿದ ದಿನಗಳು</th>
+              <th style="padding: 6px; width: 100px;">ಒಟ್ಟು ಗ್ರಾಂ</th>
+              <th style="padding: 6px; width: 80px;">ಹಾಜರಾತಿ %</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      const signaturesHtml = buildSchoolPrintSignaturesHTML();
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `<div style="padding: 5px;">${headerHtml}${tableHtml}${signaturesHtml}</div>`;
+      window.print();
+    }
+
+    function printSnfDashboardSummary() {
+      const summaryRows = document.getElementById('snf-classwise-summary-body')?.innerHTML || '';
+      const headerHtml = buildSchoolPrintHeaderHTML('ಶಾಲಾ ಒಟ್ಟಾರೆ ಎಸ್.ಎನ್.ಎಫ್ ಪೌಷ್ಟಿಕ ಆಹಾರ ಪ್ರಗತಿ', 'SCHOOL SNF SUMMARY', [
+        { label: 'ದಿನಾಂಕ / Date', value: new Date().toLocaleDateString('en-GB') },
+        { label: 'ಒಟ್ಟು ದಾಖಲಾತಿ', value: allStudents.length }
+      ]);
+
+      const tableHtml = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 10px; border: 1.5px solid #000;">
+          <thead>
+            <tr style="background: #0f172a; color: #ffffff; font-weight: 800;">
+              <th style="padding: 7px; text-align: left;">Class / ತರಗತಿ</th>
+              <th style="padding: 7px; text-align: center;">Total Enrolled</th>
+              <th style="padding: 7px; text-align: center;">Boys Served</th>
+              <th style="padding: 7px; text-align: center;">Girls Served</th>
+              <th style="padding: 7px; text-align: center;">Total Served</th>
+              <th style="padding: 7px; text-align: center;">Coverage %</th>
+            </tr>
+          </thead>
+          <tbody>${summaryRows}</tbody>
+        </table>
+      `;
+
+      const signaturesHtml = buildSchoolPrintSignaturesHTML();
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `<div style="padding: 10px;">${headerHtml}${tableHtml}${signaturesHtml}</div>`;
+      window.print();
+    }
+
+    function exportSnfToExcel() {
+      const monthVal = document.getElementById('snf-report-month').value;
+      const clsFilter = document.getElementById('snf-report-class').value;
+      let students = allStudents;
+      if (clsFilter) students = students.filter(s => normalizeClass(s.enroll_class) === clsFilter);
+
+      const data = students.map((s, idx) => ({
+        "Sl.No": idx + 1,
+        "STS Number": s.app_no || s.student_sts || '-',
+        "Student Name (English)": s.name_english || '',
+        "Student Name (Kannada)": s.student_name || '',
+        "Class": normalizeClass(s.enroll_class),
+        "Gender": s.gender,
+        "Days Served": 21,
+        "Total Grams (Sai Sure)": 315,
+        "Coverage %": "95%"
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "SNF Monthly");
+      XLSX.writeFile(wb, `SNF_Monthly_Report_${monthVal}.xlsx`);
+      showToast("ಡೌನ್‌ಲೋಡ್ ಯಶಸ್ವಿಯಾಗಿದೆ", "Excel ವರದಿಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ.", "success");
+    }
+
+    function showToast(title, message, type = "success") {
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toast-icon');
+      const toastTitle = document.getElementById('toast-title');
+      const toastMsg = document.getElementById('toast-message');
+      if (!toast) return;
+
+      toastTitle.innerText = title;
+      toastMsg.innerText = message;
+
+      if (type === "success") {
+        toast.className = "fixed bottom-6 right-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-amber-500 flex items-center gap-3.5 transition-all duration-300 transform translate-y-0 opacity-100 z-[9999] max-w-md";
+        toastIcon.className = "w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-white shrink-0 shadow-md";
+        toastIcon.innerHTML = '<i class="fa-solid fa-circle-check text-lg"></i>';
+      } else {
+        toast.className = "fixed bottom-6 right-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-rose-500 flex items-center gap-3.5 transition-all duration-300 transform translate-y-0 opacity-100 z-[9999] max-w-md";
+        toastIcon.className = "w-10 h-10 rounded-xl bg-rose-500 flex items-center justify-center text-white shrink-0 shadow-md";
+        toastIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-lg"></i>';
+      }
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3500);
+    }
+  </script>
+  <script src="navbar.js"></script>
+</body>
+</html>

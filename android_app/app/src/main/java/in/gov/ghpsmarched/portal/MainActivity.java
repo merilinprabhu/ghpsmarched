@@ -4,14 +4,19 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -63,6 +68,7 @@ public class MainActivity extends AppCompatActivity {
         webSettings.setBuiltInZoomControls(true);
         webSettings.setDisplayZoomControls(false);
         webSettings.setSupportZoom(true);
+        webSettings.setJavaScriptCanOpenWindowsAutomatically(true);
         webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         webSettings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
@@ -70,6 +76,10 @@ public class MainActivity extends AppCompatActivity {
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
         cookieManager.setAcceptThirdPartyCookies(webView, true);
+
+        // Register Android Print Bridge Javascript Interface
+        webView.addJavascriptInterface(new WebAppInterface(this, webView), "AndroidPrint");
+        webView.addJavascriptInterface(new WebAppInterface(this, webView), "Android");
 
         // WebChromeClient for File Uploads & Progress
         webView.setWebChromeClient(new WebChromeClient() {
@@ -200,6 +210,50 @@ public class MainActivity extends AppCompatActivity {
             webView.goBack();
         } else {
             super.onBackPressed();
+        }
+    }
+
+    /**
+     * JavaScript Interface Bridge to enable Native Android Printing
+     */
+    public class WebAppInterface {
+        private final Activity mActivity;
+        private final WebView mWebView;
+
+        public WebAppInterface(Activity activity, WebView webView) {
+            this.mActivity = activity;
+            this.mWebView = webView;
+        }
+
+        @JavascriptInterface
+        public void printPage() {
+            printDocument(null);
+        }
+
+        @JavascriptInterface
+        public void print() {
+            printDocument(null);
+        }
+
+        @JavascriptInterface
+        public void printDocument(final String documentName) {
+            mActivity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        PrintManager printManager = (PrintManager) mActivity.getSystemService(Context.PRINT_SERVICE);
+                        String jobName = (documentName != null && !documentName.trim().isEmpty())
+                                ? documentName.trim()
+                                : "GHPS_Marched_Report_" + System.currentTimeMillis();
+                        PrintDocumentAdapter printAdapter = mWebView.createPrintDocumentAdapter(jobName);
+                        if (printManager != null) {
+                            printManager.print(jobName, printAdapter, new PrintAttributes.Builder().build());
+                        }
+                    } catch (Exception e) {
+                        Toast.makeText(mActivity, "ಮುದ್ರಣ ದೋಷ (Print Error): " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
         }
     }
 }

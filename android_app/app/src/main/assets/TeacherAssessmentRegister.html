@@ -1065,7 +1065,6 @@
       });
 
       localStorage.setItem(`teachers_list_${currentSchoolId}`, JSON.stringify(teachersList));
-      localStorage.setItem('teachers_list', JSON.stringify(teachersList));
 
       // Sync active teacher if present in the loaded teachers table
       if (activeTeacher) {
@@ -3063,10 +3062,10 @@
       localStorage.setItem(`teachers_list_${currentSchoolId}`, JSON.stringify(teachersList));
       localStorage.setItem(`active_teacher_session_${currentSchoolId}`, JSON.stringify(activeTeacher));
 
-      // Sync with global teacher_allotments key (Admin format)
+      // Sync with school-scoped teacher_allotments key (Admin format)
       let dbAllotments = {};
       try {
-        dbAllotments = JSON.parse(localStorage.getItem(`teacher_allotments_${currentSchoolId}`) || localStorage.getItem('teacher_allotments') || '{}');
+        dbAllotments = JSON.parse(localStorage.getItem(`teacher_allotments_${currentSchoolId}`) || '{}');
       } catch(e) {}
 
       const tKeyId = activeTeacher.id || activeTeacher.teacher_id;
@@ -3085,7 +3084,6 @@
       if (tKeyPhone) dbAllotments[tKeyPhone] = record;
 
       localStorage.setItem(`teacher_allotments_${currentSchoolId}`, JSON.stringify(dbAllotments));
-      localStorage.setItem('teacher_allotments', JSON.stringify(dbAllotments));
 
       if (supabaseClient) {
         try {
