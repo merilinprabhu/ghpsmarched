@@ -61,15 +61,33 @@ window.PORTAL_BUILD_DATE = window.getFormattedPageLastModified();
 
 // =========================================================================
 // UNIVERSAL SMART ANDROID & DESKTOP PRINT DISPATCHER
-// Seamlessly routes window.print() to Android Studio WebView PrintManager
+// Seamlessly routes window.print() and window.open() to Android PrintManager
 // =========================================================================
 if (typeof window._nativeBrowserPrint === 'undefined') {
-  window._nativeBrowserPrint = window.print.bind(window);
+  window._nativeBrowserPrint = window.print ? window.print.bind(window) : function() {};
 
   window.print = function() {
     console.log("Universal Print Triggered...");
 
-    // 1. Android Studio Javascript Interface: AndroidPrint.printPage()
+    // 1. Android Studio Javascript Interface: Android.printDocument() or AndroidPrint.printDocument()
+    if (window.Android && typeof window.Android.printDocument === 'function') {
+      try {
+        window.Android.printDocument('GHPS_School_Document');
+        return;
+      } catch (e) {
+        console.warn("Android.printDocument() failed:", e);
+      }
+    }
+    if (window.AndroidPrint && typeof window.AndroidPrint.printDocument === 'function') {
+      try {
+        window.AndroidPrint.printDocument('GHPS_School_Document');
+        return;
+      } catch (e) {
+        console.warn("AndroidPrint.printDocument() failed:", e);
+      }
+    }
+
+    // 2. Android Studio Javascript Interface: AndroidPrint.printPage() / print()
     if (window.AndroidPrint && typeof window.AndroidPrint.printPage === 'function') {
       try {
         window.AndroidPrint.printPage();
@@ -78,8 +96,6 @@ if (typeof window._nativeBrowserPrint === 'undefined') {
         console.warn("AndroidPrint.printPage() failed, falling back:", e);
       }
     }
-
-    // 2. Alternate Android Studio interfaces: Android.print(), android.print()
     if (window.Android && typeof window.Android.print === 'function') {
       try {
         window.Android.print();
@@ -103,6 +119,56 @@ if (typeof window._nativeBrowserPrint === 'undefined') {
     } catch (err) {
       console.error("Native print call error:", err);
     }
+  };
+
+  // Safe window.open Polyfill for Android WebView (Prevents null pointer crashes on print reports)
+  const _sysWindowOpen = window.open ? window.open.bind(window) : null;
+  window.open = function(url, target, features) {
+    let win = null;
+    if (_sysWindowOpen) {
+      try {
+        win = _sysWindowOpen(url, target, features);
+      } catch (e) {
+        console.warn("Standard window.open error:", e);
+      }
+    }
+
+    // If WebView returns null for window.open('', '_blank'), provide a virtual document interface
+    if (!win && (!url || url === '' || url === 'about:blank')) {
+      let printFrame = document.getElementById('_virtualPrintFrame');
+      if (!printFrame) {
+        printFrame = document.createElement('iframe');
+        printFrame.id = '_virtualPrintFrame';
+        printFrame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:none;visibility:hidden;z-index:-1;';
+        document.body.appendChild(printFrame);
+      }
+      const frameDoc = printFrame.contentWindow.document;
+      frameDoc.open();
+      return {
+        document: frameDoc,
+        focus: function() {},
+        close: function() {
+          try { frameDoc.close(); } catch(e) {}
+          setTimeout(() => {
+            try {
+              printFrame.contentWindow.focus();
+              printFrame.contentWindow.print();
+            } catch (err) {
+              window.print();
+            }
+          }, 350);
+        },
+        print: function() {
+          try {
+            printFrame.contentWindow.focus();
+            printFrame.contentWindow.print();
+          } catch (err) {
+            window.print();
+          }
+        }
+      };
+    }
+    return win;
   };
 }
 
@@ -568,6 +634,48 @@ if (typeof window !== 'undefined') {
       box-shadow: none !important;
       text-shadow: none !important;
       border-color: #e9edef !important;
+    }
+
+    /* Native Android Mobile App Bar & Touch UX */
+    @media (max-width: 1023px) {
+      body {
+        padding-bottom: 74px !important;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      .android-bottom-nav-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 8px;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #64748b;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        text-decoration: none;
+        user-select: none;
+        min-width: 60px;
+      }
+      .android-bottom-nav-btn i {
+        font-size: 16px;
+        margin-bottom: 2px;
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .android-bottom-nav-btn.active {
+        color: #4f46e5 !important;
+      }
+      .android-bottom-nav-btn.active i {
+        transform: scale(1.18);
+        color: #4f46e5 !important;
+      }
+      .android-bottom-nav-btn:active {
+        transform: scale(0.92);
+      }
+      .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+      }
     }
   `;
   document.head.appendChild(styleEl);
@@ -1334,7 +1442,65 @@ if (typeof window !== 'undefined') {
     initSessionAndUser();
     injectLanguageToggle();
     applyLanguagePreference();
+    renderAndroidBottomNav();
   }
+
+  function renderAndroidBottomNav() {
+    if (document.getElementById('androidBottomNav')) return;
+    const page = window.getCurrentPageName();
+
+    const isHome = page === 'dashboard.html' || page === 'index.html';
+    const isStudents = page === 'StudentList.html' || page === 'NewAdmission.html' || page === 'NewAdmissionList.html' || page === 'StudentUpdate.html' || page === 'ApaarModule.html';
+    const isAttendance = page === 'Attendance.html';
+    const isIncentives = page === 'ShoeTracker.html' || page === 'incentives.html' || page === 'EggBananaDistribution.html' || page === 'TextbookDistribution.html' || page === 'UniformDistribution.html';
+
+    const nav = document.createElement('nav');
+    nav.id = 'androidBottomNav';
+    nav.className = 'no-print fixed bottom-0 left-0 right-0 z-[1100] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 shadow-[0_-4px_25px_rgba(0,0,0,0.08)] flex items-center justify-around px-2 py-1.5 md:hidden transition-transform duration-300';
+    nav.style.paddingBottom = 'max(8px, env(safe-area-inset-bottom))';
+
+    nav.innerHTML = `
+      <a href="dashboard.html" class="android-bottom-nav-btn ${isHome ? 'active' : ''}">
+        <i class="fa-solid fa-house"></i>
+        <span>ಮುಖಪುಟ</span>
+      </a>
+      <a href="StudentList.html" class="android-bottom-nav-btn ${isStudents ? 'active' : ''}">
+        <i class="fa-solid fa-user-graduate"></i>
+        <span>ವಿದ್ಯಾರ್ಥಿ</span>
+      </a>
+      <a href="Attendance.html" class="android-bottom-nav-btn ${isAttendance ? 'active' : ''}">
+        <i class="fa-solid fa-clipboard-user"></i>
+        <span>ಹಾಜರಾತಿ</span>
+      </a>
+      <a href="ShoeTracker.html" class="android-bottom-nav-btn ${isIncentives ? 'active' : ''}">
+        <i class="fa-solid fa-shoe-prints"></i>
+        <span>ಶೂ & ಸಾಕ್ಸ್</span>
+      </a>
+      <button type="button" onclick="window.toggleMobileMenuDrawer()" class="android-bottom-nav-btn border-0 bg-transparent">
+        <i class="fa-solid fa-grid-2"></i>
+        <span>ಮೆನು (All)</span>
+      </button>
+    `;
+
+    document.body.appendChild(nav);
+  }
+
+  window.toggleMobileMenuDrawer = function() {
+    const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    if (mobileMenuPanel) {
+      mobileMenuPanel.classList.toggle('hidden');
+      if (!mobileMenuPanel.classList.contains('hidden')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (mobileMenuBtn) {
+        const icon = mobileMenuBtn.querySelector('i');
+        if (icon) {
+          icon.className = mobileMenuPanel.classList.contains('hidden') ? 'fa-solid fa-bars text-lg' : 'fa-solid fa-xmark text-lg';
+        }
+      }
+    }
+  };
 
   let navHoverCollapseTimer = null;
 

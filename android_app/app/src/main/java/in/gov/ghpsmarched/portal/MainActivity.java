@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Message;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
@@ -65,10 +66,11 @@ public class MainActivity extends AppCompatActivity {
         webSettings.setAllowContentAccess(true);
         webSettings.setLoadWithOverviewMode(true);
         webSettings.setUseWideViewPort(true);
-        webSettings.setBuiltInZoomControls(true);
+        webSettings.setBuiltInZoomControls(false);
         webSettings.setDisplayZoomControls(false);
-        webSettings.setSupportZoom(true);
+        webSettings.setSupportZoom(false);
         webSettings.setJavaScriptCanOpenWindowsAutomatically(true);
+        webSettings.setSupportMultipleWindows(true);
         webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         webSettings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
@@ -81,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
         webView.addJavascriptInterface(new WebAppInterface(this, webView), "AndroidPrint");
         webView.addJavascriptInterface(new WebAppInterface(this, webView), "Android");
 
-        // WebChromeClient for File Uploads & Progress
+        // WebChromeClient for File Uploads, Progress, and Multiple Windows (Printing)
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
@@ -113,9 +115,45 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return true;
             }
+
+            // Handle window.open() for direct system printing of reports & certificates
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                WebView printWebView = new WebView(MainActivity.this);
+                WebSettings pSettings = printWebView.getSettings();
+                pSettings.setJavaScriptEnabled(true);
+                pSettings.setDomStorageEnabled(true);
+                pSettings.setDatabaseEnabled(true);
+
+                printWebView.setWebViewClient(new WebViewClient() {
+                    private boolean printTriggered = false;
+
+                    @Override
+                    public void onPageFinished(WebView v, String url) {
+                        if (!printTriggered) {
+                            printTriggered = true;
+                            try {
+                                PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                                if (printManager != null) {
+                                    String jobName = "GHPS_Report_" + System.currentTimeMillis();
+                                    PrintDocumentAdapter printAdapter = v.createPrintDocumentAdapter(jobName);
+                                    printManager.print(jobName, printAdapter, new PrintAttributes.Builder().build());
+                                }
+                            } catch (Exception e) {
+                                Toast.makeText(MainActivity.this, "Print error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    }
+                });
+
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(printWebView);
+                resultMsg.sendToTarget();
+                return true;
+            }
         });
 
-        // WebViewClient for Navigation and Custom URL schemes
+        // WebViewClient for Navigation, Custom URL schemes, and Universal Print Injection
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -132,6 +170,20 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
                 return false;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // Inject native Android app flag and universal window.print bridge
+                view.evaluateJavascript(
+                    "(function() { " +
+                    "  window.isAndroidNativeApp = true; " +
+                    "  document.documentElement.classList.add('android-native-app'); " +
+                    "  if (window.Android && typeof window.Android.printDocument === 'function') { " +
+                    "    window.print = function() { window.Android.printDocument('GHPS_Print_Report'); }; " +
+                    "  } " +
+                    "})();", null);
             }
 
             @Override
@@ -163,9 +215,10 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Pull to Refresh
+        // Pull to Refresh (Only triggers when scrolled to very top of page)
         swipeRefreshLayout.setOnRefreshListener(() -> webView.reload());
         swipeRefreshLayout.setColorSchemeResources(R.color.primary, R.color.accent);
+        swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
 
         // Load the Portal URL configured in strings.xml
         String portalUrl = getString(R.string.web_portal_url);
