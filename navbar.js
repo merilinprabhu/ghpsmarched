@@ -16,6 +16,7 @@ window.PAGE_VERSION_REGISTRY = {
   'dashboard.html': '2.5.1',
   'index.html': '2.5.0',
   'certificates.html': '2.5.0',
+  'Letters.html': '1.0.0',
   'StsCompare.html': '2.5.0',
   'Settings.html': '2.5.1',
   'default': '2.6.0'
@@ -771,6 +772,17 @@ if (typeof window !== 'undefined') {
         { name: "Finance Dashboard / ಡ್ಯಾಶ್‌ಬೋರ್ಡ್", href: "Finance.html?tab=dashboard" },
         { name: "Fee Collection / ಶುಲ್ಕ ಸಂಗ್ರಹಣೆ", href: "Finance.html?tab=collection" },
         { name: "Fee Settings / ಶುಲ್ಕ ಸೆಟ್ಟಿಂಗ್ಸ್", href: "Finance.html?tab=settings" }
+      ]
+    },
+    {
+      name: "Letters / ???????",
+      icon: "fa-envelope-open-text",
+      color: "text-indigo-400",
+      items: [
+        { name: "Write Letter / ??? ????", href: "Letters.html?tab=write" },
+        { name: "Saved Letters / ????? ???", href: "Letters.html?tab=archive" },
+        { name: "Address Book / ????? ??????", href: "Letters.html?tab=contacts" },
+        { name: "Templates / ????? ???????", href: "Letters.html?tab=templates" }
       ]
     },
     {
@@ -1576,9 +1588,9 @@ if (typeof window !== 'undefined') {
           localStorage.setItem('school_id', profile.school_id);
         }
         const cachedRole = localStorage.getItem('user_role');
-        const userEmail = (user.email || '').toLowerCase();
-        const isDevRole = (profile && profile.role && profile.role.toLowerCase() === 'developer') ||
-                          userEmail.includes('developer') || userEmail.includes('merilin');
+
+        const isDevRole = Boolean(profile && profile.role && profile.role.toLowerCase() === 'developer');
+
         const effectiveRole = isDevRole ? 'developer' : (profile?.role || cachedRole || 'Teacher');
 
         if (effectiveRole !== cachedRole) {

@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="version" content="1.2.0">
+  <title>Official Letters &amp; Outward Register / ಪತ್ರಗಳು &amp; ಜಾವಕ್ ವಹಿ</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="https://gsayvnnnfrrkwdfwocbu.supabase.co/storage/v1/object/public/school-logo/Gemini_Generated_Image_pjk3eppjk3eppjk3.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="supabase.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif;
+    }
+    .kn-doc {
+      font-family: 'Noto Sans Kannada', 'Plus Jakarta Sans', sans-serif;
+      color: #111827;
+      line-height: 1.7;
+    }
+    /* Interactive A4 Letter Canvas */
+    .a4-canvas {
+      width: 100%;
+      max-width: 215mm;
+      min-height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 22px 55px -18px rgba(15, 23, 42, 0.28);
+      padding: 14mm 16mm;
+      margin: 0 auto;
+      position: relative;
+      box-sizing: border-box;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+    }
+    .letter-block {
+      position: relative;
+      border: 1px dashed transparent;
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin: 0 -8px 6px -8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .letter-block:hover,
+    .letter-block:focus-within {
+      border-color: #a5b4fc;
+      background-color: rgba(238, 242, 255, 0.25);
+    }
+    /* Non-overlapping compact action strip sitting cleanly ABOVE each block content */
+    .block-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-bottom: 4px;
+      opacity: 0.72;
+      transition: opacity 0.15s ease;
+    }
+    .letter-block:hover .block-toolbar,
+    .letter-block:focus-within .block-toolbar,
+    .block-toolbar.always-bright {
+      opacity: 1;
+    }
+    .block-tag {
+      margin-right: auto;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid;
+      cursor: pointer;
+      transition: all 0.12s;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .tb-save {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #6ee7b7;
+    }
+    .tb-save:hover { background: #10b981; color: #fff; border-color: #10b981; }
+    .tb-add {
+      background: #eef2ff;
+      color: #4338ca;
+      border-color: #c7d2fe;
+    }
+    .tb-add:hover { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .tb-del {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+    .tb-del:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .tb-neutral {
+      background: #f8fafc;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+    .tb-neutral:hover { background: #e2e8f0; }
+
+    .inline-input {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 2px 6px;
+      width: 100%;
+      color: #111827;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .inline-input:hover {
+      background: rgba(241, 245, 249, 0.85);
+      border-color: #cbd5e1;
+    }
+    .inline-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.12);
+    }
+    .inline-dd {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #3730a3;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 6px;
+      padding: 2px 6px;
+      cursor: pointer;
+      max-width: 210px;
+    }
+    .inline-dd:focus { outline: none; border-color: #4f46e5; }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0;
+      font-size: 13px;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid #1f2937;
+      padding: 5px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .doc-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+    }
+    .tab-btn-active {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -8px rgba(79, 70, 229, 0.6);
+    }
+    .blank-top-spacer {
+      height: 36mm;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .part-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .part-chip-on { background: #eef2ff; color: #3730a3; border-color: #a5b4fc; }
+    .part-chip-off { background: #f8fafc; color: #64748b; border-color: #cbd5e1; }
+    .part-chip-off:hover { background: #e0e7ff; color: #3730a3; border-color: #818cf8; }
+
+    #printOnlySheet, #registerPrintArea { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm 14mm; }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      #navbar-container, #mainWorkspace, #lettersToast, #saveTemplateModal, #saveSnippetModal, .no-print {
+        display: none !important;
+      }
+      body[data-print-mode="letter"] #printOnlySheet {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      body[data-print-mode="register"] #registerPrintArea {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body data-print-mode="letter" class="bg-gradient-to-br from-slate-100 via-indigo-50/40 to-amber-50/30 min-h-screen text-slate-800">
+  <div id="navbar-container" class="no-print"></div>
+  <div id="lettersToast" class="fixed bottom-5 right-5 z-[9999] hidden max-w-sm rounded-2xl px-4 py-3 shadow-2xl border text-xs font-bold flex items-center gap-2.5 transition-all no-print"></div>
+
+  <main id="mainWorkspace" class="max-w-[1280px] mx-auto px-3 sm:px-6 pt-20 pb-14">
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <i class="fa-solid fa-envelope-open-text"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">Official Letters &amp; Outward Register</h1>
+          <p class="text-[11px] font-semibold text-indigo-700">ಪ್ರತಿ ಭಾಗವನ್ನೂ ಪ್ರತ್ಯೇಕವಾಗಿ Save, Add, Select &amp; Remove ಮಾಡಬಹುದು</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="syncModeBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+          <i class="fa-solid fa-hard-drive"></i> Local Mode
+        </span>
+        <span id="draftSavedIndicator" class="text-[11px] font-semibold text-emerald-700"></span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-5 bg-white/85 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+      <button type="button" id="tabBtn-write" onclick="switchTab('write')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition tab-btn-active">
+        <i class="fa-solid fa-pen-nib"></i> <span>Write Letter / ಬರೆಯಿರಿ</span>
+      </button>
+      <button type="button" id="tabBtn-archive" onclick="switchTab('archive')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <i class="fa-solid fa-box-archive"></i> <span>Saved / ಜಾವಕ್ ವಹಿ</span>
+        <span id="archiveCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] bg-indigo-100 text-indigo-700">0</span>
+      </button>
+      <button type="button" id="tabBtn-contacts" onclick="switchTab('contacts')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <i class="fa-solid fa-address-book"></i> <span>Address Book / ವಿಳಾಸಗಳು</span>
+      </button>
+      <button type="button" id="tabBtn-templates" onclick="switchTab('templates')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <i class="fa-solid fa-layer-group"></i> <span>Templates &amp; Saved Parts</span>
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: DIRECT INTERACTIVE A4 CANVAS ==================== -->
+    <section id="tabPanel-write" class="space-y-4">
+      <!-- Top Control Strip -->
+      <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+            <select id="templateSelector" onchange="applySelectedTemplate(this.value)" class="flex-1 min-w-[220px] max-w-md px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/60 text-xs font-bold text-indigo-950 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="">-- Select Ready Letter Model / ಮಾದರಿ ಪತ್ರ --</option>
+            </select>
+            <select id="letterCategory" onchange="onCategoryChange()" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+              <option value="official">Official / ಕಚೇರಿ</option>
+              <option value="leave">Leave / ರಜೆ</option>
+              <option value="relieving">Relieving / ಬಿಡುಗಡೆ</option>
+              <option value="joining">Joining / ಹಾಜರಾತಿ</option>
+              <option value="certificate">Certificate / ಪ್ರಮಾಣ</option>
+              <option value="notice">Notice / ಪ್ರಕಟಣೆ</option>
+              <option value="other">Other / ಇತರೆ</option>
+            </select>
+            <select id="letterStatus" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+              <option value="draft">Draft / ಕರಡು</option>
+              <option value="prepared" selected>Prepared / ಸಿದ್ಧ</option>
+              <option value="issued">Issued / ನೀಡಿದೆ</option>
+            </select>
+            <span id="editingBadge" class="hidden text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Editing Saved</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="resetEditorForNewLetter()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              <i class="fa-solid fa-file-circle-plus mr-1"></i> New
+            </button>
+            <button type="button" onclick="openSaveTemplateModal()" class="px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold transition">
+              <i class="fa-solid fa-bookmark mr-1"></i> Save Full Model
+            </button>
+            <button type="button" onclick="saveCurrentLetter(false)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> Save Letter
+            </button>
+            <button type="button" onclick="saveCurrentLetter(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+              <i class="fa-solid fa-print mr-1"></i> Save &amp; Print
+            </button>
+            <button type="button" onclick="printLetterOnly()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold shadow-sm transition" title="Print">
+              <i class="fa-solid fa-print"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Add / Remove Letter Parts Bar -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">
+            <i class="fa-solid fa-puzzle-piece mr-1"></i> Parts (Add / Remove):
+          </span>
+          <span id="partChipsContainer" class="flex flex-wrap gap-1.5"></span>
+        </div>
+
+        <!-- LEAVE CALCULATOR WITH HALF-DAY (FORENOON / AFTERNOON) SUPPORT! -->
+        <div id="leaveHelperBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-extrabold text-amber-900"><i class="fa-solid fa-calendar-days mr-1"></i> ರಜಾ ಗಣಕ (Full / Half Day):</span>
+            <select id="leaveDurationMode" onchange="onLeaveDurationModeChange()" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-bold text-amber-950">
+              <option value="full">Full Day(s) / ಪೂರ್ಣ ದಿನ</option>
+              <option value="half_fn">Half Day (FN) / ಅರ್ಧ ದಿನ ಪೂರ್ವಾಹ್ನ</option>
+              <option value="half_an">Half Day (AN) / ಅರ್ಧ ದಿನ ಅಪರಾಹ್ನ</option>
+            </select>
+            <input type="date" id="leaveFromDate" onchange="onLeaveFromDateChange()" class="px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs">
+            <span id="leaveRangeArrow" class="text-xs font-bold text-amber-800">→</span>
+            <input type="date" id="leaveToDate" class="px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs">
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="leaveTypeSelect" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold">
+              <option value="ಸಾಂದರ್ಭಿಕ ರಜೆ (CL)">ಸಾಂದರ್ಭಿಕ ರಜೆ (CL)</option>
+              <option value="ನಿರ್ಬಂಧಿತ ರಜೆ (RH)">ನಿರ್ಬಂಧಿತ ರಜೆ (RH)</option>
+              <option value="ಗಳಿಕೆ ರಜೆ (EL)">ಗಳಿಕೆ ರಜೆ (EL)</option>
+              <option value="ವೈದ್ಯಕೀಯ ರಜೆ (ML)">ವೈದ್ಯಕೀಯ ರಜೆ (ML)</option>
+              <option value="ವಿಶೇಷ ರಜೆ (SL)">ವಿಶೇಷ ರಜೆ (SL)</option>
+            </select>
+            <select id="leaveReasonPreset" onchange="if(this.value){document.getElementById('leaveReasonInput').value=this.value; this.value='';}" class="px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-900">
+              <option value="">▾ Common Reason</option>
+              <option value="ವೈಯಕ್ತಿಕ ಕಾರಣ">ವೈಯಕ್ತಿಕ ಕಾರಣ</option>
+              <option value="ಅನಾರೋಗ್ಯದ ಕಾರಣ">ಅನಾರೋಗ್ಯದ ಕಾರಣ</option>
+              <option value="ತುರ್ತು ಕುಟುಂಬ ಕಾರ್ಯ">ತುರ್ತು ಕುಟುಂಬ ಕಾರ್ಯ</option>
+              <option value="ವೈದ್ಯಕೀಯ ತಪಾಸಣೆ">ವೈದ್ಯಕೀಯ ತಪಾಸಣೆ</option>
+              <option value="ಹಬ್ಬದ ನಿಮಿತ್ತ">ಹಬ್ಬದ ನಿಮಿತ್ತ</option>
+              <option value="ಪರೀಕ್ಷೆಯ ನಿಮಿತ್ತ">ಪರೀಕ್ಷೆಯ ನಿಮಿತ್ತ</option>
+            </select>
+            <input type="text" id="leaveReasonInput" value="ವೈಯಕ್ತಿಕ ಕಾರಣ" placeholder="ಕಾರಣ ನಮೂದಿಸಿ..." spellcheck="false" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs">
+            <button type="button" onclick="applyLeaveDatesToLetter()" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-sm transition">
+              <i class="fa-solid fa-magic mr-1"></i> Apply to Letter
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== THE INTERACTIVE A4 SHEET ==================== -->
+      <div id="a4Canvas" class="a4-canvas kn-doc">
+
+        <!-- 1. HEADER / LETTERHEAD -->
+        <div id="blk-header" class="letter-block">
+          <div class="block-toolbar no-print">
+            <span class="block-tag">Header / ಲೆಟರ್‌ಹೆಡ್</span>
+            <select id="dd-header" onchange="applySnippet('header', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('header')" class="tb-btn tb-save" title="Save this Header"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button type="button" onclick="deleteSelectedSnippet('header')" class="tb-btn tb-del" title="Delete a saved Header"><i class="fa-solid fa-trash-can"></i></button>
+            <label class="tb-btn tb-neutral">
+              <input type="checkbox" id="blankMarginToggle" onchange="onBlankMarginToggle()" class="rounded text-indigo-600"> Blank Top
+            </label>
+            <button type="button" onclick="togglePart('header', false)" class="tb-btn tb-del" title="Remove Header from letter"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div id="headerVisualContent" class="pb-3 mb-1 border-b-2 border-slate-900">
+            <div class="flex items-center justify-center gap-4 text-center">
+              <img id="canvasSchoolLogo" src="https://gsayvnnnfrrkwdfwocbu.supabase.co/storage/v1/object/public/school-logo/Gemini_Generated_Image_pjk3eppjk3eppjk3.png" alt="Logo" class="w-16 h-16 object-contain flex-shrink-0">
+              <div class="flex-1 max-w-[500px]">
+                <input type="text" id="headerTopLine" spellcheck="false" oninput="syncPrintSheet()" value="ಕರ್ನಾಟಕ ಸರಕಾರ" class="inline-input text-center text-sm font-bold text-slate-900">
+                <input type="text" id="headerSchoolName" spellcheck="false" oninput="syncPrintSheet()" value="ಕುವೆಂಪು ಮಾದರಿ ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್" class="inline-input text-center text-lg font-extrabold text-slate-950 leading-snug">
+                <input type="text" id="headerSubLine" spellcheck="false" oninput="syncPrintSheet()" value="ತಾ||ಜಿ|| ರಾಯಚೂರು" class="inline-input text-center text-xs font-semibold text-slate-700">
+              </div>
+            </div>
+          </div>
+          <div id="headerBlankSpacer" class="hidden blank-top-spacer">ಮೇಲ್ಭಾಗದಲ್ಲಿ ಖಾಲಿ ಜಾಗ (Pre-printed Letterhead ಪೇಪರ್‌ಗಾಗಿ 36mm)</div>
+        </div>
+
+        <!-- 2. LETTER NO & DATE -->
+        <div id="blk-meta" class="letter-block">
+          <div class="block-toolbar no-print">
+            <span class="block-tag">ಸಂಖ್ಯೆ &amp; ದಿನಾಂಕ</span>
+            <select id="dd-prefix" onchange="applySnippet('prefix', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('prefix')" class="tb-btn tb-save" title="Save Letter No. Prefix"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button type="button" onclick="generateNextLetterNo()" class="tb-btn tb-add"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto No.</button>
+            <button type="button" onclick="togglePart('meta', false)" class="tb-btn tb-del" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="flex flex-wrap justify-between items-center gap-3 text-[13px] font-semibold">
+            <div class="flex items-center gap-1 min-w-[260px]">
+              <span class="whitespace-nowrap">ಸಂಖ್ಯೆ:-</span>
+              <input type="text" id="letterNo" spellcheck="false" oninput="syncPrintSheet()" placeholder="ಸ.ಹಿ.ಪ್ರಾ./001/2026-27" class="inline-input font-mono text-[13px] w-60">
+              <input type="text" id="academicYear" oninput="syncPrintSheet()" value="2026-27" class="hidden">
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="whitespace-nowrap">ದಿನಾಂಕ:-</span>
+              <input type="date" id="letterDate" onchange="syncPrintSheet()" class="inline-input text-[13px] w-40">
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. DOCUMENT HEADING -->
+        <div id="blk-heading" class="letter-block">
+          <div class="block-toolbar no-print">
+            <span class="block-tag">Heading / ಶೀರ್ಷಿಕೆ</span>
+            <select id="dd-heading" onchange="applySnippet('heading', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('heading')" class="tb-btn tb-save"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button type="button" onclick="deleteSelectedSnippet('heading')" class="tb-btn tb-del"><i class="fa-solid fa-trash-can"></i></button>
+            <button type="button" onclick="togglePart('heading', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <input type="text" id="letterHeading" spellcheck="false" oninput="syncPrintSheet()" placeholder="ಶೀರ್ಷಿಕೆ (ಉದಾ: ಜ್ಞಾಪನ / ಪ್ರಮಾಣ ಪತ್ರ)" class="inline-input text-center text-base font-extrabold underline underline-offset-4 max-w-md mx-auto block">
+        </div>
+
+        <!-- 4. SENDER TOP ("ಇಂದ") -->
+        <div id="blk-senderTop" class="letter-block">
+          <div class="block-toolbar no-print">
+            <span class="block-tag">ಇಂದ (Sender)</span>
+            <select id="savedSenderTopSelect" onchange="applyContactTo('sender', this.value)" class="inline-dd"></select>
+            <select id="teacherTopSelect" onchange="applyTeacherAsSender(this.value)" class="inline-dd"></select>
+            <button type="button" onclick="quickSaveCurrentContact('sender')" class="tb-btn tb-save"><i class="fa-solid fa-floppy-disk"></i> Save Sender</button>
+            <button type="button" onclick="togglePart('senderTop', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="text-[13px] font-bold">ಇಂದ,</div>
+          <div class="pl-6 space-y-0.5 text-[13px]">
+            <input type="text" id="senderTopName" spellcheck="false" oninput="mirrorSenderFields('top')" placeholder="ಹೆಸರು (ಉದಾ: ಶ್ರೀ/ಶ್ರೀಮತಿ ...)" class="inline-input font-semibold">
+            <input type="text" id="senderTopDesig" spellcheck="false" oninput="mirrorSenderFields('top')" placeholder="ಹುದ್ದೆ (ಉದಾ: ಸಹ ಶಿಕ್ಷಕರು / ಮುಖ್ಯೋಪಾಧ್ಯಾಯರು)" class="inline-input">
+            <input type="text" id="senderTopOffice" spellcheck="false" oninput="mirrorSenderFields('top')" placeholder="ಶಾಲೆ / ಕಚೇರಿ ಹೆಸರು" class="inline-input">
+            <input type="text" id="senderTopPhone" oninput="mirrorSenderFields('top')" placeholder="ದೂ.ಸಂ. (Optional)" class="inline-input text-xs">
+          </div>
+        </div>
+
+        <!-- 5. RECIPIENT ("ಇವರಿಗೆ / ಗೆ") -->
+        <div id="blk-recipient" class="letter-block">
+          <div class="block-toolbar always-bright no-print">
+            <span class="block-tag">ಇವರಿಗೆ (Recipient)</span>
+            <select id="savedRecipientSelect" onchange="applyContactTo('recipient', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="quickSaveCurrentContact('recipient')" class="tb-btn tb-save"><i class="fa-solid fa-floppy-disk"></i> Save Address</button>
+            <button type="button" onclick="togglePart('recipient', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="flex items-center gap-1">
+            <select id="recipientPrefix" onchange="syncPrintSheet()" class="inline-input w-auto font-bold text-[13px] px-1">
+              <option value="ಇವರಿಗೆ,">ಇವರಿಗೆ,</option>
+              <option value="ಗೆ,">ಗೆ,</option>
+              <option value="ರವರಿಗೆ,">ರವರಿಗೆ,</option>
+            </select>
+          </div>
+          <div class="pl-6 space-y-0.5 text-[13px]">
+            <input type="text" id="recDesignation" spellcheck="false" oninput="syncPrintSheet()" placeholder="ಹುದ್ದೆ (ಉದಾ: ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು)" class="inline-input font-bold">
+            <input type="text" id="recOffice" spellcheck="false" oninput="syncPrintSheet()" placeholder="ಕಚೇರಿ (ಉದಾ: ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ)" class="inline-input">
+            <textarea id="recAddress" rows="2" spellcheck="false" oninput="autoGrow(this); syncPrintSheet()" placeholder="ವಿಳಾಸ (ಉದಾ: ತಾ||ಜಿ|| ರಾಯಚೂರು - 584134)" class="inline-input resize-none overflow-hidden"></textarea>
+          </div>
+        </div>
+
+        <!-- 6. SALUTATION -->
+        <div id="blk-salutation" class="letter-block">
+          <div class="block-toolbar no-print">
+            <span class="block-tag">Salutation</span>
+            <select id="dd-salutation" onchange="applySnippet('salutation', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('salutation')" class="tb-btn tb-save"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button type="button" onclick="togglePart('salutation', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <input type="text" id="letterSalutation" spellcheck="false" oninput="syncPrintSheet()" value="ಮಾನ್ಯರೇ," class="inline-input text-[13px] font-semibold w-56">
+        </div>
+
+        <!-- 7. SUBJECT (Save / Select / Remove right above without overlapping!) -->
+        <div id="blk-subject" class="letter-block">
+          <div class="block-toolbar always-bright no-print">
+            <span class="block-tag">Subject / ವಿಷಯ</span>
+            <select id="dd-subject" onchange="applySnippet('subject', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('subject')" class="tb-btn tb-save"><i class="fa-solid fa-floppy-disk"></i> Save Subject</button>
+            <button type="button" onclick="deleteSelectedSnippet('subject')" class="tb-btn tb-del" title="Delete saved Subject"><i class="fa-solid fa-trash-can"></i></button>
+            <button type="button" onclick="togglePart('subject', false)" class="tb-btn tb-del" title="Remove Subject block"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="flex items-start gap-2 pl-6">
+            <span class="text-[13.5px] font-bold whitespace-nowrap pt-0.5">ವಿಷಯ:-</span>
+            <textarea id="letterSubject" rows="1" spellcheck="false" oninput="autoGrow(this); syncPrintSheet()" placeholder="ವಿಷಯವನ್ನು ಇಲ್ಲಿ ಬರೆಯಿರಿ..." class="inline-input flex-1 text-[13.5px] font-bold resize-none overflow-hidden"></textarea>
+          </div>
+        </div>
+
+        <!-- 8. REFERENCES (Add / Save per-row / Select / Remove) -->
+        <div id="blk-references" class="letter-block">
+          <div class="block-toolbar always-bright no-print">
+            <span class="block-tag">References / ಉಲ್ಲೇಖ</span>
+            <select id="dd-reference" onchange="applySnippet('reference', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="addReferenceRow()" class="tb-btn tb-add"><i class="fa-solid fa-plus"></i> Add Ref</button>
+            <button type="button" onclick="deleteSelectedSnippet('reference')" class="tb-btn tb-del" title="Delete saved Reference"><i class="fa-solid fa-trash-can"></i></button>
+            <button type="button" onclick="togglePart('references', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="flex items-start gap-2 pl-6 text-[12.5px]">
+            <span class="font-bold whitespace-nowrap pt-1">ಉಲ್ಲೇಖ:-</span>
+            <div id="referencesContainer" class="flex-1 space-y-1"></div>
+          </div>
+        </div>
+
+        <!-- 9. SEPARATOR -->
+        <div id="blk-separator" class="letter-block text-center">
+          <div class="block-toolbar no-print">
+            <span class="block-tag">Separator</span>
+            <select id="separatorStyle" onchange="onSeparatorStyleChange()" class="inline-dd">
+              <option value="@@@@@">@@@@@</option>
+              <option value="*****">*****</option>
+              <option value="— — — — —">— — — — —</option>
+              <option value="@@@( )@@@">@@@( )@@@</option>
+            </select>
+            <button type="button" onclick="togglePart('separator', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div id="separatorPreviewText" class="text-center text-xs font-bold tracking-[0.35em] text-slate-700 py-0.5">@@@@@</div>
+        </div>
+
+        <!-- 10. BODY MATTER (Dedicated Save Matter / Select Matter / Delete Matter / Remove!) -->
+        <div id="blk-matter" class="letter-block">
+          <div class="block-toolbar always-bright no-print">
+            <span class="block-tag">Body Matter / ಪತ್ರದ ವಿವರ</span>
+            <select id="dd-matter" onchange="applySnippet('matter', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('matter')" class="tb-btn tb-save"><i class="fa-solid fa-floppy-disk"></i> Save Matter</button>
+            <button type="button" onclick="deleteSelectedSnippet('matter')" class="tb-btn tb-del" title="Delete saved Matter"><i class="fa-solid fa-trash-can"></i></button>
+            <button type="button" onclick="document.getElementById('letterBody').value=''; autoGrow(document.getElementById('letterBody')); syncPrintSheet();" class="tb-btn tb-neutral" title="Clear Matter">Clear</button>
+            <button type="button" onclick="togglePart('matter', false)" class="tb-btn tb-del" title="Remove Matter block"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <textarea id="letterBody" rows="7" spellcheck="false" oninput="autoGrow(this); syncPrintSheet()" placeholder="ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ..." class="inline-input text-[13.5px] leading-relaxed resize-none overflow-hidden text-justify"></textarea>
+        </div>
+
+        <!-- 11. TABLE INSIDE LETTER -->
+        <div id="blk-table" class="letter-block">
+          <div class="block-toolbar always-bright no-print">
+            <span class="block-tag">Table / ಪಟ್ಟಿ</span>
+            <select id="dd-table" onchange="applySnippet('table', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('table')" class="tb-btn tb-save"><i class="fa-solid fa-floppy-disk"></i> Save Table</button>
+            <button type="button" onclick="deleteSelectedSnippet('table')" class="tb-btn tb-del"><i class="fa-solid fa-trash-can"></i></button>
+            <button type="button" onclick="addTableColumn()" class="tb-btn tb-neutral">+ Col</button>
+            <button type="button" onclick="addTableRow()" class="tb-btn tb-add">+ Row</button>
+            <button type="button" onclick="togglePart('table', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div id="tableBuilderArea" class="overflow-x-auto"></div>
+        </div>
+
+        <!-- 12. CLOSING, PLACE/DATE & SENDER SIGNATURE -->
+        <div id="blk-signature" class="letter-block mt-6">
+          <div class="block-toolbar always-bright no-print">
+            <span class="block-tag">Closing &amp; Sender / ಸಹಿ</span>
+            <select id="dd-closing" onchange="applySnippet('closing', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('closing')" class="tb-btn tb-save" title="Save Closing"><i class="fa-solid fa-floppy-disk"></i> Closing</button>
+            <select id="savedSenderBottomSelect" onchange="applyContactTo('sender', this.value)" class="inline-dd"></select>
+            <select id="teacherBottomSelect" onchange="applyTeacherAsSender(this.value)" class="inline-dd"></select>
+            <button type="button" onclick="quickSaveCurrentContact('sender')" class="tb-btn tb-save" title="Save Sender to Address Book"><i class="fa-solid fa-user-plus"></i> Sender</button>
+            <button type="button" onclick="togglePart('signature', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="flex flex-wrap justify-between items-end gap-4 text-[13px]">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-1">
+                <span class="font-semibold">ಸ್ಥಳ:</span>
+                <input type="text" id="letterPlace" spellcheck="false" oninput="syncPrintSheet()" value="ಮರ್ಚೆಡ್" class="inline-input w-40 font-semibold">
+              </div>
+              <div id="bottomDatePreview" class="font-semibold text-[13px] pl-1"></div>
+            </div>
+            <div class="text-center min-w-[230px] space-y-0.5">
+              <textarea id="letterClosing" rows="2" spellcheck="false" oninput="autoGrow(this); syncPrintSheet()" class="inline-input text-center font-semibold resize-none overflow-hidden">ವಂದನೆಗಳೊಂದಿಗೆ,
+ತಮ್ಮ ವಿಶ್ವಾಸಿ,</textarea>
+              <div class="h-10"></div>
+              <input type="text" id="senderName" spellcheck="false" oninput="mirrorSenderFields('bottom')" placeholder="(ಹೆಸರು - Optional)" class="inline-input text-center font-bold">
+              <input type="text" id="signatureLabel" spellcheck="false" oninput="mirrorSenderFields('bottom')" value="ಮುಖ್ಯೋಪಾಧ್ಯಾಯರು" placeholder="ಹುದ್ದೆ / ಸಹಿ ಶೀರ್ಷಿಕೆ" class="inline-input text-center font-bold">
+              <input type="text" id="senderOffice" spellcheck="false" oninput="mirrorSenderFields('bottom')" placeholder="ಶಾಲೆ / ಕಚೇರಿ ಹೆಸರು" class="inline-input text-center text-[12px]">
+              <input type="text" id="senderPhone" oninput="mirrorSenderFields('bottom')" placeholder="ದೂ.ಸಂ. (Optional)" class="inline-input text-center text-[11px]">
+            </div>
+          </div>
+        </div>
+
+        <!-- 13. ENCLOSURES ("ಲಗತ್ತುಗಳು:-") -->
+        <div id="blk-enclosures" class="letter-block mt-4">
+          <div class="block-toolbar always-bright no-print">
+            <span class="block-tag">Enclosures / ಲಗತ್ತುಗಳು</span>
+            <select id="dd-enclosure" onchange="applySnippet('enclosure', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('enclosure')" class="tb-btn tb-save"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button type="button" onclick="deleteSelectedSnippet('enclosure')" class="tb-btn tb-del"><i class="fa-solid fa-trash-can"></i></button>
+            <button type="button" onclick="appendChip('letterEnclosures','ವರ್ಗಾವಣೆ ಆದೇಶದ ಪ್ರತಿ (Transfer Order)')" class="tb-btn tb-add">+ Transfer</button>
+            <button type="button" onclick="appendChip('letterEnclosures','ಬಿಡುಗಡೆ ಪತ್ರದ ಪ್ರತಿ (Relieving Order)')" class="tb-btn tb-add">+ Relieving</button>
+            <button type="button" onclick="togglePart('enclosures', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-[12px] font-bold underline">ಲಗತ್ತುಗಳು:-</p>
+          <textarea id="letterEnclosures" rows="2" spellcheck="false" oninput="autoGrow(this); syncPrintSheet()" placeholder="1. ವರ್ಗಾವಣೆ ಆದೇಶದ ಪ್ರತಿ&#10;2. ಬಿಡುಗಡೆ ಆದೇಶದ ಪ್ರತಿ" class="inline-input text-[12px] resize-none overflow-hidden"></textarea>
+        </div>
+
+        <!-- 14. COPY TO ("ಪ್ರತಿಗಳು:-") -->
+        <div id="blk-copyTo" class="letter-block mt-3">
+          <div class="block-toolbar always-bright no-print">
+            <span class="block-tag">Copy To / ಪ್ರತಿಗಳು</span>
+            <select id="dd-copy_to" onchange="applySnippet('copy_to', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('copy_to')" class="tb-btn tb-save"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button type="button" onclick="deleteSelectedSnippet('copy_to')" class="tb-btn tb-del"><i class="fa-solid fa-trash-can"></i></button>
+            <button type="button" onclick="appendChip('letterCopyTo','ಮಾನ್ಯ ಉಪನಿರ್ದೇಶಕರು (ಆಡಳಿತ), ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ, ರಾಯಚೂರು ರವರ ದಯಾಪರ ಮಾಹಿತಿಗಾಗಿ ಸಲ್ಲಿಸಿದೆ.')" class="tb-btn tb-add">+ DDPI</button>
+            <button type="button" onclick="appendChip('letterCopyTo','ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು, ರಾಯಚೂರು ರವರ ಕೃಪಾವಗಾಹನೆಗೆ ಸಲ್ಲಿಸಿದೆ.')" class="tb-btn tb-add">+ BEO</button>
+            <button type="button" onclick="appendChip('letterCopyTo','ಸಿ.ಆರ್.ಪಿ. ಮರ್ಚೆಡ್ ಕ್ಲಸ್ಟರ್ ರವರ ಮಾಹಿತಿಗಾಗಿ.')" class="tb-btn tb-add">+ CRP</button>
+            <button type="button" onclick="appendChip('letterCopyTo','SDMC ಅಧ್ಯಕ್ಷರು / ಸದಸ್ಯರು.')" class="tb-btn tb-add">+ SDMC</button>
+            <button type="button" onclick="appendChip('letterCopyTo','ಸಂಬಂಧಿಸಿದ ಶಿಕ್ಷಕರಿಗೆ.')" class="tb-btn tb-add">+ Teacher</button>
+            <button type="button" onclick="appendChip('letterCopyTo','ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.')" class="tb-btn tb-add">+ File</button>
+            <button type="button" onclick="togglePart('copyTo', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-[12px] font-bold underline">ಪ್ರತಿಗಳು:-</p>
+          <textarea id="letterCopyTo" rows="3" spellcheck="false" oninput="autoGrow(this); syncPrintSheet()" placeholder="1. ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು...&#10;2. ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ." class="inline-input text-[12px] resize-none overflow-hidden"></textarea>
+        </div>
+
+        <!-- 15. TEAR-OFF SLIP -->
+        <div id="blk-tearoff" class="letter-block mt-6 pt-3 border-t-2 border-dashed border-slate-500">
+          <div class="block-toolbar no-print">
+            <span class="block-tag">✂ Tear-off Slip</span>
+            <select id="dd-tearoff" onchange="applySnippet('tearoff', this.value)" class="inline-dd"></select>
+            <button type="button" onclick="openSaveSnippet('tearoff')" class="tb-btn tb-save"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button type="button" onclick="deleteSelectedSnippet('tearoff')" class="tb-btn tb-del"><i class="fa-solid fa-trash-can"></i></button>
+            <button type="button" onclick="togglePart('tearoff', false)" class="tb-btn tb-del"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-center text-[10px] text-slate-500 mb-1">✂ --------------------- ✂ --------------------- ✂</p>
+          <textarea id="letterTearoff" rows="3" spellcheck="false" oninput="autoGrow(this); syncPrintSheet()" placeholder="ಪೋಷಕರಿಗೆ / ಕೆಳಗಿನ ಸೂಚನಾ ಪಟ್ಟಿ..." class="inline-input text-[12px] resize-none overflow-hidden"></textarea>
+        </div>
+      </div>
+
+      <!-- Internal Remarks -->
+      <div class="max-w-[215mm] mx-auto bg-white/80 rounded-xl border border-slate-200 px-4 py-2.5 flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-bold text-slate-500"><i class="fa-solid fa-note-sticky mr-1"></i> Internal Remarks (ಮುದ್ರಣವಾಗುವುದಿಲ್ಲ):</span>
+        <input type="text" id="letterRemarks" placeholder="ಉದಾ: ಮುದ್ದಾಂ ನೀಡಲಾಯಿತು / Post ಮಾಡಲಾಗಿದೆ" class="flex-1 min-w-[200px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white">
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SAVED LETTERS / OUTWARD REGISTER ==================== -->
+    <section id="tabPanel-archive" class="hidden space-y-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-[11px] font-bold text-slate-500">ಒಟ್ಟು ಪತ್ರಗಳು / Total</p>
+          <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+          <p class="text-[11px] font-bold text-amber-700">ಕರಡು / Draft</p>
+          <p id="statDraft" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-sm">
+          <p class="text-[11px] font-bold text-indigo-700">ಸಿದ್ಧ / Prepared</p>
+          <p id="statPrepared" class="text-2xl font-extrabold text-indigo-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+          <p class="text-[11px] font-bold text-emerald-700">ನೀಡಲಾಗಿದೆ / Issued</p>
+          <p id="statIssued" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap gap-2.5 items-center justify-between">
+        <div class="flex flex-wrap gap-2 flex-1 min-w-[240px]">
+          <input type="text" id="archiveSearch" oninput="renderArchive()" placeholder="Search subject, letter no, recipient, sender..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 text-xs">
+          <select id="archiveCategoryFilter" onchange="renderArchive()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+            <option value="">All Categories</option>
+            <option value="official">Official / ಕಚೇರಿ</option>
+            <option value="leave">Leave / ರಜೆ</option>
+            <option value="relieving">Relieving / ಬಿಡುಗಡೆ</option>
+            <option value="joining">Joining / ಹಾಜರಾತಿ</option>
+            <option value="certificate">Certificate / ಪ್ರಮಾಣ</option>
+            <option value="notice">Notice / ಪ್ರಕಟಣೆ</option>
+            <option value="other">Other / ಇತರೆ</option>
+          </select>
+          <select id="archiveStatusFilter" onchange="renderArchive()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+            <option value="">All Status</option>
+            <option value="draft">Draft</option>
+            <option value="prepared">Prepared</option>
+            <option value="issued">Issued</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="printOutwardRegister()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+            <i class="fa-solid fa-print mr-1"></i> ಜಾವಕ್ ವಹಿ Print
+          </button>
+          <button type="button" onclick="exportArchiveCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+            <i class="fa-solid fa-file-csv mr-1"></i> Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="py-3 px-3 text-left">ಸಂಖ್ಯೆ / Letter No.</th>
+                <th class="py-3 px-3 text-left">ದಿನಾಂಕ / Date</th>
+                <th class="py-3 px-3 text-left">ವರ್ಗ</th>
+                <th class="py-3 px-3 text-left">ಇವರಿಗೆ / Recipient</th>
+                <th class="py-3 px-3 text-left">ವಿಷಯ / Subject</th>
+                <th class="py-3 px-3 text-center">ಸ್ಥಿತಿ</th>
+                <th class="py-3 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="archiveTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="archiveEmptyState" class="hidden py-12 text-center text-slate-400 text-xs font-semibold">
+          <i class="fa-solid fa-folder-open text-3xl mb-2 block text-slate-300"></i>
+          ಯಾವುದೇ ಸೇವ್ ಮಾಡಿದ ಪತ್ರಗಳು ಇನ್ನೂ ಇಲ್ಲ / No saved letters yet.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ADDRESS BOOK ==================== -->
+    <section id="tabPanel-contacts" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-user-plus text-indigo-600"></i> Add / Edit Address</h2>
+        <input type="hidden" id="contactEditId">
+        <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Type / ವಿಧ</label>
+          <select id="contactType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+            <option value="recipient">Recipient / ಗೆ (ಇವರಿಗೆ)</option>
+            <option value="sender">Sender / ಇಂದ</option>
+            <option value="both">Both / ಎರಡಕ್ಕೂ</option>
+          </select>
+        </div>
+        <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Label / ಗುರುತಿನ ಹೆಸರು *</label><input type="text" id="contactLabel" placeholder="ಉದಾ: BEO ರಾಯಚೂರು" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></div>
+        <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Name</label><input type="text" id="contactName" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></div>
+        <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Designation / ಹುದ್ದೆ</label><input type="text" id="contactDesignation" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></div>
+        <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Office / School</label><input type="text" id="contactOffice" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></div>
+        <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Address</label><textarea id="contactAddress" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea></div>
+        <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Phone</label><input type="text" id="contactPhone" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="saveContact()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Save Address</button>
+          <button type="button" onclick="clearContactForm()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Clear</button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-slate-900">Saved Address Book / ಸೇವ್ ಮಾಡಿದ ವಿಳಾಸಗಳು</h2>
+          <input type="text" id="contactSearch" oninput="renderContacts()" placeholder="Search contacts..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+        </div>
+        <div id="contactsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TEMPLATES & SAVED PARTS MANAGER ==================== -->
+    <section id="tabPanel-templates" class="hidden space-y-6">
+      <!-- Saved Snippets Manager (Every individual part!) -->
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-emerald-900"><i class="fa-solid fa-puzzle-piece mr-1.5 text-emerald-600"></i> Saved Individual Parts / ಪ್ರತ್ಯೇಕ ಸೇವ್ ಮಾಡಿದ ಭಾಗಗಳು</h2>
+            <p class="text-[11px] text-slate-500">Header, Subject, Reference, Matter, Table, Closing, Enclosures, Copy To, Slip — ಪ್ರತಿಯೊಂದನ್ನೂ ಇಲ್ಲಿ ವೀಕ್ಷಿಸಿ, ಬಳಸಿ ಅಥವಾ ಡಿಲೀಟ್ ಮಾಡಿ</p>
+          </div>
+          <select id="snippetFilterType" onchange="renderSnippetsManager()" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-900">
+            <option value="">All Parts / ಎಲ್ಲಾ ಭಾಗಗಳು</option>
+            <option value="header">Header / ಲೆಟರ್‌ಹೆಡ್</option>
+            <option value="prefix">Letter No. Prefix</option>
+            <option value="heading">Heading / ಶೀರ್ಷಿಕೆ</option>
+            <option value="salutation">Salutation / ಮಾನ್ಯರೇ</option>
+            <option value="subject">Subject / ವಿಷಯ</option>
+            <option value="reference">Reference / ಉಲ್ಲೇಖ</option>
+            <option value="matter">Body Matter / ವಿವರ</option>
+            <option value="table">Table / ಪಟ್ಟಿ</option>
+            <option value="closing">Closing / ವಂದನೆ</option>
+            <option value="enclosure">Enclosures / ಲಗತ್ತುಗಳು</option>
+            <option value="copy_to">Copy To / ಪ್ರತಿಗಳು</option>
+            <option value="tearoff">Tear-off Slip (✂)</option>
+          </select>
+        </div>
+        <div id="snippetsManagerGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Full Letter Templates -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Ready &amp; Custom Full Letter Models / ಪೂರ್ಣ ಮಾದರಿ ಪತ್ರಗಳು</h2>
+            <p class="text-[11px] text-slate-500">21 ಸಿದ್ಧ ಕರ್ನಾಟಕ ಸರ್ಕಾರಿ ಶಾಲಾ ಮಾದರಿಗಳು (Half-Day CL ಸಹಿತ!) + ನಿಮ್ಮ ಸ್ವಂತ ಮಾದರಿಗಳು</p>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="templateSearch" oninput="renderTemplatesLibrary()" placeholder="Search templates..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs">
+            <button type="button" onclick="openSaveTemplateModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">
+              <i class="fa-solid fa-plus mr-1"></i> Save Full Model
+            </button>
+          </div>
+        </div>
+        <div id="templatesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DEDICATED PRINT-ONLY SHEETS (Direct children of <body>) -->
+  <div id="printOnlySheet" class="kn-doc"></div>
+  <div id="registerPrintArea" class="kn-doc"></div>
+
+  <!-- Save Full Letter Template Modal -->
+  <div id="saveTemplateModal" class="fixed inset-0 z-[999] hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 border border-slate-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">Save Full Letter as Reusable Model</h3>
+        <button type="button" onclick="closeSaveTemplateModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-[11px] text-slate-500">ಈಗ ಪತ್ರದಲ್ಲಿರುವ ಸಂಪೂರ್ಣ ವಿಷಯ, ಉಲ್ಲೇಖ, ವಿವರ ಮತ್ತು ಪಟ್ಟಿಯನ್ನು ಮುಂದಿನ ಬಳಕೆಗಾಗಿ ಮಾದರಿಯಾಗಿ ಸೇವ್ ಮಾಡಿ.</p>
+      <input type="text" id="newTemplateTitle" placeholder="ಮಾದರಿ ಹೆಸರು..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeSaveTemplateModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+        <button type="button" onclick="confirmSaveTemplate()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">Save Model</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Individual Part Snippet Modal -->
+  <div id="saveSnippetModal" class="fixed inset-0 z-[999] hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 border border-emerald-200">
+      <div class="flex items-center justify-between">
+        <h3 id="saveSnippetModalTitle" class="text-sm font-extrabold text-emerald-900">Save Content</h3>
+        <button type="button" onclick="closeSaveSnippetModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p id="saveSnippetModalPreview" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5 max-h-28 overflow-y-auto whitespace-pre-wrap"></p>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Give a Short Name / ಹೆಸರು *</label>
+        <input type="text" id="newSnippetLabel" placeholder="ಉದಾ: ಅನಾರೋಗ್ಯ ರಜಾ ಬರಹ / BEO ಉಲ್ಲೇಖ..." class="w-full px-3 py-2 rounded-xl border border-emerald-300 text-xs font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeSaveSnippetModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+        <button type="button" onclick="confirmSaveSnippet()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+          <i class="fa-solid fa-floppy-disk mr-1"></i> Save Part
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const supabaseUrl = "https://gsayvnnnfrrkwdfwocbu.supabase.co";
+    const supabaseKey = "sb_publishable_Q92Byh3WyIwhrsJ0YNKO4w_sqx3tHMS";
+    const supabaseClient = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(supabaseUrl, supabaseKey)
+      : null;
+    window.supabaseClient = supabaseClient;
+
+    const DEFAULT_LOGO = "https://gsayvnnnfrrkwdfwocbu.supabase.co/storage/v1/object/public/school-logo/Gemini_Generated_Image_pjk3eppjk3eppjk3.png";
+
+    let currentUser = null;
+    let currentSchoolId = localStorage.getItem('school_id') || 'GHPS-MARCHED';
+    let schoolMeta = {
+      nameKn: localStorage.getItem('school_name_kn') || 'ಕುವೆಂಪು ಮಾದರಿ ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್',
+      nameEn: localStorage.getItem('school_name_en') || 'GHPS MARCHED',
+      udise: localStorage.getItem('school_udise') || '',
+      logo: DEFAULT_LOGO
+    };
+    let useSupabaseTables = false;
+    let useSupabaseSnippets = false;
+    let savedLetters = [];
+    let savedContacts = [];
+    let customTemplates = [];
+    let savedSnippets = [];
+    let schoolTeachers = [];
+    let editingLetterId = null;
+    let pendingSnippet = null;
+    let draftSaveTimer = null;
+
+    const PART_DEFS = [
+      { key: 'header', label: 'Header / ಲೆಟರ್‌ಹೆಡ್' },
+      { key: 'meta', label: 'ಸಂಖ್ಯೆ / ದಿನಾಂಕ' },
+      { key: 'heading', label: 'Heading / ಶೀರ್ಷಿಕೆ' },
+      { key: 'senderTop', label: 'ಇಂದ (Sender)' },
+      { key: 'recipient', label: 'ಇವರಿಗೆ (Recipient)' },
+      { key: 'salutation', label: 'ಮಾನ್ಯರೇ' },
+      { key: 'subject', label: 'ವಿಷಯ (Subject)' },
+      { key: 'references', label: 'ಉಲ್ಲೇಖ (Ref)' },
+      { key: 'separator', label: '@@@@@' },
+      { key: 'matter', label: 'Matter / ವಿವರ' },
+      { key: 'table', label: 'Table / ಪಟ್ಟಿ' },
+      { key: 'signature', label: 'Signature / ಸಹಿ' },
+      { key: 'enclosures', label: 'ಲಗತ್ತುಗಳು' },
+      { key: 'copyTo', label: 'ಪ್ರತಿಗಳು' },
+      { key: 'tearoff', label: '✂ Slip' }
+    ];
+
+    const SNIPPET_TYPE_LABELS = {
+      header: 'Header / ಲೆಟರ್‌ಹೆಡ್',
+      prefix: 'Letter No. Prefix',
+      heading: 'Heading / ಶೀರ್ಷಿಕೆ',
+      salutation: 'Salutation / ಮಾನ್ಯರೇ',
+      subject: 'Subject / ವಿಷಯ',
+      reference: 'Reference / ಉಲ್ಲೇಖ',
+      matter: 'Body Matter / ವಿವರ',
+      table: 'Table / ಪಟ್ಟಿ',
+      closing: 'Closing / ವಂದನೆ',
+      enclosure: 'Enclosures / ಲಗತ್ತುಗಳು',
+      copy_to: 'Copy To / ಪ್ರತಿಗಳು',
+      tearoff: 'Tear-off Slip (✂)'
+    };
+
+    let visibleParts = {
+      header: true, meta: true, heading: false, senderTop: false,
+      recipient: true, salutation: true, subject: true, references: false,
+      separator: true, matter: true, table: false, signature: true,
+      enclosures: false, copyTo: true, tearoff: false
+    };
+
+    let tableState = { columns: ['ಕ್ರ.ಸಂ.', 'ವಿವರಗಳು', 'ಪ್ರಮಾಣ / ಷರಾ'], rows: [['01', '', '']] };
+
+    const LS_KEYS = {
+      letters: () => `letters_register_${currentSchoolId}`,
+      contacts: () => `letter_contacts_${currentSchoolId}`,
+      templates: () => `letter_templates_${currentSchoolId}`,
+      snippets: () => `letter_snippets_${currentSchoolId}`,
+      draft: () => `letter_draft_${currentSchoolId}`
+    };
+
+    const CATEGORY_LABELS = {
+      official: 'Official / ಕಚೇರಿ',
+      leave: 'Leave / ರಜೆ',
+      relieving: 'Relieving / ಬಿಡುಗಡೆ',
+      joining: 'Joining / ಹಾಜರಾತಿ',
+      certificate: 'Certificate / ಪ್ರಮಾಣ',
+      notice: 'Notice / ಪ್ರಕಟಣೆ',
+      other: 'Other / ಇತರೆ'
+    };
+
+    const DEFAULT_SNIPPETS = [
+      { id: 'sn-hdr-1', part_type: 'header', label: 'ಶಾಲಾ ಲೆಟರ್‌ಹೆಡ್ (ಪ್ರಾಥಮಿಕ)', content: { top: 'ಕರ್ನಾಟಕ ಸರಕಾರ', school: 'ಕುವೆಂಪು ಮಾದರಿ ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್', sub: 'ತಾ||ಜಿ|| ರಾಯಚೂರು' }, builtin: true },
+      { id: 'sn-hdr-2', part_type: 'header', label: 'ಪ್ರಾಥಮಿಕ ಹಾಗೂ ಪ್ರೌಢ ಶಾಲೆ', content: { top: 'ಕರ್ನಾಟಕ ಸರಕಾರ', school: 'ಕುವೆಂಪು ಮಾದರಿ ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ಹಾಗೂ ಪ್ರೌಢ ಶಾಲೆ, ಮರ್ಚೆಡ್', sub: 'ತಾ||ಜಿ|| ರಾಯಚೂರು' }, builtin: true },
+      { id: 'sn-pfx-1', part_type: 'prefix', label: 'ಸ.ಹಿ.ಪ್ರಾ.', content: 'ಸ.ಹಿ.ಪ್ರಾ.', builtin: true },
+      { id: 'sn-pfx-2', part_type: 'prefix', label: 'ಸ.ಪ್ರಾ.ಶಾ.ಶಿ./ಕೋ.ವ./ಬಿಡುಗಡೆ', content: 'ಸ.ಪ್ರಾ.ಶಾ.ಶಿ./ಕೋ.ವ./ಬಿಡುಗಡೆ', builtin: true },
+      { id: 'sn-pfx-3', part_type: 'prefix', label: 'ಸ.ಹಿ.ಪ್ರಾ.ಬಿ.ಊ.ನಿ.', content: 'ಸ.ಹಿ.ಪ್ರಾ.ಬಿ.ಊ.ನಿ.', builtin: true },
+      { id: 'sn-pfx-4', part_type: 'prefix', label: 'ಸ.ಹಿ.ಪ್ರಾ.ಸಾ.ವರ್ಗ', content: 'ಸ.ಹಿ.ಪ್ರಾ.ಸಾ.ವರ್ಗ', builtin: true },
+      { id: 'sn-hdg-1', part_type: 'heading', label: 'ಜ್ಞಾಪನ', content: 'ಜ್ಞಾಪನ', builtin: true },
+      { id: 'sn-hdg-2', part_type: 'heading', label: 'ಸೇವಾ ಮತ್ತು ಅನುಭವ ಪ್ರಮಾಣ ಪತ್ರ', content: 'ಸೇವಾ ಮತ್ತು ಅನುಭವ ಪ್ರಮಾಣ ಪತ್ರ', builtin: true },
+      { id: 'sn-hdg-3', part_type: 'heading', label: 'ಸಾರ್ವಜನಿಕ ಪ್ರಕಟಣೆ', content: 'ಸಾರ್ವಜನಿಕ ಪ್ರಕಟಣೆ', builtin: true },
+      { id: 'sn-hdg-4', part_type: 'heading', label: 'ವರ್ಗಾವಣೆ ಪತ್ರ & ಪ್ರಗತಿ ಪತ್ರದ ಕೋರಿಕೆ', content: 'ವರ್ಗಾವಣೆ ಪತ್ರ & ಪ್ರಗತಿ ಪತ್ರದ ಕೋರಿಕೆ', builtin: true },
+      { id: 'sn-hdg-5', part_type: 'heading', label: 'ಹಾಜರಾತಿ ಪ್ರಮಾಣ ಪತ್ರ', content: 'ಹಾಜರಾತಿ ಪ್ರಮಾಣ ಪತ್ರ', builtin: true },
+      { id: 'sn-sal-1', part_type: 'salutation', label: 'ಮಾನ್ಯರೇ,', content: 'ಮಾನ್ಯರೇ,', builtin: true },
+      { id: 'sn-sal-2', part_type: 'salutation', label: 'ಪೂಜ್ಯರೇ,', content: 'ಪೂಜ್ಯರೇ,', builtin: true },
+      { id: 'sn-sal-3', part_type: 'salutation', label: 'ಆತ್ಮೀಯರೇ,', content: 'ಆತ್ಮೀಯರೇ,', builtin: true },
+      { id: 'sn-sal-4', part_type: 'salutation', label: 'Respected Sir/Madam,', content: 'Respected Sir/Madam,', builtin: true },
+      { id: 'sn-cls-1', part_type: 'closing', label: 'ವಂದನೆಗಳೊಂದಿಗೆ / ತಮ್ಮ ವಿಶ್ವಾಸಿ', content: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', builtin: true },
+      { id: 'sn-cls-2', part_type: 'closing', label: 'ಧನ್ಯವಾದಗಳೊಂದಿಗೆ / ತಮ್ಮ ನಂಬುಗೆಯ', content: 'ಧನ್ಯವಾದಗಳೊಂದಿಗೆ,\nತಮ್ಮ ನಂಬುಗೆಯ,', builtin: true },
+      { id: 'sn-cls-3', part_type: 'closing', label: 'ಸಹಿ/-', content: 'ಸಹಿ/-', builtin: true },
+      { id: 'sn-ref-1', part_type: 'reference', label: 'DDPI ಆದೇಶ ಮಾದರಿ', content: 'ಮಾನ್ಯ ಉಪನಿರ್ದೇಶಕರು (ಆಡಳಿತ), ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ, ರಾಯಚೂರು ರವರ ಜ್ಞಾಪನ ಪತ್ರ ಸಂಖ್ಯೆ:- ________ ದಿನಾಂಕ:- ________', builtin: true },
+      { id: 'sn-ref-2', part_type: 'reference', label: 'BEO ಚಾಲನಾ ಆದೇಶ ಮಾದರಿ', content: 'ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು, ರಾಯಚೂರು ರವರ ಚಾಲನಾ ಆದೇಶ ಸಂಖ್ಯೆ:- ಸಿ6/________ ದಿನಾಂಕ:- ________', builtin: true },
+      { id: 'sn-ref-3', part_type: 'reference', label: 'ಶಿಕ್ಷಕರ ಮನವಿ ಪತ್ರ', content: 'ಸಂಬಂಧಿಸಿದ ಶಿಕ್ಷಕರ ಮನವಿ ಪತ್ರ ದಿನಾಂಕ:- ________', builtin: true },
+      { id: 'sn-tbl-1', part_type: 'table', label: 'SSLC / ಶಿಕ್ಷಕರ ಪಟ್ಟಿ', content: { columns: ['ಕ್ರ.ಸಂ.', 'ಶಿಕ್ಷಕರ ಹೆಸರು', 'ಮೊಬೈಲ್ ಸಂ.', 'ಷರಾ'], rows: [['01', '', '', ''], ['02', '', '', '']] }, builtin: true },
+      { id: 'sn-tbl-2', part_type: 'table', label: 'ಕ್ರೀಡಾ ಸಾಮಾಗ್ರಿ ಪಟ್ಟಿ', content: { columns: ['ಕ್ರ.ಸಂ.', 'ಸಾಮಾಗ್ರಿಗಳು', 'ಪ್ರಮಾಣ'], rows: [['01', 'ಡ್ರಮ್‌ ಸೆಟ್', '01'], ['02', 'ವಾಲಿಬಾಲ್', '04']] }, builtin: true },
+      { id: 'sn-tbl-3', part_type: 'table', label: 'ವಿದ್ಯಾರ್ಥಿ STS ಪಟ್ಟಿ', content: { columns: ['ಕ್ರ.ಸಂ.', 'ವಿದ್ಯಾರ್ಥಿ / ತಂದೆ ಹೆಸರು', 'STS No.', 'ತರಗತಿ', 'ಶೈಕ್ಷಣಿಕ ವರ್ಷ', 'ಹಿಂದಿನ ಶಾಲೆ'], rows: [['01', '', '', '', '', '']] }, builtin: true },
+      { id: 'sn-tbl-4', part_type: 'table', label: 'ಅತಿಥಿ ಶಿಕ್ಷಕರ ಹುದ್ದೆ ಪಟ್ಟಿ', content: { columns: ['ವಿಷಯ / ಹುದ್ದೆ', 'ತರಗತಿಗಳು', 'ಅಗತ್ಯ ಸಂಖ್ಯೆ', 'ಅರ್ಹತೆ'], rows: [['ಇಂಗ್ಲೀಷ್', 'LKG, UKG, 1ನೇ', '02', 'PUC / D.El.Ed']] }, builtin: true },
+      { id: 'sn-enc-1', part_type: 'enclosure', label: 'ವರ್ಗಾವಣೆ + ಬಿಡುಗಡೆ ಪ್ರತಿ', content: '1. ವರ್ಗಾವಣೆ ಆದೇಶದ ಪ್ರತಿ (Transfer Order)\n2. ಬಿಡುಗಡೆ ಆದೇಶದ ಪ್ರತಿ (Relieving Order)', builtin: true },
+      { id: 'sn-cpy-1', part_type: 'copy_to', label: 'DDPI + BEO + ಶಾಲಾ ಕಡತ', content: '1. ಮಾನ್ಯ ಉಪನಿರ್ದೇಶಕರು (ಆಡಳಿತ), ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ, ರಾಯಚೂರು ರವರ ದಯಾಪರ ಮಾಹಿತಿಗಾಗಿ ಸಲ್ಲಿಸಿದೆ.\n2. ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು, ರಾಯಚೂರು ರವರ ಕೃಪಾವಗಾಹನೆಗೆ ಸಲ್ಲಿಸಿದೆ.\n3. ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.', builtin: true },
+      { id: 'sn-trf-1', part_type: 'tearoff', label: 'TC ಪೋಷಕರ ದಾಖಲೆ ಪಟ್ಟಿ', content: 'ದಾಖಲಾತಿ ಪ್ರಕ್ರಿಯೆ ಪೂರ್ಣವಾಗಲು ಪೋಷಕರು ನೀಡಬೇಕಾದ ಪ್ರತಿಗಳು:\n1. Online TC ಮತ್ತು ಪ್ರಗತಿ ಪತ್ರ (ಮೂಲ ಪ್ರತಿ)\n2. ವಿದ್ಯಾರ್ಥಿ, ತಂದೆ ಮತ್ತು ತಾಯಿಯ ಆಧಾರ್ ಕಾರ್ಡ್ ಜೆರಾಕ್ಸ್\n3. RD ಸಂಖ್ಯೆ ಇರುವ ಜಾತಿ ಮತ್ತು ಆದಾಯ ಪ್ರಮಾಣ ಪತ್ರಗಳು\n4. ಪಡಿತರ ಚೀಟಿ (BPL/APL) ಜೆರಾಕ್ಸ್\n5. ವಿದ್ಯಾರ್ಥಿಯ ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್ ಮೊದಲ ಪುಟದ ಜೆರಾಕ್ಸ್\n6. ಭಾಗ್ಯಲಕ್ಷ್ಮಿ ಬಾಂಡ್ (ಲಭ್ಯವಿದ್ದಲ್ಲಿ) & 3 ಹೊಸ ಫೋಟೋಗಳು', builtin: true }
+    ];
+
+    const DEFAULT_CONTACTS = [
+      { id: 'preset-beo', contact_type: 'recipient', label: 'BEO ರಾಯಚೂರು', designation: 'ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು', office: 'ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ', address: 'ತಾ||ಜಿ|| ರಾಯಚೂರು - 584134', phone: '', builtin: true },
+      { id: 'preset-ddpi', contact_type: 'recipient', label: 'DDPI ರಾಯಚೂರು', designation: 'ಮಾನ್ಯ ಉಪನಿರ್ದೇಶಕರು (ಆಡಳಿತ)', office: 'ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ', address: 'ರಾಯಚೂರು ಜಿಲ್ಲೆ', phone: '', builtin: true },
+      { id: 'preset-brc', contact_type: 'recipient', label: 'BRC / ಕ್ಷೇತ್ರ ಸಮನ್ವಯಾಧಿಕಾರಿಗಳು', designation: 'ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಸಮನ್ವಯಾಧಿಕಾರಿಗಳು', office: 'ಬಿ.ಆರ್.ಸಿ. ಕಾರ್ಯಾಲಯ', address: 'ರಾಯಚೂರು', phone: '', builtin: true },
+      { id: 'preset-mdm', contact_type: 'recipient', label: 'ಅಕ್ಷರ ದಾಸೋಹ ಅಧಿಕಾರಿಗಳು (TP)', designation: 'ಮಾನ್ಯ ಅಕ್ಷರ ದಾಸೋಹ ಅಧಿಕಾರಿಗಳು', office: 'ತಾಲೂಕ ಪಂಚಾಯತ್ ಕಾರ್ಯಾಲಯ', address: 'ರಾಯಚೂರು', phone: '', builtin: true },
+      { id: 'preset-hm', contact_type: 'both', label: 'ಮುಖ್ಯೋಪಾಧ್ಯಾಯರು (ನಮ್ಮ ಶಾಲೆ)', designation: 'ಮಾನ್ಯ ಮುಖ್ಯೋಪಾಧ್ಯಾಯರು', office: 'ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್', address: 'ತಾ||ಜಿ|| ರಾಯಚೂರು - 584134', phone: '', builtin: true },
+      { id: 'preset-gp', contact_type: 'recipient', label: 'ಗ್ರಾಮ ಪಂಚಾಯತ್ / PDO', designation: 'ಮಾನ್ಯ ಅಧ್ಯಕ್ಷರು / ಪಂಚಾಯತ್ ಅಭಿವೃದ್ಧಿ ಅಧಿಕಾರಿಗಳು', office: 'ಗ್ರಾಮ ಪಂಚಾಯತ್ ಕಾರ್ಯಾಲಯ', address: 'ತಾ||ಜಿ|| ರಾಯಚೂರು', phone: '', builtin: true },
+      { id: 'preset-sdmc', contact_type: 'recipient', label: 'SDMC ಅಧ್ಯಕ್ಷರು', designation: 'ಮಾನ್ಯ ಅಧ್ಯಕ್ಷರು / ಸದಸ್ಯರು', office: 'SDMC ಸಮಿತಿ', address: 'ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮರ್ಚೆಡ್', phone: '', builtin: true },
+      { id: 'preset-psi', contact_type: 'recipient', label: 'ಪೊಲೀಸ್ ಠಾಣೆ (PSI)', designation: 'ಪೊಲೀಸ್ ಸಬ್-ಇನ್ಸ್‌ಪೆಕ್ಟರ್', office: 'ಗ್ರಾಮೀಣ ಪೊಲೀಸ್ ಠಾಣೆ', address: 'ರಾಯಚೂರು', phone: '', builtin: true },
+      { id: 'preset-keb', contact_type: 'recipient', label: 'KEB / ವಿದ್ಯುತ್ ಇಲಾಖೆ', designation: 'ಮಾನ್ಯ ಮುಖ್ಯ/ಸಹಾಯಕ ಅಭಿಯಂತರರು', office: 'ಕರ್ನಾಟಕ ವಿದ್ಯುತ್ ಪ್ರಸರಣ ನಿಗಮ (KEB)', address: 'ರಾಯಚೂರು', phone: '', builtin: true },
+      { id: 'preset-bank', contact_type: 'recipient', label: 'ಬ್ಯಾಂಕ್ ವ್ಯವಸ್ಥಾಪಕರು', designation: 'ಮಾನ್ಯ ಶಾಖಾ ವ್ಯವಸ್ಥಾಪಕರು', office: 'ಕೆನರಾ ಬ್ಯಾಂಕ್', address: 'ರಾಯಚೂರು', phone: '', builtin: true }
+    ];
+
+    // 21 Authentic Kannada Templates (including Half-Day CL!)
+    const BUILTIN_TEMPLATES = [
+      { id: 'tpl-half-cl', category: 'leave', letter_style: 'personal', title: 'ಅರ್ಧ ದಿನದ ಸಾಂದರ್ಭಿಕ ರಜೆ (Half-Day CL)', heading_text: '', subject: 'ಅರ್ಧ (0.5) ದಿನದ ಸಾಂದರ್ಭಿಕ ರಜೆ (CL) ಮಂಜೂರು ಮಾಡುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ಮೇಲ್ಕಂಡ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ, {{TEACHER_NAME}} ({{DESIGNATION}}, {{SCHOOL_NAME}}) ಆದ ನನಗೆ ವೈಯಕ್ತಿಕ ಕಾರಣಗಳಿಂದ ದಿನಾಂಕ {{DATE}} ರಂದು ಪೂರ್ವಾಹ್ನ / ಅಪರಾಹ್ನ ಶಾಲಾ ಕರ್ತವ್ಯಕ್ಕೆ ಹಾಜರಾಗಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.\n\nಆದ್ದರಿಂದ ದಯವಿಟ್ಟು ನನಗೆ ದಿನಾಂಕ {{DATE}} ರಂದು ಅರ್ಧ (0.5) ದಿನದ ಸಾಂದರ್ಭಿಕ ರಜೆಯನ್ನು (Half-Day CL) ಮಂಜೂರು ಮಾಡಬೇಕೆಂದು ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ. ರಜೆಯ ಅವಧಿಯಲ್ಲಿ ನನ್ನ ತರಗತಿಗಳ ಪಾಠ-ಪ್ರವಚನಗಳಿಗೆ ಪರ್ಯಾಯ ವ್ಯವಸ್ಥೆ ಮಾಡಲು ಸಹಕರಿಸಬೇಕೆಂದು ಕೋರುತ್ತೇನೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: [], default_recipient_preset: 'preset-hm', builtin: true },
+      { id: 'tpl-cl', category: 'leave', letter_style: 'personal', title: 'ಸಾಂದರ್ಭಿಕ ರಜೆ ಅರ್ಜಿ (CL Full Day)', heading_text: '', subject: 'ಒಂದು ದಿನದ ಸಾಂದರ್ಭಿಕ ರಜೆ ಮಂಜೂರು ಮಾಡುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ಮೇಲ್ಕಂಡ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ, {{TEACHER_NAME}} ({{DESIGNATION}}, {{SCHOOL_NAME}}) ಆದ ನಾನು ದಿನಾಂಕ {{DATE}} ರಂದು ನನ್ನ ವೈಯಕ್ತಿಕ ಕಾರಣಗಳಿಂದ ಶಾಲಾ ಕರ್ತವ್ಯಕ್ಕೆ ಹಾಜರಾಗಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.\n\nಆದ್ದರಿಂದ, ದಯವಿಟ್ಟು ನನಗೆ ಈ ಒಂದು (01) ದಿನದ ಸಾಂದರ್ಭಿಕ ರಜೆಯನ್ನು (CL) ಮಂಜೂರು ಮಾಡಬೇಕೆಂದು ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ. ರಜೆಯ ಅವಧಿಯಲ್ಲಿ ನನ್ನ ತರಗತಿಗಳ ಪಾಠ-ಪ್ರವಚನಗಳಿಗೆ ಪರ್ಯಾಯ ವ್ಯವಸ್ಥೆ ಮಾಡಲು ಸಹಕರಿಸಬೇಕೆಂದು ಕೋರುತ್ತೇನೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: [], default_recipient_preset: 'preset-hm', builtin: true },
+      { id: 'tpl-rh', category: 'leave', letter_style: 'personal', title: 'ನಿರ್ಬಂಧಿತ ರಜೆ ಅರ್ಜಿ (RH Leave)', heading_text: '', subject: 'ಒಂದು ದಿನದ ನಿರ್ಬಂಧಿತ ರಜೆ (RH) ಮಂಜೂರು ಮಾಡುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ, {{TEACHER_NAME}} ({{DESIGNATION}}, {{SCHOOL_NAME}}) ಆದ ನಾನು ದಿನಾಂಕ {{DATE}} ರಂದು _________________ ಹಬ್ಬ/ಕಾರಣವಿರುವುದರಿಂದ ಶಾಲಾ ಕರ್ತವ್ಯಕ್ಕೆ ಹಾಜರಾಗಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.\n\nಆದ್ದರಿಂದ ತಾವು ನನಗೆ ಈ ಒಂದು (01) ದಿನದ ನಿರ್ಬಂಧಿತ ರಜೆಯನ್ನು (RH) ಮಂಜೂರು ಮಾಡಬೇಕೆಂದು ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: [], default_recipient_preset: 'preset-hm', builtin: true },
+      { id: 'tpl-el', category: 'leave', letter_style: 'personal', title: 'ಗಳಿಕೆ ರಜೆ ಅರ್ಜಿ (EL - BEO)', heading_text: '', subject: 'ಗಳಿಕೆ ರಜೆ (E.L.) ಮಂಜೂರು ಮಾಡುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ, {{TEACHER_NAME}} ({{DESIGNATION}}, {{SCHOOL_NAME}}) ಆದ ನನಗೆ ದಿನಾಂಕ ________ ರಿಂದ ________ ರವರೆಗೆ ________ ನಿಮಿತ್ತ ಒಟ್ಟು (___) ದಿನಗಳ ರಜೆ ಅಗತ್ಯವಾಗಿರುತ್ತದೆ.\n\nಆದ್ದರಿಂದ ನನಗೆ ___ ದಿನಗಳ ಗಳಿಕೆ ರಜೆಯನ್ನು (E.L.) ಮಂಜೂರು ಮಾಡಬೇಕೆಂದು ಈ ಮೂಲಕ ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: [], default_recipient_preset: 'preset-beo', builtin: true },
+      { id: 'tpl-relieving-order', category: 'relieving', letter_style: 'memo', title: 'ವರ್ಗಾವಣೆ ಬಿಡುಗಡೆ ಜ್ಞಾಪನ ಪತ್ರ (HM Order)', heading_text: 'ಜ್ಞಾಪನ', subject: 'ಶ್ರೀ/ಶ್ರೀಮತಿ ___________ ಸ.ಶಿ. ಇವರನ್ನು ವರ್ಗಾವಣೆ ಮಾಡಿರುವ ಪ್ರಯುಕ್ತ ಶಾಲೆಯಿಂದ ಬಿಡುಗಡೆ ಮಾಡಿರುವ ಕುರಿತು.', salutation: '', references_list: ['ಮಾನ್ಯ ಉಪನಿರ್ದೇಶಕರು (ಆಡಳಿತ), ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ, ರಾಯಚೂರು ರವರ ಜ್ಞಾಪನ ಪತ್ರ ಸಂಖ್ಯೆ:- ಶಿ.ಸಾ.ವ/________ ದಿನಾಂಕ:- ________', 'ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು, ರಾಯಚೂರು ರವರ ಜ್ಞಾಪನ ಚಾಲನಾ ಸಂಖ್ಯೆ:- ಸಿ6/ಸ.ಪ್ರಾ.ಶಾ.ಶಿ/ಕೋರಿಕೆ/________ ದಿನಾಂಕ:- ________', 'ಸಂಬಂಧಿಸಿದ ಶಿಕ್ಷಕರ ಮನವಿ ಪತ್ರ ದಿನಾಂಕ:- ________'], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯ ಹಾಗೂ ಉಲ್ಲೇಖಗಳ ಅನ್ವಯ {{SCHOOL_NAME}} ಶಾಲೆಯ ಶಿಕ್ಷಕರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ _____________ (_______) ಇವರು ಪ್ರಸಕ್ತ ಸಾಲಿನ ಕೋರಿಕೆ ವರ್ಗಾವಣೆಯಲ್ಲಿ _____________ ಶಾಲೆಗೆ ಆಯ್ಕೆ ಮಾಡಿಕೊಂಡಿರುತ್ತಾರೆ.\n\nಪ್ರಯುಕ್ತ ಸದರಿ ಶಿಕ್ಷಕರನ್ನು ದಿನಾಂಕ:- ________ ರಂದು ಪೂರ್ವಾಹ್ನ / ಅಪರಾಹ್ನ {{SCHOOL_NAME}} ಶಾಲಾ ಕರ್ತವ್ಯದಿಂದ ಬಿಡುಗಡೆಗೊಳಿಸಿ ನೂತನ ಶಾಲೆಗೆ ಹಾಜರಾಗಲು ಸೂಚಿಸಲಾಗಿದೆ. ಇವರ ಹಕ್ಕಿನಲ್ಲಿ ___ ಸಾಂದರ್ಭಿಕ ರಜೆ (CL) ಮತ್ತು ___ ನಿರ್ಬಂಧಿತ ರಜೆ (RH) ಗಳು ಬಾಕಿ ಇರುತ್ತವೆ. ಸದರಿ ವಿಷಯವನ್ನು ತಮ್ಮ ಕೃಪಾವಗಾಹನೆಗೆ ಸಲ್ಲಿಸಲಾಗಿದೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: ['ಮಾನ್ಯ ಉಪನಿರ್ದೇಶಕರು (ಆಡಳಿತ), ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ, ರಾಯಚೂರು ರವರ ದಯಾಪರ ಮಾಹಿತಿಗಾಗಿ ಸಲ್ಲಿಸಿದೆ.', 'ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು, ರಾಯಚೂರು ರವರ ದಯಾಪರ ಮಾಹಿತಿಗಾಗಿ ಸಲ್ಲಿಸಿದೆ.', 'ಮುಖ್ಯೋಪಾಧ್ಯಾಯರು, _____________ ಶಾಲೆ ರವರಿಗೆ.', 'ಸಂಬಂಧಿಸಿದ ಶಿಕ್ಷಕರಿಗೆ.', 'ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-beo', builtin: true },
+      { id: 'tpl-relieving-request', category: 'relieving', letter_style: 'personal', title: 'ವರ್ಗಾವಣೆ ಬಿಡುಗಡೆ ಕೋರಿಕೆ ಅರ್ಜಿ (Teacher → HM)', heading_text: '', subject: 'ವರ್ಗಾವಣೆಗೊಂಡಿರುವ ಪ್ರಯುಕ್ತ ಕರ್ತವ್ಯದಿಂದ ಬಿಡುಗಡೆ ಮಾಡುವಂತೆ ಕೋರಿ ಮನವಿ.', salutation: 'ಮಾನ್ಯರೇ,', references_list: ['ಮಾನ್ಯ ಉಪನಿರ್ದೇಶಕರು (ಆಡಳಿತ), ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ, ರಾಯಚೂರು ರವರ ಆದೇಶ ಸಂಖ್ಯೆ:- ________ ದಿನಾಂಕ:- ________', 'ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು, ರಾಯಚೂರು ರವರ ಚಾಲನಾ ಆದೇಶ ಸಂಖ್ಯೆ:- ________ ದಿನಾಂಕ:- ________'], body_matter: 'ಮೇಲ್ಕಂಡ ವಿಷಯ ಹಾಗೂ ಉಲ್ಲೇಖಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ, {{TEACHER_NAME}} ({{DESIGNATION}}) ಆದ ನಾನು ಕಳೆದ ___ ವರ್ಷಗಳಿಂದ ಈ ಶಾಲೆಯಲ್ಲಿ ಕರ್ತವ್ಯ ನಿರ್ವಹಿಸುತ್ತಿದ್ದು, ಪ್ರಸಕ್ತ ಸಾಲಿನ ವರ್ಗಾವಣೆಯಲ್ಲಿ _____________ ಶಾಲೆಗೆ ವರ್ಗಾವಣೆಯಾಗಿರುತ್ತದೆ.\n\nಆದ್ದರಿಂದ ನೂತನ ಶಾಲೆಗೆ ನಿಗದಿತ ಅವಧಿಯೊಳಗೆ ಕರ್ತವ್ಯಕ್ಕೆ ಹಾಜರಾಗಬೇಕಾಗಿರುವುದರಿಂದ, ದಿನಾಂಕ:- ________ ರಂದು ಪೂರ್ವಾಹ್ನ ಪ್ರಸ್ತುತ ಶಾಲೆಯ ನನ್ನ ಕರ್ತವ್ಯದಿಂದ ಬಿಡುಗಡೆಗೊಳಿಸಬೇಕೆಂದು ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ. ನನ್ನ ಸೇವಾವಧಿಯಲ್ಲಿ ಸಹಕಾರ ನೀಡಿದ ತಮಗೂ ಹಾಗೂ ಸಿಬ್ಬಂದಿ ವರ್ಗದವರಿಗೂ ಹೃತ್ಪೂರ್ವಕ ಧನ್ಯವಾದಗಳು.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ನಂಬುಗೆಯ,', enclosures_list: ['ವರ್ಗಾವಣೆ ಆದೇಶದ ಪ್ರತಿ (Transfer Order)'], copy_to_list: [], default_recipient_preset: 'preset-hm', builtin: true },
+      { id: 'tpl-joining-report', category: 'joining', letter_style: 'personal', title: 'ಕರ್ತವ್ಯ ವರದಿ / ಹಾಜರಾತಿ ಪತ್ರ (Joining Report)', heading_text: '', subject: 'ವರ್ಗಾವಣೆಗೊಂಡಿರುವ ಪ್ರಯುಕ್ತ ಶಾಲಾ ಕರ್ತವ್ಯಕ್ಕೆ ಹಾಜರುಪಡಿಸಿಕೊಳ್ಳುವ ಕುರಿತು (Joining Report).', salutation: 'ಮಾನ್ಯರೇ,', references_list: ['ಮಾನ್ಯ ಉಪನಿರ್ದೇಶಕರು (ಆಡಳಿತ), ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ, ರಾಯಚೂರು ರವರ ಆದೇಶ ಸಂಖ್ಯೆ:- ________ ದಿನಾಂಕ:- ________', 'ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು, ರಾಯಚೂರು ರವರ ಚಾಲನಾ ಆದೇಶ ಸಂಖ್ಯೆ:- ________ ದಿನಾಂಕ:- ________', 'ಹಿಂದಿನ ಶಾಲೆಯ ಬಿಡುಗಡೆ ಪತ್ರ ಸಂಖ್ಯೆ:- ________ ದಿನಾಂಕ:- ________'], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯ ಹಾಗೂ ಉಲ್ಲೇಖಗಳ ಅನ್ವಯ {{TEACHER_NAME}} ({{DESIGNATION}}) ಆದ ನಾನು _____________ ಶಾಲೆಯಿಂದ ದಿನಾಂಕ:- ________ ರಂದು ಅಧಿಕೃತವಾಗಿ ಬಿಡುಗಡೆ ಹೊಂದಿರುತ್ತೇನೆ.\n\nಅದರಂತೆ ಇಂದು ದಿನಾಂಕ:- {{DATE}} ರಂದು ಪೂರ್ವಾಹ್ನ / ಅಪರಾಹ್ನ ತಮ್ಮ ಶಾಲೆಯಲ್ಲಿ ಕರ್ತವ್ಯಕ್ಕೆ ಹಾಜರಾಗುತ್ತಿದ್ದೇನೆ. ನನ್ನ ಕರ್ತವ್ಯ ವರದಿಯನ್ನು (Joining Report) ಸ್ವೀಕರಿಸಿ, ಇಂದಿನಿಂದ ನನ್ನನ್ನು ಸೇವೆಯಲ್ಲಿ ಪರಿಗಣಿಸಬೇಕೆಂದು ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: ['ವರ್ಗಾವಣೆ ಆದೇಶದ ಪ್ರತಿ (Transfer Order)', 'ಬಿಡುಗಡೆ ಪತ್ರದ ಪ್ರತಿ (Relieving Order)'], copy_to_list: [], default_recipient_preset: 'preset-hm', builtin: true },
+      { id: 'tpl-hm-joined-report', category: 'joining', letter_style: 'official', title: 'ಶಿಕ್ಷಕರ ಹಾಜರುಪಡಿಸಿಕೊಂಡ ವರದಿ (HM → BEO)', heading_text: '', subject: 'ಶ್ರೀ/ಶ್ರೀಮತಿ ___________ ರವರನ್ನು ಶಾಲಾ ಕರ್ತವ್ಯಕ್ಕೆ ಹಾಜರುಪಡಿಸಿಕೊಂಡಿರುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: ['ಮಾನ್ಯ ಆಯುಕ್ತರು / ಉಪನಿರ್ದೇಶಕರು (ಆಡಳಿತ) ರವರ ಆದೇಶ ಸಂಖ್ಯೆ:- ________ ದಿನಾಂಕ:- ________', 'ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳ ಬಿಡುಗಡೆ ಪತ್ರ ಸಂಖ್ಯೆ:- ________ ದಿನಾಂಕ:- ________'], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯ ಹಾಗೂ ಉಲ್ಲೇಖದನ್ವಯ _____________ ಶಾಲೆಯ ಶಿಕ್ಷಕರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ _____________ (_____) ಇವರು ವರ್ಗಾವಣೆಗೊಂಡು ದಿನಾಂಕ:- ________ ರಂದು ಪೂರ್ವಾಹ್ನ / ಅಪರಾಹ್ನ {{SCHOOL_NAME}} ಶಾಲೆಗೆ ಕರ್ತವ್ಯಕ್ಕೆ ಹಾಜರಾಗಿರುತ್ತಾರೆ.\n\nಸದರಿ ವಿಷಯವನ್ನು ತಮ್ಮ ಅವಗಾಹನೆಗೆ ತರಬಯಸುತ್ತೇವೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: ['ಸಂಬಂಧಿಸಿದ ಶಿಕ್ಷಕರಿಗೆ.', 'ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-beo', builtin: true },
+      { id: 'tpl-training-relieve', category: 'relieving', letter_style: 'official', title: 'ತರಬೇತಿಗೆ ಶಿಕ್ಷಕರ ಬಿಡುಗಡೆ ಪತ್ರ (TALP / BRC)', heading_text: '', subject: '_________ ತರಬೇತಿಗೆ ಶಿಕ್ಷಕರನ್ನು ಬಿಡುಗಡೆಗೊಳಿಸುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: ['ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು ಹಾಗೂ ಕ್ಷೇತ್ರ ಸಮನ್ವಯಾಧಿಕಾರಿಗಳ ಕಾರ್ಯಾಲಯದ ಪತ್ರ ಸಂ.:- ________ ದಿನಾಂಕ:- ________'], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯ ಹಾಗೂ ಉಲ್ಲೇಖಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ, _________ ತರಬೇತಿಗೆ ಹಾಜರಾಗಲು ಸೂಚಿಸಿರುವ ಪ್ರಯುಕ್ತ ನಮ್ಮ ಶಾಲೆಯ ಶಿಕ್ಷಕರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ _____________ ಇವರನ್ನು ಇಂದು ದಿನಾಂಕ:- {{DATE}} ರಂದು ಶಾಲಾ ಅವಧಿಯ ನಂತರ ಬಿಡುಗಡೆಗೊಳಿಸಿ ತರಬೇತಿಗೆ ಹಾಜರಾಗಲು ಸೂಚಿಸಲಾಗಿದೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: ['ಸಂಬಂಧಿಸಿದ ಶಿಕ್ಷಕರಿಗೆ.', 'ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-brc', builtin: true },
+      { id: 'tpl-sslc-relieve', category: 'relieving', letter_style: 'official', title: 'SSLC / ಪರೀಕ್ಷಾ ಕರ್ತವ್ಯ ಬಿಡುಗಡೆ ಪತ್ರ (Table)', heading_text: '', subject: 'ಪರೀಕ್ಷಾ ಕೇಂದ್ರಕ್ಕೆ ಕೊಠಡಿ ಮೇಲ್ವಿಚಾರಕರನ್ನಾಗಿ ಶಿಕ್ಷಕರನ್ನು ಬಿಡುಗಡೆ ಮಾಡುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: ['ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು, ರಾಯಚೂರು ರವರ ಆದೇಶ ದಿನಾಂಕ:- {{DATE}}'], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯ ಹಾಗೂ ಉಲ್ಲೇಖದನ್ವಯ ದಿನಾಂಕ:- ________ ರಿಂದ ಪ್ರಾರಂಭವಾಗುವ SSLC ವಾರ್ಷಿಕ ಪರೀಕ್ಷಾ ಕಾರ್ಯಕ್ಕೆ ಈ ಕೆಳಗೆ ನಮೂದಿಸಿದ ಶಿಕ್ಷಕರನ್ನು ಶಾಲಾ ಅವಧಿಯ ನಂತರ ಬಿಡುಗಡೆಗೊಳಿಸಿ, ನಿಗದಿತ ಸಮಯಕ್ಕೆ ಪರೀಕ್ಷಾ ಕೇಂದ್ರಕ್ಕೆ ಹಾಜರಾಗಲು ತಿಳಿಸಿ ಮುಂದಿನ ಕ್ರಮಕ್ಕಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ.', table_data: { columns: ['ಕ್ರ.ಸಂ.', 'ಶಿಕ್ಷಕರ ಹೆಸರು', 'ಮೊಬೈಲ್ ಸಂ.', 'ಷರಾ'], rows: [['01', '', '', ''], ['02', '', '', ''], ['03', '', '', ''], ['04', '', '', '']] }, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: ['ಮಾನ್ಯ ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು, ರಾಯಚೂರು ರವರ ಕೃಪಾವಗಾಹನೆಗೆ ಸಲ್ಲಿಸಿದೆ.', 'ಸಿ.ಆರ್.ಪಿ. ಮರ್ಚೆಡ್ ಕ್ಲಸ್ಟರ್ ರವರ ಮಾಹಿತಿಗಾಗಿ.', 'ಸಂಬಂಧಿಸಿದ ಶಿಕ್ಷಕರಿಗೆ.', 'ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-beo', builtin: true },
+      { id: 'tpl-general-official', category: 'official', letter_style: 'official', title: 'ಸಾಮಾನ್ಯ ಕಚೇರಿ ಮನವಿ ಪತ್ರ (General Request)', heading_text: '', subject: '__________________ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ {{SCHOOL_NAME}} ಶಾಲೆಯ ಮುಖ್ಯೋಪಾಧ್ಯಾಯರಾದ ನಾನು ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುವುದೇನೆಂದರೆ, ________________________________________________\n\nಆದ್ದರಿಂದ ದಯಾಳುಗಳಾದ ತಾವುಗಳು ಸೂಕ್ತ ಕ್ರಮ ಕೈಗೊಂಡು ಅನುಕೂಲ ಮಾಡಿಕೊಡಬೇಕೆಂದು ಈ ಮೂಲಕ ಸವಿನಯ ಪ್ರಾರ್ಥನೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: ['SDMC ಅಧ್ಯಕ್ಷರು / ಸದಸ್ಯರು, ಶಾಲೆ.', 'ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-beo', builtin: true },
+      { id: 'tpl-bank-sdmc', category: 'official', letter_style: 'official', title: 'ಬ್ಯಾಂಕ್ ಜಂಟಿ ಖಾತೆ SDMC / KYC ಅನುಮತಿ', heading_text: '', subject: 'ಶಾಲಾ ಜಂಟಿ ಖಾತೆಯಲ್ಲಿ ಹೊಸ SDMC ಅಧ್ಯಕ್ಷರ ಹೆಸರು ಬದಲಾವಣೆ & KYC ಮಾಡಿಸುವ ಕುರಿತು ಅನುಮತಿ.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯದಂತೆ {{SCHOOL_NAME}} ಶಾಲೆಯ ಮುಖ್ಯಗುರುಗಳಾದ ನಾನು ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುವುದೇನೆಂದರೆ, ನಮ್ಮ ಶಾಲೆಯ ಜಂಟಿ ಖಾತೆ ಸಂಖ್ಯೆ: ________________ (ಬ್ಯಾಂಕ್: _____________) ಇದ್ದು, ಹಿಂದಿನ ಎಸ್.ಡಿ.ಎಂ.ಸಿ. ಅವಧಿ ಮುಕ್ತಾಯಗೊಂಡು ಪ್ರಸಕ್ತ ಸಾಲಿನಿಂದ ನೂತನ ಎಸ್.ಡಿ.ಎಂ.ಸಿ. ರಚನೆಯಾಗಿರುತ್ತದೆ.\n\nಆದ್ದರಿಂದ ಅನುದಾನ ಜಮಾ ಹಾಗೂ ಶಾಲಾ ಖರ್ಚು ವೆಚ್ಚಗಳ ನಿರ್ವಹಣೆಗಾಗಿ ಜಂಟಿ ಖಾತೆಯಲ್ಲಿ ಹಳೆಯ ಎಸ್.ಡಿ.ಎಂ.ಸಿ. ಅಧ್ಯಕ್ಷರ ಹೆಸರಿನ ಬದಲಾಗಿ ನೂತನ ಅಧ್ಯಕ್ಷರ ಹೆಸರನ್ನು ಸೇರಿಸಲು ಹಾಗೂ ಕೆ.ವೈ.ಸಿ. (KYC) ಚಾಲ್ತಿಗೊಳಿಸಲು ತಾವು ಅನುಮತಿ ನೀಡಬೇಕೆಂದು ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: ['SDMC ರಚನಾ ನಡಾವಳಿ ಪ್ರತಿ', 'ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್ ಮೊದಲ ಪುಟದ ಪ್ರತಿ'], copy_to_list: ['ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-beo', builtin: true },
+      { id: 'tpl-sports-items', category: 'official', letter_style: 'official', title: 'ಡ್ರಮ್‌ ಸೆಟ್ & ಕ್ರೀಡಾ ಸಾಮಾಗ್ರಿ ಕೋರಿಕೆ (Table)', heading_text: '', subject: 'ಶಾಲಾ ಮಕ್ಕಳಿಗೆ ಡ್ರಮ್‌ ಸೆಟ್ ಹಾಗೂ ಕ್ರೀಡಾ ಸಾಮಾಗ್ರಿಗಳನ್ನು ಒದಗಿಸುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ {{SCHOOL_NAME}} ಶಾಲೆಯಲ್ಲಿ ಒಟ್ಟು ____ ವಿದ್ಯಾರ್ಥಿಗಳು ವ್ಯಾಸಂಗ ಮಾಡುತ್ತಿದ್ದು, ಪ್ರಾರ್ಥನಾ ಸಮಯಕ್ಕೆ ಡ್ರಮ್‌ ಸೆಟ್ ಹಾಗೂ ಕ್ರೀಡಾ ಸಾಮಾಗ್ರಿಗಳ ಕೊರತೆಯಿದೆ. ಆದ್ದರಿಂದ ದಯಾಪರರಾದ ತಾವುಗಳು ಈ ಕೆಳಗಿನ ಪಟ್ಟಿಯಂತೆ ಸಾಮಾಗ್ರಿಗಳನ್ನು ಒದಗಿಸಿಕೊಡಬೇಕೆಂದು ಸವಿನಯ ಪ್ರಾರ್ಥನೆ.', table_data: { columns: ['ಕ್ರ.ಸಂ.', 'ಸಾಮಾಗ್ರಿಗಳು', 'ಪ್ರಮಾಣ'], rows: [['01', 'ಡ್ರಮ್‌ ಸೆಟ್', '01'], ['02', 'ವಾಲಿಬಾಲ್', '04'], ['03', 'ಫುಟ್‌ ಬಾಲ್', '04'], ['04', 'ಸ್ಕಿಪ್ಪಿಂಗ್ ರೋಪ್', '12'], ['05', 'ಕ್ಯಾರಂ ಬೋರ್ಡ್', '02'], ['06', 'ಚೆಸ್ ಬೋರ್ಡ್', '02']] }, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: ['ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-gp', builtin: true },
+      { id: 'tpl-building-demolition', category: 'official', letter_style: 'official', title: 'ಶಿಥಿಲ ಕಟ್ಟಡ ದುರಸ್ತಿ / ನೆಲಸಮ ಕೋರಿಕೆ', heading_text: '', subject: 'ಶಾಲೆಯ ಹಳೆಯ/ಶಿಥಿಲ ಕಟ್ಟಡವನ್ನು ನೆಲಸಮಗೊಳಿಸಿ/ದುರಸ್ತಿಗೊಳಿಸಿ ಕ್ರಮ ಕೈಗೊಳ್ಳುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ {{SCHOOL_NAME}} ಶಾಲೆಯ ಹಳೆಯ ಕಟ್ಟಡವು ಸಂಪೂರ್ಣವಾಗಿ ಶಿಥಿಲಗೊಂಡಿದ್ದು, ಯಾವ ಸಂದರ್ಭದಲ್ಲಾದರೂ ಮೇಲ್ಚಾವಣಿ ಕುಸಿದು ಬೀಳುವ ಆತಂಕವಿದೆ. ಶಾಲಾ ಮಕ್ಕಳ ಸುರಕ್ಷತೆಗೆ ಪ್ರಥಮ ಆದ್ಯತೆ ನೀಡಬೇಕಾಗಿರುವುದರಿಂದ ತಾವುಗಳು ಸದರಿ ಕಟ್ಟಡವನ್ನು ತೆರವುಗೊಳಿಸಲು/ದುರಸ್ತಿಗೊಳಿಸಲು ಸೂಕ್ತ ಕ್ರಮ ಕೈಗೊಂಡು ಆದೇಶ ಹೊರಡಿಸಬೇಕೆಂದು ಈ ಮೂಲಕ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇವೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: ['ಶಿಥಿಲ ಕಟ್ಟಡದ ಭಾವಚಿತ್ರಗಳು'], copy_to_list: ['ಮಾನ್ಯ ಉಪನಿರ್ದೇಶಕರು, ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ, ರಾಯಚೂರು ರವರ ಕೃಪಾವಗಾಹನೆಗೆ.', 'ಮಾನ್ಯ ಕಾರ್ಯನಿರ್ವಾಹಕ ಅಧಿಕಾರಿಗಳು, ತಾಲೂಕ ಪಂಚಾಯತ್, ರಾಯಚೂರು.', 'ಮಾನ್ಯ ಅಧ್ಯಕ್ಷರು/ಪಿ.ಡಿ.ಓ., ಗ್ರಾಮ ಪಂಚಾಯತ್.', 'SDMC ಅಧ್ಯಕ್ಷರು / ಸದಸ್ಯರು.', 'ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-beo', builtin: true },
+      { id: 'tpl-guest-teacher-notice', category: 'notice', letter_style: 'notice', title: 'ಅತಿಥಿ ಶಿಕ್ಷಕರ ನೇಮಕಾತಿ ಸಾರ್ವಜನಿಕ ಪ್ರಕಟಣೆ (Table)', heading_text: 'ಸಾರ್ವಜನಿಕ ಪ್ರಕಟಣೆ', subject: 'ತಾತ್ಕಾಲಿಕ ಅತಿಥಿ ಶಿಕ್ಷಕರ ನೇಮಕಾತಿ ಮಾಡಿಕೊಳ್ಳುವ ಬಗ್ಗೆ.', salutation: '', references_list: [], body_matter: 'ಈ ಮೇಲ್ಕಂಡ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ {{SCHOOL_NAME}} ಶಾಲೆಯಲ್ಲಿ ಪ್ರಸಕ್ತ ಶೈಕ್ಷಣಿಕ ಸಾಲಿನಲ್ಲಿ ಈ ಕೆಳಕಂಡ ಹುದ್ದೆಗಳಿಗೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಅತಿಥಿ ಶಿಕ್ಷಕರನ್ನು ನೇಮಕಾತಿ ಮಾಡಿಕೊಳ್ಳಲಾಗುತ್ತಿದ್ದು, ಅರ್ಹ ಅಭ್ಯರ್ಥಿಗಳು ಸೂಕ್ತ ದಾಖಲೆಗಳೊಂದಿಗೆ ದಿನಾಂಕ ________ ರೊಳಗೆ ಮುಖ್ಯಗುರುಗಳಿಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸತಕ್ಕದ್ದು.', table_data: { columns: ['ವಿಷಯ / ಹುದ್ದೆ', 'ತರಗತಿಗಳು', 'ಅಗತ್ಯ ಸಂಖ್ಯೆ', 'ಅರ್ಹತೆ'], rows: [['ಇಂಗ್ಲೀಷ್', 'LKG, UKG, 1ನೇ', '02', 'PUC / D.El.Ed'], ['ಬೈಲಿಂಗ್ವಲ್', '1ನೇ / 2ನೇ', '01', 'PUC / D.El.Ed'], ['ಆಯಾ', '-', '01', '-']] }, closing_text: 'ಸಹಿ/-\nಮುಖ್ಯಗುರುಗಳು,', enclosures_list: [], copy_to_list: [], default_recipient_preset: '', builtin: true },
+      { id: 'tpl-medium-change', category: 'official', letter_style: 'official', title: 'ಬೋಧನಾ ಮಾಧ್ಯಮ ಬದಲಾವಣೆ ಕೋರಿಕೆ (Table)', heading_text: '', subject: 'ವಿದ್ಯಾರ್ಥಿಗಳ ಬೋಧನಾ ಮಾಧ್ಯಮ ಬದಲಾವಣೆ ಮಾಡುವ ಬಗ್ಗೆ.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯದನ್ವಯ ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುವುದೇನೆಂದರೆ, ಈ ಕೆಳಗೆ ಪಟ್ಟಿ ಮಾಡಿದ ವಿದ್ಯಾರ್ಥಿಗಳು ಹಿಂದಿನ ಶಾಲೆಯಲ್ಲಿ ಆಂಗ್ಲ ಮಾಧ್ಯಮದಲ್ಲಿ ವ್ಯಾಸಂಗ ಮಾಡಿದ್ದು, ಪ್ರಸಕ್ತ ಶೈಕ್ಷಣಿಕ ಸಾಲಿನಲ್ಲಿ {{SCHOOL_NAME}} ಶಾಲೆಗೆ ಕನ್ನಡ ಮಾಧ್ಯಮದಲ್ಲಿ ದಾಖಲಾತಿ ಬಯಸಿ ಪೋಷಕರು ಒಪ್ಪಿಗೆ ನೀಡಿರುತ್ತಾರೆ. ಆದ್ದರಿಂದ ಬೋಧನಾ ಮಾಧ್ಯಮವನ್ನು ಇಂಗ್ಲೀಷ್‌ನಿಂದ ಕನ್ನಡಕ್ಕೆ ಬದಲಾವಣೆ ಮಾಡಲು ಅನುಮತಿ ನೀಡಬೇಕೆಂದು ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ.', table_data: { columns: ['ಕ್ರ.ಸಂ.', 'ವಿದ್ಯಾರ್ಥಿ / ತಂದೆ ಹೆಸರು', 'STS No.', 'ತರಗತಿ', 'ಶೈಕ್ಷಣಿಕ ವರ್ಷ', 'ಹಿಂದಿನ ಶಾಲೆ'], rows: [['01', '', '', '', '', ''], ['02', '', '', '', '', '']] }, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: ['ಪೋಷಕರ ಒಪ್ಪಿಗೆ ಪತ್ರ'], copy_to_list: ['ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-beo', builtin: true },
+      { id: 'tpl-showcause-reply', category: 'official', letter_style: 'official', title: 'ಕಾರಣ ಕೇಳುವ ನೋಟಿಸ್‌ಗೆ ಸಮಜಾಯಿಷಿ ಪತ್ರ', heading_text: '', subject: 'ತಮ್ಮ ಕಚೇರಿಯ ಕಾರಣ ಕೇಳುವ ನೋಟಿಸ್ ಸಂಖ್ಯೆ: _________ ದಿನಾಂಕ: _________ ಗೆ ಸಮಜಾಯಿಷಿ.', salutation: 'ಮಾನ್ಯರೇ,', references_list: ['ತಮ್ಮ ಕಚೇರಿಯ ನೋಟಿಸ್ ಸಂಖ್ಯೆ:- _________ ದಿನಾಂಕ:- _________'], body_matter: 'ಮೇಲಿನ ವಿಷಯ ಹಾಗೂ ಉಲ್ಲೇಖ ಪತ್ರದನ್ವಯ ಜಾರಿ ಮಾಡಿರುವ ನೋಟಿಸ್‌ಗೆ ಕೆಳಕಂಡಂತೆ ನನ್ನ ಸಮಜಾಯಿಷಿಯನ್ನು ಸಲ್ಲಿಸುತ್ತಿದ್ದೇನೆ:\n\n1. ________________________________________________\n\n2. ________________________________________________\n\nನಾನು ನನ್ನ ಕರ್ತವ್ಯವನ್ನು ಪ್ರಾಮಾಣಿಕತೆಯಿಂದ ನಿರ್ವಹಿಸುತ್ತಾ ಬಂದಿರುತ್ತೇನೆ. ಆದ್ದರಿಂದ ದಯಮಾಡಿ ತಮ್ಮ ಮಾರ್ಗದರ್ಶನದೊಂದಿಗೆ ಈ ವಿಷಯವನ್ನು ಕೈಬಿಡಲು ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: ['ಸಭೆಯ ವರದಿ ಪ್ರತಿ', 'ದಾಖಲೆಗಳ ಪ್ರತಿ'], copy_to_list: ['ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-beo', builtin: true },
+      { id: 'tpl-noc-request', category: 'official', letter_style: 'personal', title: 'ನಿರಾಪೇಕ್ಷಣಾ ಪತ್ರ (NOC) ಕೋರಿಕೆ ಅರ್ಜಿ', heading_text: '', subject: '_______________ ಹುದ್ದೆಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಲು ನಿರಾಪೇಕ್ಷಣಾ ಪತ್ರ (NOC) ನೀಡುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯದ ಅನ್ವಯ {{TEACHER_NAME}} ({{DESIGNATION}}, {{SCHOOL_NAME}}) ಆದ ನಾನು ___________________ ಮೂಲಕ ಹೊರಡಿಸಲಾದ ________________ ಹುದ್ದೆಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಲು ಬಯಸಿದ್ದೇನೆ.\n\nಆದ್ದರಿಂದ ಸದರಿ ಹುದ್ದೆಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಲು ಇಲಾಖಾ ನಿರಾಪೇಕ್ಷಣಾ ಪತ್ರವನ್ನು (NOC) ನೀಡಬೇಕೆಂದು ಈ ಮೂಲಕ ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: ['ನೇಮಕಾತಿ ಅಧಿಸೂಚನೆ ಪ್ರತಿ'], copy_to_list: [], default_recipient_preset: 'preset-beo', builtin: true },
+      { id: 'tpl-keb-meter', category: 'official', letter_style: 'official', title: 'ವಿದ್ಯುತ್ ಮೀಟರ್ / ಮೂಲಭೂತ ಸೌಕರ್ಯ ಮನವಿ', heading_text: '', subject: 'ಶಾಲೆಯ ವಿದ್ಯುತ್ ಮೀಟರ್ ಕಾರ್ಯನಿರ್ವಹಿಸದಿರುವ ಬಗ್ಗೆ – ಹೊಸ ಮೀಟರ್ ಬದಲಾಯಿಸಲು ವಿನಂತಿ.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: '{{SCHOOL_NAME}} ಶಾಲೆಯಲ್ಲಿ ಬಳಸಲಾಗುತ್ತಿರುವ ವಿದ್ಯುತ್ ಮೀಟರ್ (RR No.: __________) ಇತ್ತೀಚೆಗೆ ಸಂಪೂರ್ಣವಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸದೆ ನಿಂತಿದೆ. ಇದರಿಂದ ವಿದ್ಯುತ್ ಬಳಕೆಯ ಸರಿಯಾದ ಲೆಕ್ಕಕ್ಕೆ ತೊಂದರೆಯಾಗಿದೆ.\n\nಆದ್ದರಿಂದ ತಾಂತ್ರಿಕ ತಪಾಸಣೆಯ ನಂತರ ಶಾಲೆಗೆ ಹೊಸ ವಿದ್ಯುತ್ ಮೀಟರ್ ಅನ್ನು ತುರ್ತಾಗಿ ಸ್ಥಾಪಿಸಿ ಕೊಡಬೇಕೆಂದು ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇವೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: ['ಹಳೆಯ ವಿದ್ಯುತ್ ಬಿಲ್ ಪ್ರತಿ'], copy_to_list: ['ಶಾಲಾ ಕಾರ್ಯಾಲಯದ ಕಡತಕ್ಕೆ.'], default_recipient_preset: 'preset-keb', builtin: true },
+      { id: 'tpl-tc-request', category: 'official', letter_style: 'official', title: 'TC & ಪ್ರಗತಿ ಪತ್ರ ಕೋರಿಕೆ (+ ಪೋಷಕರ ಪಟ್ಟಿ)', heading_text: 'ವರ್ಗಾವಣೆ ಪತ್ರ & ಪ್ರಗತಿ ಪತ್ರದ ಕೋರಿಕೆ', subject: 'ವಿದ್ಯಾರ್ಥಿಯ ವರ್ಗಾವಣೆ ಪತ್ರ (Online TC) ಮತ್ತು ಪ್ರಗತಿ ಪತ್ರ ನೀಡುವ ಕುರಿತು.', salutation: 'ಮಾನ್ಯರೇ,', references_list: [], body_matter: 'ತಮ್ಮ ಶಾಲೆಯಲ್ಲಿ ವ್ಯಾಸಂಗ ಮಾಡಿದ ಕುಮಾರ / ಕುಮಾರಿ _____________________ ತಂದೆ: _____________________ ಗ್ರಾಮ: _____________________ ರವರು ಪ್ರಸಕ್ತ ಸಾಲಿನ _____ ನೇ ತರಗತಿಗೆ ನಮ್ಮ ಶಾಲೆಯಲ್ಲಿ ದಾಖಲಾಗಲು ಅರ್ಜಿ ಸಲ್ಲಿಸಿರುತ್ತಾರೆ.\n\nಆದ್ದರಿಂದ ದಯಮಾಡಿ ಸದರಿ ವಿದ್ಯಾರ್ಥಿ/ನಿಯ Online Generated TC, ಪ್ರಗತಿ ಪತ್ರ ಹಾಗೂ ಆರೋಗ್ಯ ತಪಾಸಣಾ ಪತ್ರವನ್ನು (Health Card) ತಮ್ಮ ಶಾಲೆಯ UDISE ಕೋಡ್ ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಮುದ್ದಾಂ ಅಥವಾ ಅಂಚೆ ಮೂಲಕ ತಲುಪಿಸಬೇಕೆಂದು ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ.', table_data: null, closing_text: 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,', enclosures_list: [], copy_to_list: [], tearoff_note: 'ದಾಖಲಾತಿ ಪ್ರಕ್ರಿಯೆ ಪೂರ್ಣವಾಗಲು ಪೋಷಕರು ನೀಡಬೇಕಾದ ಪ್ರತಿಗಳು:\n1. Online TC ಮತ್ತು ಪ್ರಗತಿ ಪತ್ರ (ಮೂಲ ಪ್ರತಿ)\n2. ವಿದ್ಯಾರ್ಥಿ, ತಂದೆ ಮತ್ತು ತಾಯಿಯ ಆಧಾರ್ ಕಾರ್ಡ್ ಜೆರಾಕ್ಸ್\n3. RD ಸಂಖ್ಯೆ ಇರುವ ಜಾತಿ ಮತ್ತು ಆದಾಯ ಪ್ರಮಾಣ ಪತ್ರಗಳು\n4. ಪಡಿತರ ಚೀಟಿ (BPL/APL) ಜೆರಾಕ್ಸ್\n5. ವಿದ್ಯಾರ್ಥಿಯ ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್ ಮೊದಲ ಪುಟದ ಜೆರಾಕ್ಸ್\n6. ಭಾಗ್ಯಲಕ್ಷ್ಮಿ ಬಾಂಡ್ (ಲಭ್ಯವಿದ್ದಲ್ಲಿ) & 3 ಹೊಸ ಫೋಟೋಗಳು', default_recipient_preset: '', builtin: true },
+      { id: 'tpl-experience-cert', category: 'certificate', letter_style: 'certificate', title: 'ಸೇವಾ ಮತ್ತು ಅನುಭವ ಪ್ರಮಾಣ ಪತ್ರ', heading_text: 'ಸೇವಾ ಮತ್ತು ಅನುಭವ ಪ್ರಮಾಣ ಪತ್ರ', subject: '', salutation: '', references_list: [], body_matter: '{{SCHOOL_NAME}} ಶಾಲೆಯ ಮುಖ್ಯಗುರುಗಳಾದ ನಾನು ಈ ಮೂಲಕ ದೃಢೀಕರಿಸುವುದೇನೆಂದರೆ ಶ್ರೀ / ಶ್ರೀಮತಿ _____________________ ತಂದೆ: _____________________ ಇವರು ನಮ್ಮ ಶಾಲೆಯಲ್ಲಿ ದಿನಾಂಕ _________ ರಿಂದ _________ ರವರೆಗೆ (_________ ಶೈಕ್ಷಣಿಕ ವರ್ಷ) ಅತಿಥಿ ಶಿಕ್ಷಕರಾಗಿ / ಸಹ ಶಿಕ್ಷಕರಾಗಿ ಕರ್ತವ್ಯವನ್ನು ನಿರ್ವಹಿಸಿದ್ದಾರೆ.\n\nಸದರಿಯವರ ಸೇವಾವಧಿಯಲ್ಲಿ ಇವರ ನಡತೆ ಹಾಗೂ ಕಾರ್ಯವು ತೃಪ್ತಿಕರವಾಗಿದೆ ಎಂದು ದೃಢೀಕರಿಸುತ್ತೇನೆ.', table_data: null, closing_text: 'ಸಹಿ/-\nಮುಖ್ಯಗುರುಗಳು,', enclosures_list: [], copy_to_list: [], default_recipient_preset: '', builtin: true }
+    ];
+
+    // ================= HELPERS =================
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function autoGrow(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = (el.scrollHeight + 2) + 'px';
+    }
+
+    function autoGrowAllTextareas() {
+      document.querySelectorAll('#a4Canvas textarea').forEach(autoGrow);
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('lettersToast');
+      if (!el) return;
+      el.className = 'fixed bottom-5 right-5 z-[9999] max-w-sm rounded-2xl px-4 py-3 shadow-2xl border text-xs font-bold flex items-center gap-2.5 transition-all no-print';
+      const styles = {
+        error: ['bg-red-50', 'text-red-700', 'border-red-200', 'fa-circle-exclamation text-red-600'],
+        warn: ['bg-amber-50', 'text-amber-800', 'border-amber-200', 'fa-triangle-exclamation text-amber-600'],
+        success: ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'fa-circle-check text-emerald-600']
+      };
+      const [bg, tx, bd, ic] = styles[type] || styles.success;
+      el.classList.add(bg, tx, bd);
+      el.innerHTML = `<i class="fa-solid ${ic}"></i> <span>${escapeHtml(msg)}</span>`;
+      el.classList.remove('hidden');
+      clearTimeout(window.__lettersToastTimer);
+      window.__lettersToastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return '________';
+      const parts = String(iso).split('-');
+      return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : iso;
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getAcademicYearFromDate(iso) {
+      const d = iso ? new Date(iso) : new Date();
+      const start = (d.getMonth() + 1) >= 5 ? d.getFullYear() : d.getFullYear() - 1;
+      return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
+    }
+
+    function getKannadaNumberWord(n) {
+      if (n === 0.5) return 'ಅರ್ಧ';
+      const map = {
+        1: 'ಒಂದು', 2: 'ಎರಡು', 3: 'ಮೂರು', 4: 'ನಾಲ್ಕು', 5: 'ಐದು',
+        6: 'ಆರು', 7: 'ಏಳು', 8: 'ಎಂಟು', 9: 'ಒಂಬತ್ತು', 10: 'ಹತ್ತು',
+        11: 'ಹನ್ನೊಂದು', 12: 'ಹನ್ನೆರಡು', 13: 'ಹದಿಮೂರು', 14: 'ಹದಿನಾಲ್ಕು', 15: 'ಹದಿನೈದು',
+        20: 'ಇಪ್ಪತ್ತು', 30: 'ಮೂವತ್ತು'
+      };
+      return map[n] || String(n);
+    }
+
+    function parseLines(text) {
+      return String(text || '').split('\n').map(s => s.trim()).filter(Boolean);
+    }
+
+    function replacePlaceholders(text) {
+      const name = document.getElementById('senderName').value.trim() || '_________________';
+      const desig = document.getElementById('signatureLabel').value.trim() || 'ಸಹ ಶಿಕ್ಷಕರು';
+      const dateStr = formatDisplayDate(document.getElementById('letterDate').value);
+      return String(text || '')
+        .split('{{SCHOOL_NAME}}').join(schoolMeta.nameKn)
+        .split('{{TEACHER_NAME}}').join(name)
+        .split('{{DESIGNATION}}').join(desig)
+        .split('{{DATE}}').join(dateStr)
+        .split('{{PLACE}}').join(document.getElementById('letterPlace').value.trim() || 'ಮರ್ಚೆಡ್');
+    }
+
+    // ================= MODULAR PARTS & UI =================
+    function renderPartChips() {
+      document.getElementById('partChipsContainer').innerHTML = PART_DEFS.map(p => {
+        const on = Boolean(visibleParts[p.key]);
+        return `<button type="button" onclick="togglePart('${p.key}')" class="part-chip ${on ? 'part-chip-on' : 'part-chip-off'}">
+          <i class="fa-solid ${on ? 'fa-check' : 'fa-plus'} text-[9px]"></i> ${escapeHtml(p.label)}
+        </button>`;
+      }).join('');
+    }
+
+    function applyPartVisibility() {
+      PART_DEFS.forEach(p => {
+        const el = document.getElementById(`blk-${p.key}`);
+        if (el) el.classList.toggle('hidden', !visibleParts[p.key]);
+      });
+      if (visibleParts.table) renderTableBuilder();
+      renderPartChips();
+      autoGrowAllTextareas();
+      syncPrintSheet();
+    }
+
+    function togglePart(key, forceVal) {
+      visibleParts[key] = typeof forceVal === 'boolean' ? forceVal : !visibleParts[key];
+      if (key === 'references' && visibleParts[key] && document.querySelectorAll('.ref-row-input').length === 0) {
+        addReferenceRow('');
+      }
+      applyPartVisibility();
+    }
+
+    function onBlankMarginToggle() {
+      const isBlank = document.getElementById('blankMarginToggle').checked;
+      document.getElementById('headerVisualContent').classList.toggle('hidden', isBlank);
+      document.getElementById('headerBlankSpacer').classList.toggle('hidden', !isBlank);
+      syncPrintSheet();
+    }
+
+    function onSeparatorStyleChange() {
+      document.getElementById('separatorPreviewText').textContent = document.getElementById('separatorStyle').value;
+      syncPrintSheet();
+    }
+
+    function onCategoryChange() {
+      const cat = document.getElementById('letterCategory').value;
+      document.getElementById('leaveHelperBox').classList.toggle('hidden', cat !== 'leave');
+      syncPrintSheet();
+    }
+
+    function onLeaveDurationModeChange() {
+      const mode = document.getElementById('leaveDurationMode').value;
+      const isHalf = mode === 'half_fn' || mode === 'half_an';
+      document.getElementById('leaveToDate').classList.toggle('hidden', isHalf);
+      document.getElementById('leaveRangeArrow').classList.toggle('hidden', isHalf);
+      if (isHalf) {
+        document.getElementById('leaveToDate').value = document.getElementById('leaveFromDate').value;
+      }
+    }
+
+    function onLeaveFromDateChange() {
+      const mode = document.getElementById('leaveDurationMode').value;
+      const from = document.getElementById('leaveFromDate').value;
+      const toEl = document.getElementById('leaveToDate');
+      if (mode !== 'full' || !toEl.value || toEl.value < from) {
+        toEl.value = from;
+      }
+    }
+
+    function mirrorSenderFields(source) {
+      if (source === 'top') {
+        document.getElementById('senderName').value = document.getElementById('senderTopName').value;
+        document.getElementById('signatureLabel').value = document.getElementById('senderTopDesig').value;
+        document.getElementById('senderOffice').value = document.getElementById('senderTopOffice').value;
+        document.getElementById('senderPhone').value = document.getElementById('senderTopPhone').value;
+      } else {
+        document.getElementById('senderTopName').value = document.getElementById('senderName').value;
+        document.getElementById('senderTopDesig').value = document.getElementById('signatureLabel').value;
+        document.getElementById('senderTopOffice').value = document.getElementById('senderOffice').value;
+        document.getElementById('senderTopPhone').value = document.getElementById('senderPhone').value;
+      }
+      syncPrintSheet();
+    }
+
+    // ================= INITIALIZATION =================
+    async function initPage() {
+      document.getElementById('letterDate').value = todayISO();
+      document.getElementById('leaveFromDate').value = todayISO();
+      document.getElementById('leaveToDate').value = todayISO();
+      document.getElementById('academicYear').value = getAcademicYearFromDate(todayISO());
+      document.getElementById('headerSchoolName').value = schoolMeta.nameKn;
+      document.getElementById('headerSubLine').value = schoolMeta.udise ? `ತಾ||ಜಿ|| ರಾಯಚೂರು • UDISE: ${schoolMeta.udise}` : 'ತಾ||ಜಿ|| ರಾಯಚೂರು';
+      document.getElementById('canvasSchoolLogo').src = schoolMeta.logo;
+      document.getElementById('senderOffice').value = schoolMeta.nameKn;
+      document.getElementById('senderTopOffice').value = schoolMeta.nameKn;
+
+      await loadAuthAndSchoolInfo();
+      await loadAllData();
+      populateSelectors();
+      renderContacts();
+      renderSnippetsManager();
+      renderTemplatesLibrary();
+      renderArchive();
+      restoreDraftIfAny();
+      if (!document.getElementById('letterNo').value.trim()) generateNextLetterNo(true);
+      applyPartVisibility();
+      autoGrowAllTextareas();
+
+      window.addEventListener('beforeprint', () => {
+        if (document.body.dataset.printMode !== 'register') {
+          document.body.dataset.printMode = 'letter';
+          syncPrintSheet();
+        }
+      });
+
+      const urlTab = new URLSearchParams(window.location.search).get('tab');
+      if (['write', 'archive', 'contacts', 'templates'].includes(urlTab)) switchTab(urlTab);
+    }
+
+    async function loadAuthAndSchoolInfo() {
+      if (!supabaseClient) return;
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session) return;
+        currentUser = session.user;
+        const { data: profile } = await supabaseClient.from('profiles').select('name, role, school_id, phone').eq('id', currentUser.id).maybeSingle();
+        if (profile && profile.school_id) {
+          currentSchoolId = String(profile.school_id);
+          localStorage.setItem('school_id', currentSchoolId);
+          const { data: sch } = await supabaseClient.from('schools').select('school_name_en, school_name_kn, udise_code').eq('id', profile.school_id).maybeSingle();
+          if (sch) {
+            schoolMeta.nameKn = sch.school_name_kn || schoolMeta.nameKn;
+            schoolMeta.nameEn = sch.school_name_en || schoolMeta.nameEn;
+            schoolMeta.udise = sch.udise_code || schoolMeta.udise;
+            document.getElementById('headerSchoolName').value = schoolMeta.nameKn;
+            document.getElementById('headerSubLine').value = schoolMeta.udise ? `${schoolMeta.nameEn} • UDISE: ${schoolMeta.udise}` : schoolMeta.nameEn;
+          }
+        }
+        try {
+          const { data: settings } = await supabaseClient.from('school_settings').select('settings_value').eq('school_id', currentSchoolId).eq('settings_key', 'school_info').maybeSingle();
+          if (settings?.settings_value?.logo_url) {
+            schoolMeta.logo = settings.settings_value.logo_url;
+            document.getElementById('canvasSchoolLogo').src = schoolMeta.logo;
+          }
+        } catch (e) {}
+        try {
+          const { data: tData } = await supabaseClient.from('teachers').select('name, designation, contact').eq('school_id', currentSchoolId).order('name', { ascending: true });
+          if (Array.isArray(tData)) schoolTeachers = tData;
+        } catch (e) {}
+      } catch (err) {
+        console.warn('Auth/School load warning:', err);
+      }
+    }
+
+    async function loadAllData() {
+      const badge = document.getElementById('syncModeBadge');
+      try { savedSnippets = JSON.parse(localStorage.getItem(LS_KEYS.snippets()) || '[]'); } catch (e) { savedSnippets = []; }
+      if (supabaseClient && currentUser) {
+        try {
+          const [cRes, tRes, lRes] = await Promise.all([
+            supabaseClient.from('letter_contacts').select('*').eq('school_id', currentSchoolId).order('created_at', { ascending: false }),
+            supabaseClient.from('letter_templates').select('*').eq('school_id', currentSchoolId).order('created_at', { ascending: false }),
+            supabaseClient.from('letters_register').select('*').eq('school_id', currentSchoolId).order('letter_date', { ascending: false }).order('created_at', { ascending: false })
+          ]);
+          if (!cRes.error && !tRes.error && !lRes.error) {
+            useSupabaseTables = true;
+            savedContacts = cRes.data || [];
+            customTemplates = tRes.data || [];
+            savedLetters = lRes.data || [];
+            // Optional letter_snippets table check
+            try {
+              const sRes = await supabaseClient.from('letter_snippets').select('*').eq('school_id', currentSchoolId).order('created_at', { ascending: false });
+              if (!sRes.error) {
+                useSupabaseSnippets = true;
+                savedSnippets = sRes.data || [];
+              }
+            } catch (e) {}
+            badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+            badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> Cloud Synced (Supabase)';
+            saveLocalBackup();
+            return;
+          }
+        } catch (e) {}
+      }
+      useSupabaseTables = false;
+      useSupabaseSnippets = false;
+      try { savedContacts = JSON.parse(localStorage.getItem(LS_KEYS.contacts()) || '[]'); } catch (e) { savedContacts = []; }
+      try { customTemplates = JSON.parse(localStorage.getItem(LS_KEYS.templates()) || '[]'); } catch (e) { customTemplates = []; }
+      try { savedLetters = JSON.parse(localStorage.getItem(LS_KEYS.letters()) || '[]'); } catch (e) { savedLetters = []; }
+      badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+      badge.innerHTML = '<i class="fa-solid fa-hard-drive"></i> Local Mode (Cloud ಗೆ create_letters_tables.sql Run ಮಾಡಿ)';
+    }
+
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem(LS_KEYS.contacts(), JSON.stringify(savedContacts));
+        localStorage.setItem(LS_KEYS.templates(), JSON.stringify(customTemplates));
+        localStorage.setItem(LS_KEYS.letters(), JSON.stringify(savedLetters));
+        localStorage.setItem(LS_KEYS.snippets(), JSON.stringify(savedSnippets));
+      } catch (e) {}
+    }
+
+    function getAllContacts() {
+      const presets = DEFAULT_CONTACTS.map(c =>
+        c.id === 'preset-hm' || c.id === 'preset-sdmc'
+          ? { ...c, office: c.id === 'preset-hm' ? schoolMeta.nameKn : c.office, address: c.id === 'preset-sdmc' ? schoolMeta.nameKn : c.address }
+          : c
+      );
+      return [...savedContacts, ...presets];
+    }
+
+    function getAllTemplates() {
+      return [...customTemplates.map(t => ({ ...t, builtin: false })), ...BUILTIN_TEMPLATES];
+    }
+
+    function getSnippetsByType(type) {
+      const custom = savedSnippets.filter(s => s.part_type === type).map(s => ({ ...s, builtin: false }));
+      const defaults = DEFAULT_SNIPPETS.filter(s => s.part_type === type);
+      if (type === 'subject') {
+        const fromTpls = getAllTemplates().filter(t => t.subject).map(t => ({
+          id: 'tplsubj:' + t.id, part_type: 'subject', label: (t.builtin ? '' : '★ ') + (t.subject || t.title).slice(0, 62),
+          content: t.subject, builtin: true
+        }));
+        return [...custom, ...fromTpls];
+      }
+      if (type === 'matter') {
+        const fromTpls = getAllTemplates().filter(t => t.body_matter).map(t => ({
+          id: 'tplmat:' + t.id, part_type: 'matter', label: (t.builtin ? '' : '★ ') + t.title,
+          content: t.body_matter, builtin: true
+        }));
+        return [...custom, ...fromTpls];
+      }
+      return [...custom, ...defaults];
+    }
+
+    // ================= TABS =================
+    function switchTab(tab) {
+      ['write', 'archive', 'contacts', 'templates'].forEach(id => {
+        document.getElementById(`tabPanel-${id}`).classList.toggle('hidden', id !== tab);
+        document.getElementById(`tabBtn-${id}`).className = id === tab
+          ? 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition tab-btn-active'
+          : 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100';
+      });
+      if (tab === 'write') autoGrowAllTextareas();
+      if (tab === 'archive') renderArchive();
+      if (tab === 'contacts') renderContacts();
+      if (tab === 'templates') { renderSnippetsManager(); renderTemplatesLibrary(); }
+    }
+
+    // ================= POPULATE ALL INLINE DROPDOWNS =================
+    function populateSnippetDropdown(type, placeholder) {
+      const sel = document.getElementById(`dd-${type}`);
+      if (!sel) return;
+      const items = getSnippetsByType(type);
+      sel.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>` +
+        items.map(s => `<option value="${escapeHtml(s.id)}">${s.builtin ? '' : '★ '}${escapeHtml(s.label)}</option>`).join('');
+    }
+
+    function populateSelectors() {
+      let tplHtml = '<option value="">-- Select Ready Letter Model / ಮಾದರಿ ಪತ್ರ --</option>';
+      if (customTemplates.length > 0) {
+        tplHtml += '<optgroup label="★ Saved Custom Models">';
+        customTemplates.forEach(t => tplHtml += `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)}</option>`);
+        tplHtml += '</optgroup>';
+      }
+      tplHtml += '<optgroup label="Built-in Karnataka School Models (21)">';
+      BUILTIN_TEMPLATES.forEach(t => tplHtml += `<option value="${escapeHtml(t.id)}">[${escapeHtml(CATEGORY_LABELS[t.category] || t.category)}] ${escapeHtml(t.title)}</option>`);
+      tplHtml += '</optgroup>';
+      document.getElementById('templateSelector').innerHTML = tplHtml;
+
+      // Populate every section's inline dropdown
+      populateSnippetDropdown('header', '▾ Saved Headers');
+      populateSnippetDropdown('prefix', '▾ No. Prefix');
+      populateSnippetDropdown('heading', '▾ Saved Headings');
+      populateSnippetDropdown('salutation', '▾ Salutations');
+      populateSnippetDropdown('subject', '▾ Saved Subjects');
+      populateSnippetDropdown('reference', '▾ Saved References');
+      populateSnippetDropdown('matter', '▾ Saved Matters');
+      populateSnippetDropdown('table', '▾ Saved Tables');
+      populateSnippetDropdown('closing', '▾ Closings');
+      populateSnippetDropdown('enclosure', '▾ Saved Enclosures');
+      populateSnippetDropdown('copy_to', '▾ Saved Copy-To');
+      populateSnippetDropdown('tearoff', '▾ Saved Slips');
+
+      const allC = getAllContacts();
+      const recOpts = '<option value="">▾ Select Recipient / ವಿಳಾಸ</option>' +
+        allC.filter(c => c.contact_type === 'recipient' || c.contact_type === 'both')
+          .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}${c.builtin ? '' : ' ★'}</option>`).join('');
+      document.getElementById('savedRecipientSelect').innerHTML = recOpts;
+
+      const sndOpts = '<option value="">▾ Saved Sender</option>' +
+        allC.filter(c => c.contact_type === 'sender' || c.contact_type === 'both')
+          .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}${c.builtin ? '' : ' ★'}</option>`).join('');
+      document.getElementById('savedSenderTopSelect').innerHTML = sndOpts;
+      document.getElementById('savedSenderBottomSelect').innerHTML = sndOpts;
+
+      const tOpts = '<option value="">▾ Pick Teacher</option>' +
+        schoolTeachers.map((t, i) => `<option value="${i}">${escapeHtml(t.name)} (${escapeHtml(t.designation || 'Teacher')})</option>`).join('');
+      document.getElementById('teacherTopSelect').innerHTML = tOpts;
+      document.getElementById('teacherBottomSelect').innerHTML = tOpts;
+    }
+
+    // ================= PER-SECTION SAVE / APPLY / DELETE SNIPPETS =================
+    function extractCurrentPartContent(type) {
+      switch (type) {
+        case 'header':
+          return {
+            top: document.getElementById('headerTopLine').value.trim(),
+            school: document.getElementById('headerSchoolName').value.trim(),
+            sub: document.getElementById('headerSubLine').value.trim()
+          };
+        case 'prefix': {
+          const v = document.getElementById('letterNo').value.trim();
+          const m = v.split('/')[0];
+          return (m || v).trim();
+        }
+        case 'heading': return document.getElementById('letterHeading').value.trim();
+        case 'salutation': return document.getElementById('letterSalutation').value.trim();
+        case 'subject': return document.getElementById('letterSubject').value.trim();
+        case 'reference': {
+          const refs = getReferencesFromUI();
+          return refs[refs.length - 1] || '';
+        }
+        case 'matter': return document.getElementById('letterBody').value.trim();
+        case 'table': return JSON.parse(JSON.stringify(tableState));
+        case 'closing': return document.getElementById('letterClosing').value.trim();
+        case 'enclosure': return document.getElementById('letterEnclosures').value.trim();
+        case 'copy_to': return document.getElementById('letterCopyTo').value.trim();
+        case 'tearoff': return document.getElementById('letterTearoff').value.trim();
+        default: return '';
+      }
+    }
+
+    function openSaveSnippet(type, overrideContent = null) {
+      const content = overrideContent !== null ? overrideContent : extractCurrentPartContent(type);
+      const isEmpty = !content || (typeof content === 'string' && !content.trim()) ||
+        (type === 'header' && !content.school && !content.top);
+      if (isEmpty) {
+        showToast(`ಮೊದಲು "${SNIPPET_TYPE_LABELS[type] || type}" ನಲ್ಲಿ ಏನಾದರೂ ಬರೆಯಿರಿ!`, 'warn');
+        return;
+      }
+      pendingSnippet = { type, content };
+      document.getElementById('saveSnippetModalTitle').textContent = `Save ${SNIPPET_TYPE_LABELS[type] || type}`;
+      let previewText = '';
+      if (type === 'header') previewText = `${content.top}\n${content.school}\n${content.sub}`;
+      else if (type === 'table') previewText = `Columns: ${(content.columns || []).join(' | ')} (${(content.rows || []).length} rows)`;
+      else previewText = String(content).slice(0, 350);
+      document.getElementById('saveSnippetModalPreview').textContent = previewText;
+      document.getElementById('newSnippetLabel').value = type === 'table'
+        ? (content.columns || []).join(' / ').slice(0, 40)
+        : String(previewText).replace(/\n/g, ' ').slice(0, 45);
+      document.getElementById('saveSnippetModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('newSnippetLabel').focus(), 50);
+    }
+
+    function closeSaveSnippetModal() {
+      document.getElementById('saveSnippetModal').classList.add('hidden');
+      pendingSnippet = null;
+    }
+
+    async function confirmSaveSnippet() {
+      if (!pendingSnippet) return;
+      const label = document.getElementById('newSnippetLabel').value.trim();
+      if (!label) { showToast('ದಯವಿಟ್ಟು ಹೆಸರು (Label) ನಮೂದಿಸಿ.', 'warn'); return; }
+
+      const record = {
+        school_id: currentSchoolId,
+        part_type: pendingSnippet.type,
+        label,
+        content: pendingSnippet.content
+      };
+
+      if (useSupabaseSnippets) {
+        const { data, error } = await supabaseClient
+          .from('letter_snippets')
+          .insert({ ...record, created_by: currentUser ? currentUser.id : null })
+          .select()
+          .single();
+        if (error) { showToast('Cloud Save Error: ' + error.message, 'error'); return; }
+        savedSnippets.unshift(data);
+      } else {
+        savedSnippets.unshift({ id: 'sn-' + Date.now() + Math.random().toString(16).slice(2), ...record, created_at: new Date().toISOString() });
+      }
+      saveLocalBackup();
+      populateSelectors();
+      renderSnippetsManager();
+      const savedType = pendingSnippet.type;
+      closeSaveSnippetModal();
+      showToast(`"${label}" (${SNIPPET_TYPE_LABELS[savedType]}) ಯಶಸ್ವಿಯಾಗಿ ಸೇವ್ ಆಗಿದೆ!`);
+    }
+
+    function applySnippet(type, id) {
+      if (!id) return;
+      const item = getSnippetsByType(type).find(s => String(s.id) === String(id));
+      if (!item) return;
+
+      switch (type) {
+        case 'header':
+          document.getElementById('headerTopLine').value = item.content.top || '';
+          document.getElementById('headerSchoolName').value = item.content.school || '';
+          document.getElementById('headerSubLine').value = item.content.sub || '';
+          break;
+        case 'prefix': {
+          const year = document.getElementById('academicYear').value.trim() || getAcademicYearFromDate(document.getElementById('letterDate').value);
+          let maxNum = 0;
+          savedLetters.forEach(l => {
+            if ((l.academic_year || '') === year && l.letter_no) {
+              const m = String(l.letter_no).match(/(\d+)\s*\/\s*\d{4}-\d{2}/) || String(l.letter_no).match(/(\d+)$/);
+              if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+            }
+          });
+          document.getElementById('letterNo').value = `${item.content}/${String(maxNum + 1).padStart(3, '0')}/${year}`;
+          break;
+        }
+        case 'heading':
+          document.getElementById('letterHeading').value = item.content;
+          visibleParts.heading = true;
+          break;
+        case 'salutation':
+          document.getElementById('letterSalutation').value = item.content;
+          visibleParts.salutation = true;
+          break;
+        case 'subject':
+          document.getElementById('letterSubject').value = replacePlaceholders(item.content);
+          visibleParts.subject = true;
+          autoGrow(document.getElementById('letterSubject'));
+          break;
+        case 'reference':
+          visibleParts.references = true;
+          addReferenceRow(replacePlaceholders(item.content));
+          break;
+        case 'matter':
+          document.getElementById('letterBody').value = replacePlaceholders(item.content);
+          visibleParts.matter = true;
+          autoGrow(document.getElementById('letterBody'));
+          break;
+        case 'table':
+          tableState = JSON.parse(JSON.stringify(item.content));
+          visibleParts.table = true;
+          renderTableBuilder();
+          break;
+        case 'closing':
+          document.getElementById('letterClosing').value = item.content;
+          visibleParts.signature = true;
+          autoGrow(document.getElementById('letterClosing'));
+          break;
+        case 'enclosure':
+          document.getElementById('letterEnclosures').value = item.content;
+          visibleParts.enclosures = true;
+          autoGrow(document.getElementById('letterEnclosures'));
+          break;
+        case 'copy_to':
+          document.getElementById('letterCopyTo').value = item.content;
+          visibleParts.copyTo = true;
+          autoGrow(document.getElementById('letterCopyTo'));
+          break;
+        case 'tearoff':
+          document.getElementById('letterTearoff').value = item.content;
+          visibleParts.tearoff = true;
+          autoGrow(document.getElementById('letterTearoff'));
+          break;
+      }
+      applyPartVisibility();
+      const dd = document.getElementById(`dd-${type}`);
+      if (dd) dd.dataset.lastSelectedId = id;
+      showToast(`"${item.label}" ಅಳವಡಿಸಲಾಗಿದೆ!`);
+    }
+
+    async function deleteSelectedSnippet(type) {
+      const dd = document.getElementById(`dd-${type}`);
+      const id = (dd && (dd.value || dd.dataset.lastSelectedId)) || '';
+      const customList = savedSnippets.filter(s => s.part_type === type);
+      if (customList.length === 0) {
+        showToast('ಡಿಲೀಟ್ ಮಾಡಲು ನಿಮ್ಮ ಸ್ವಂತ ಸೇವ್ ಮಾಡಿದ ಐಟಂ ಯಾವುದೂ ಇಲ್ಲ.', 'warn');
+        return;
+      }
+      const target = customList.find(s => String(s.id) === String(id)) || customList[0];
+      if (!confirm(`ಸೇವ್ ಮಾಡಿದ "${target.label}" (${SNIPPET_TYPE_LABELS[type]}) ಅನ್ನು ಡಿಲೀಟ್ ಮಾಡುವುದೇ?`)) return;
+      await deleteSnippetById(target.id);
+    }
+
+    async function deleteSnippetById(id) {
+      if (useSupabaseSnippets) {
+        const { error } = await supabaseClient.from('letter_snippets').delete().eq('id', id);
+        if (error) { showToast(error.message, 'error'); return; }
+      }
+      savedSnippets = savedSnippets.filter(s => String(s.id) !== String(id));
+      saveLocalBackup();
+      populateSelectors();
+      renderSnippetsManager();
+      showToast('ಸೇವ್ ಮಾಡಿದ ಭಾಗವನ್ನು ಡಿಲೀಟ್ ಮಾಡಲಾಗಿದೆ.');
+    }
+
+    function renderSnippetsManager() {
+      const filterType = document.getElementById('snippetFilterType').value;
+      const list = savedSnippets.filter(s => !filterType || s.part_type === filterType);
+      const grid = document.getElementById('snippetsManagerGrid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400 font-semibold">
+          ಇನ್ನೂ ಯಾವುದೇ ಪ್ರತ್ಯೇಕ ಭಾಗಗಳನ್ನು ಸೇವ್ ಮಾಡಿಲ್ಲ. Write Letter ಪುಟದಲ್ಲಿ ಪ್ರತಿ ಭಾಗದ <b>"Save"</b> ಬಟನ್ ಒತ್ತಿ ಸೇವ್ ಮಾಡಿ!
+        </div>`;
+        return;
+      }
+      grid.innerHTML = list.map(s => {
+        const preview = s.part_type === 'header'
+          ? `${s.content.top || ''} • ${s.content.school || ''}`
+          : s.part_type === 'table'
+            ? `Table: ${(s.content.columns || []).join(' | ')}`
+            : String(s.content || '');
+        return `<div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 flex flex-col justify-between gap-2">
+          <div>
+            <span class="text-[9.5px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700">${escapeHtml(SNIPPET_TYPE_LABELS[s.part_type] || s.part_type)}</span>
+            <h4 class="text-xs font-extrabold text-slate-900 mt-1">${escapeHtml(s.label)}</h4>
+            <p class="text-[11px] text-slate-600 line-clamp-2 mt-0.5">${escapeHtml(preview)}</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="applySnippet('${escapeHtml(s.part_type)}', '${escapeHtml(s.id)}'); switchTab('write');" class="flex-1 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold">Use in Letter</button>
+            <button type="button" onclick="if(confirm('Delete?')) deleteSnippetById('${escapeHtml(s.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[10px] font-bold"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ================= CONTACTS / TEACHERS =================
+    function applyContactTo(role, contactId) {
+      if (!contactId) return;
+      const c = getAllContacts().find(x => String(x.id) === String(contactId));
+      if (!c) return;
+      if (role === 'recipient') {
+        document.getElementById('recDesignation').value = c.designation || '';
+        document.getElementById('recOffice').value = c.office || '';
+        document.getElementById('recAddress').value = c.address || '';
+        autoGrow(document.getElementById('recAddress'));
+      } else {
+        document.getElementById('senderName').value = c.name || '';
+        document.getElementById('signatureLabel').value = c.designation || '';
+        document.getElementById('senderOffice').value = c.office || schoolMeta.nameKn;
+        document.getElementById('senderPhone').value = c.phone || '';
+        mirrorSenderFields('bottom');
+      }
+      syncPrintSheet();
+    }
+
+    function applyTeacherAsSender(idx) {
+      if (idx === '') return;
+      const t = schoolTeachers[Number(idx)];
+      if (!t) return;
+      document.getElementById('senderName').value = t.name || '';
+      document.getElementById('signatureLabel').value = t.designation || 'ಸಹ ಶಿಕ್ಷಕರು';
+      document.getElementById('senderOffice').value = schoolMeta.nameKn;
+      document.getElementById('senderPhone').value = t.contact || '';
+      mirrorSenderFields('bottom');
+      syncPrintSheet();
+    }
+
+    async function quickSaveCurrentContact(role) {
+      if (role === 'recipient') {
+        const desig = document.getElementById('recDesignation').value.trim();
+        const office = document.getElementById('recOffice').value.trim();
+        const addr = document.getElementById('recAddress').value.trim();
+        if (!desig && !office) { showToast('ಮೊದಲು Recipient ವಿಳಾಸ ನಮೂದಿಸಿ.', 'warn'); return; }
+        await persistContact({ contact_type: 'recipient', label: desig || office, name: '', designation: desig, office, address: addr, phone: '' });
+      } else {
+        const name = document.getElementById('senderName').value.trim();
+        const desig = document.getElementById('signatureLabel').value.trim();
+        const office = document.getElementById('senderOffice').value.trim();
+        const phone = document.getElementById('senderPhone').value.trim();
+        if (!name && !desig) { showToast('ಮೊದಲು Sender ಹೆಸರು/ಹುದ್ದೆ ನಮೂದಿಸಿ.', 'warn'); return; }
+        await persistContact({ contact_type: 'sender', label: name || desig, name, designation: desig, office, address: '', phone });
+      }
+    }
+
+    // ================= REFERENCES & TABLE =================
+    function getReferencesFromUI() {
+      return [...document.querySelectorAll('.ref-row-input')].map(i => i.value.trim()).filter(Boolean);
+    }
+
+    function setReferencesInUI(refs = []) {
+      document.getElementById('referencesContainer').innerHTML = '';
+      (refs || []).forEach(r => addReferenceRow(r));
+    }
+
+    function addReferenceRow(val = '') {
+      const container = document.getElementById('referencesContainer');
+      const idx = container.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'flex items-start gap-1.5';
+      row.innerHTML = `
+        <span class="font-bold text-slate-600 pt-1 w-4 text-center">${idx}.</span>
+        <textarea rows="1" spellcheck="false" class="ref-row-input inline-input flex-1 text-[12.5px] resize-none overflow-hidden" placeholder="ಉಲ್ಲೇಖ ಪತ್ರ ಸಂಖ್ಯೆ ಮತ್ತು ದಿನಾಂಕ..."></textarea>
+        <button type="button" class="tb-btn tb-save mt-0.5 no-print" title="Save this Reference"><i class="fa-solid fa-floppy-disk"></i></button>
+        <button type="button" class="tb-btn tb-del mt-0.5 no-print" title="Remove this Reference"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      const ta = row.querySelector('textarea');
+      ta.value = val;
+      ta.addEventListener('input', () => { autoGrow(ta); syncPrintSheet(); });
+      row.querySelector('.tb-save').addEventListener('click', () => openSaveSnippet('reference', ta.value.trim()));
+      row.querySelector('.tb-del').addEventListener('click', () => { row.remove(); renumberReferences(); syncPrintSheet(); });
+      container.appendChild(row);
+      autoGrow(ta);
+    }
+
+    function renumberReferences() {
+      [...document.querySelectorAll('#referencesContainer > div')].forEach((div, i) => {
+        const span = div.querySelector('span');
+        if (span) span.textContent = `${i + 1}.`;
+      });
+    }
+
+    function renderTableBuilder() {
+      const area = document.getElementById('tableBuilderArea');
+      let html = '<table class="doc-table"><thead><tr>';
+      tableState.columns.forEach((col, ci) => {
+        html += `<th><div class="flex items-center gap-1">
+          <input type="text" spellcheck="false" value="${escapeHtml(col)}" oninput="tableState.columns[${ci}]=this.value; syncPrintSheet();" class="w-full bg-transparent font-bold text-center focus:outline-none">
+          ${tableState.columns.length > 2 ? `<button type="button" onclick="removeTableColumn(${ci})" class="text-red-400 hover:text-red-600 text-[10px]"><i class="fa-solid fa-xmark"></i></button>` : ''}
+        </div></th>`;
+      });
+      html += '<th class="w-6"></th></tr></thead><tbody>';
+      tableState.rows.forEach((r, ri) => {
+        html += '<tr>';
+        tableState.columns.forEach((_, ci) => {
+          html += `<td><input type="text" spellcheck="false" value="${escapeHtml(r[ci] || '')}" oninput="tableState.rows[${ri}][${ci}]=this.value; syncPrintSheet();" class="w-full bg-transparent focus:outline-none"></td>`;
+        });
+        html += `<td class="text-center"><button type="button" onclick="removeTableRow(${ri})" class="text-red-400 hover:text-red-600 text-[10px]"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+      });
+      html += '</tbody></table>';
+      area.innerHTML = html;
+    }
+
+    function addTableColumn() { tableState.columns.push('ಹೊಸ ಕಾಲಂ'); tableState.rows.forEach(r => r.push('')); renderTableBuilder(); syncPrintSheet(); }
+    function removeTableColumn(ci) { if (tableState.columns.length <= 2) return; tableState.columns.splice(ci, 1); tableState.rows.forEach(r => r.splice(ci, 1)); renderTableBuilder(); syncPrintSheet(); }
+    function addTableRow() { const n = String(tableState.rows.length + 1).padStart(2, '0'); tableState.rows.push(tableState.columns.map((c, i) => (i === 0 && c.includes('ಕ್ರ')) ? n : '')); renderTableBuilder(); syncPrintSheet(); }
+    function removeTableRow(ri) { tableState.rows.splice(ri, 1); if (tableState.rows.length === 0) addTableRow(); renderTableBuilder(); syncPrintSheet(); }
+
+    function appendChip(fieldId, text) {
+      const el = document.getElementById(fieldId);
+      const current = parseLines(el.value);
+      if (current.some(l => l.includes(text))) return;
+      el.value = [...current, fieldId === 'letterCopyTo' ? `${current.length + 1}. ${text}` : text].join('\n');
+      autoGrow(el);
+      syncPrintSheet();
+    }
+
+    // ================= LEAVE CALCULATOR (FULL + HALF DAY FN/AN!) =================
+    function applyLeaveDatesToLetter() {
+      const mode = document.getElementById('leaveDurationMode').value;
+      const from = document.getElementById('leaveFromDate').value;
+      const to = (mode === 'full' ? document.getElementById('leaveToDate').value : from) || from;
+      const lType = document.getElementById('leaveTypeSelect').value;
+      const reason = document.getElementById('leaveReasonInput').value.trim() || 'ವೈಯಕ್ತಿಕ ಕಾರಣ';
+      if (!from) { showToast('ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ದಿನಾಂಕ ಆಯ್ಕೆ ಮಾಡಿ.', 'warn'); return; }
+
+      const teacher = document.getElementById('senderName').value.trim() || '_________________';
+      const desig = document.getElementById('signatureLabel').value.trim() || 'ಸಹ ಶಿಕ್ಷಕರು';
+
+      if (mode === 'half_fn' || mode === 'half_an') {
+        const sessionLabel = mode === 'half_fn' ? 'ಪೂರ್ವಾಹ್ನ (Forenoon)' : 'ಅಪರಾಹ್ನ (Afternoon)';
+        document.getElementById('letterSubject').value = `ಅರ್ಧ (0.5) ದಿನದ ${lType} - ${sessionLabel} ಮಂಜೂರು ಮಾಡುವ ಕುರಿತು.`;
+        document.getElementById('letterBody').value =
+          `ಮೇಲ್ಕಂಡ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ, ${teacher} (${desig}, ${schoolMeta.nameKn}) ಆದ ನನಗೆ ${reason} ನಿಮಿತ್ತ ದಿನಾಂಕ ${formatDisplayDate(from)} ರಂದು ${sessionLabel} ಅವಧಿಯಲ್ಲಿ ಶಾಲಾ ಕರ್ತವ್ಯಕ್ಕೆ ಹಾಜರಾಗಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.\n\nಆದ್ದರಿಂದ ದಯವಿಟ್ಟು ನನಗೆ ದಿನಾಂಕ ${formatDisplayDate(from)} ರಂದು ಅರ್ಧ (0.5) ದಿನದ ${lType} (${sessionLabel}) ಮಂಜೂರು ಮಾಡಬೇಕೆಂದು ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ. ರಜೆಯ ಅವಧಿಯಲ್ಲಿ ನನ್ನ ತರಗತಿಗಳ ಪಾಠ-ಪ್ರವಚನಗಳಿಗೆ ಪರ್ಯಾಯ ವ್ಯವಸ್ಥೆ ಮಾಡಲು ಸಹಕರಿಸಬೇಕೆಂದು ಕೋರುತ್ತೇನೆ.`;
+        visibleParts.subject = true;
+        visibleParts.matter = true;
+        applyPartVisibility();
+        showToast(`ಅರ್ಧ ದಿನದ ${lType} (${sessionLabel}) ಭರ್ತಿ ಮಾಡಲಾಗಿದೆ!`);
+        return;
+      }
+
+      const d1 = new Date(from);
+      const d2 = new Date(to);
+      if (d2 < d1) { showToast('To Date, From Date ಗಿಂತ ಹಿಂದಿರಬಾರದು!', 'error'); return; }
+      const days = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+      const word = getKannadaNumberWord(days);
+      const pad = String(days).padStart(2, '0');
+      const range = days === 1
+        ? `ದಿನಾಂಕ ${formatDisplayDate(from)} ರಂದು`
+        : `ದಿನಾಂಕ ${formatDisplayDate(from)} ರಿಂದ ${formatDisplayDate(to)} ರವರೆಗೆ`;
+
+      document.getElementById('letterSubject').value = `${word} (${pad}) ದಿನದ ${lType} ಮಂಜೂರು ಮಾಡುವ ಕುರಿತು.`;
+      document.getElementById('letterBody').value =
+        `ಮೇಲ್ಕಂಡ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ, ${teacher} (${desig}, ${schoolMeta.nameKn}) ಆದ ನನಗೆ ${reason} ನಿಮಿತ್ತ ${range} ಒಟ್ಟು ${word} (${pad}) ದಿನಗಳ ಕಾಲ ಶಾಲಾ ಕರ್ತವ್ಯಕ್ಕೆ ಹಾಜರಾಗಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.\n\nಆದ್ದರಿಂದ ದಯವಿಟ್ಟು ನನಗೆ ಮೇಲ್ಕಂಡ ${word} (${pad}) ದಿನದ ${lType} ಮಂಜೂರು ಮಾಡಬೇಕೆಂದು ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ. ರಜೆಯ ಅವಧಿಯಲ್ಲಿ ನನ್ನ ತರಗತಿಗಳ ಪಾಠ-ಪ್ರವಚನಗಳಿಗೆ ಪರ್ಯಾಯ ವ್ಯವಸ್ಥೆ ಮಾಡಲು ಸಹಕರಿಸಬೇಕೆಂದು ಕೋರುತ್ತೇನೆ.`;
+      visibleParts.subject = true;
+      visibleParts.matter = true;
+      applyPartVisibility();
+      showToast(`${days} ದಿನದ ${lType} ಭರ್ತಿ ಮಾಡಲಾಗಿದೆ!`);
+    }
+
+    // ================= TEMPLATE LOADING =================
+    function applySelectedTemplate(tplId) {
+      if (!tplId) return;
+      const tpl = getAllTemplates().find(t => String(t.id) === String(tplId));
+      if (!tpl) return;
+
+      document.getElementById('letterCategory').value = tpl.category || 'official';
+      document.getElementById('letterHeading').value = tpl.heading_text || '';
+      document.getElementById('letterSubject').value = replacePlaceholders(tpl.subject || '');
+      document.getElementById('letterSalutation').value = tpl.salutation ?? 'ಮಾನ್ಯರೇ,';
+      setReferencesInUI((tpl.references_list || []).map(replacePlaceholders));
+      document.getElementById('letterBody').value = replacePlaceholders(tpl.body_matter || '');
+      document.getElementById('letterClosing').value = tpl.closing_text || 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,';
+      document.getElementById('letterEnclosures').value = (tpl.enclosures_list || []).join('\n');
+      document.getElementById('letterCopyTo').value = (tpl.copy_to_list || []).map((line, i) => line.match(/^\d+\./) ? line : `${i + 1}. ${line}`).join('\n');
+      document.getElementById('letterTearoff').value = tpl.tearoff_note || '';
+
+      const style = tpl.letter_style || 'official';
+      const isPersonal = style === 'personal';
+      const isCert = style === 'certificate';
+      const isNotice = style === 'notice';
+
+      visibleParts.header = !isPersonal;
+      visibleParts.meta = !isPersonal;
+      visibleParts.heading = Boolean(tpl.heading_text);
+      visibleParts.recipient = !isCert && !isNotice;
+      visibleParts.salutation = Boolean(tpl.salutation) && !isCert && !isNotice;
+      visibleParts.subject = Boolean(tpl.subject);
+      visibleParts.references = (tpl.references_list || []).length > 0;
+      visibleParts.separator = !isCert && !isPersonal;
+      visibleParts.matter = true;
+      visibleParts.table = Boolean(tpl.table_data && Array.isArray(tpl.table_data.columns));
+      visibleParts.signature = true;
+      visibleParts.enclosures = (tpl.enclosures_list || []).length > 0;
+      visibleParts.copyTo = (tpl.copy_to_list || []).length > 0;
+      visibleParts.tearoff = Boolean(tpl.tearoff_note);
+
+      if (visibleParts.table) tableState = JSON.parse(JSON.stringify(tpl.table_data));
+      document.getElementById('recipientPrefix').value = isPersonal ? 'ಗೆ,' : 'ಇವರಿಗೆ,';
+      if (tpl.default_recipient_preset) applyContactTo('recipient', tpl.default_recipient_preset);
+      if (tpl.category === 'leave') {
+        document.getElementById('leaveDurationMode').value = tpl.id === 'tpl-half-cl' ? 'half_fn' : 'full';
+        onLeaveDurationModeChange();
+        document.getElementById('leaveFromDate').value = todayISO();
+        document.getElementById('leaveToDate').value = todayISO();
+      }
+      onCategoryChange();
+      applyPartVisibility();
+      showToast(`"${tpl.title}" ಮಾದರಿ ಲೋಡ್ ಆಗಿದೆ!`);
+    }
+
+    function generateNextLetterNo(silent = false) {
+      const year = document.getElementById('academicYear').value.trim() || getAcademicYearFromDate(document.getElementById('letterDate').value);
+      let maxNum = 0;
+      savedLetters.forEach(l => {
+        if ((l.academic_year || '') === year && l.letter_no) {
+          const m = String(l.letter_no).match(/(\d+)\s*\/\s*\d{4}-\d{2}/) || String(l.letter_no).match(/(\d+)$/);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        }
+      });
+      const currentPrefix = (document.getElementById('letterNo').value.split('/')[0] || '').trim() || 'ಸ.ಹಿ.ಪ್ರಾ.';
+      document.getElementById('letterNo').value = `${currentPrefix}/${String(maxNum + 1).padStart(3, '0')}/${year}`;
+      syncPrintSheet();
+      if (!silent) showToast(`ಹೊಸ ಜಾವಕ್ ಸಂಖ್ಯೆ: ${document.getElementById('letterNo').value}`);
+    }
+
+    // ================= COLLECT / POPULATE / PRINT =================
+    function collectLetterPayload() {
+      const letterDate = document.getElementById('letterDate').value || todayISO();
+      return {
+        school_id: currentSchoolId,
+        academic_year: document.getElementById('academicYear').value.trim() || getAcademicYearFromDate(letterDate),
+        letter_no: document.getElementById('letterNo').value.trim(),
+        category: document.getElementById('letterCategory').value,
+        letter_style: document.getElementById('blankMarginToggle').checked ? 'blank_margin' : (visibleParts.header ? 'official' : 'personal'),
+        heading_text: document.getElementById('letterHeading').value.trim(),
+        letter_date: letterDate,
+        place: document.getElementById('letterPlace').value.trim(),
+        sender_snapshot: {
+          name: document.getElementById('senderName').value.trim(),
+          designation: document.getElementById('signatureLabel').value.trim(),
+          office: document.getElementById('senderOffice').value.trim(),
+          phone: document.getElementById('senderPhone').value.trim(),
+          show_top: visibleParts.senderTop,
+          visible_parts: { ...visibleParts },
+          header_top: document.getElementById('headerTopLine').value,
+          header_school: document.getElementById('headerSchoolName').value,
+          header_sub: document.getElementById('headerSubLine').value,
+          blank_margin: document.getElementById('blankMarginToggle').checked,
+          recipient_prefix: document.getElementById('recipientPrefix').value,
+          separator_style: document.getElementById('separatorStyle').value
+        },
+        recipient_snapshot: {
+          designation: document.getElementById('recDesignation').value.trim(),
+          office: document.getElementById('recOffice').value.trim(),
+          address: document.getElementById('recAddress').value.trim()
+        },
+        salutation: document.getElementById('letterSalutation').value.trim(),
+        subject: document.getElementById('letterSubject').value.trim(),
+        references_list: getReferencesFromUI(),
+        show_separator: visibleParts.separator,
+        body_matter: document.getElementById('letterBody').value,
+        table_data: visibleParts.table ? JSON.parse(JSON.stringify(tableState)) : null,
+        closing_text: document.getElementById('letterClosing').value,
+        signature_label: document.getElementById('signatureLabel').value.trim(),
+        enclosures_list: parseLines(document.getElementById('letterEnclosures').value),
+        copy_to_list: parseLines(document.getElementById('letterCopyTo').value),
+        tearoff_note: document.getElementById('letterTearoff').value.trim(),
+        status: document.getElementById('letterStatus').value,
+        issued_date: document.getElementById('letterStatus').value === 'issued' ? letterDate : null,
+        remarks: document.getElementById('letterRemarks').value.trim()
+      };
+    }
+
+    function populateFormFromLetter(data, isDuplicate = false) {
+      editingLetterId = isDuplicate ? null : (data.id || null);
+      document.getElementById('editingBadge').classList.toggle('hidden', !editingLetterId);
+      document.getElementById('letterCategory').value = data.category || 'official';
+      document.getElementById('letterHeading').value = data.heading_text || '';
+      document.getElementById('academicYear').value = data.academic_year || getAcademicYearFromDate(todayISO());
+      document.getElementById('letterDate').value = isDuplicate ? todayISO() : (data.letter_date || todayISO());
+      document.getElementById('letterNo').value = isDuplicate ? '' : (data.letter_no || '');
+      document.getElementById('letterPlace').value = data.place || 'ಮರ್ಚೆಡ್';
+      document.getElementById('letterStatus').value = isDuplicate ? 'prepared' : (data.status || 'prepared');
+
+      const rec = data.recipient_snapshot || {};
+      document.getElementById('recDesignation').value = rec.designation || '';
+      document.getElementById('recOffice').value = rec.office || '';
+      document.getElementById('recAddress').value = rec.address || '';
+
+      const snd = data.sender_snapshot || {};
+      document.getElementById('senderName').value = snd.name || '';
+      document.getElementById('signatureLabel').value = data.signature_label || snd.designation || 'ಮುಖ್ಯೋಪಾಧ್ಯಾಯರು';
+      document.getElementById('senderOffice').value = snd.office || schoolMeta.nameKn;
+      document.getElementById('senderPhone').value = snd.phone || '';
+      mirrorSenderFields('bottom');
+
+      if (snd.header_top) document.getElementById('headerTopLine').value = snd.header_top;
+      if (snd.header_school) document.getElementById('headerSchoolName').value = snd.header_school;
+      if (snd.header_sub) document.getElementById('headerSubLine').value = snd.header_sub;
+      document.getElementById('blankMarginToggle').checked = Boolean(snd.blank_margin || data.letter_style === 'blank_margin');
+      onBlankMarginToggle();
+      document.getElementById('recipientPrefix').value = snd.recipient_prefix || 'ಇವರಿಗೆ,';
+      if (snd.separator_style) {
+        document.getElementById('separatorStyle').value = snd.separator_style;
+        document.getElementById('separatorPreviewText').textContent = snd.separator_style;
+      }
+
+      document.getElementById('letterSalutation').value = data.salutation ?? 'ಮಾನ್ಯರೇ,';
+      document.getElementById('letterSubject').value = data.subject || '';
+      setReferencesInUI(data.references_list || []);
+      document.getElementById('letterBody').value = data.body_matter || '';
+      document.getElementById('letterClosing').value = data.closing_text || 'ವಂದನೆಗಳೊಂದಿಗೆ,\nತಮ್ಮ ವಿಶ್ವಾಸಿ,';
+      document.getElementById('letterEnclosures').value = (data.enclosures_list || []).join('\n');
+      document.getElementById('letterCopyTo').value = (data.copy_to_list || []).join('\n');
+      document.getElementById('letterTearoff').value = data.tearoff_note || '';
+      document.getElementById('letterRemarks').value = isDuplicate ? '' : (data.remarks || '');
+
+      if (snd.visible_parts && typeof snd.visible_parts === 'object') {
+        visibleParts = { ...visibleParts, ...snd.visible_parts };
+      }
+      if (data.table_data && Array.isArray(data.table_data.columns)) {
+        tableState = JSON.parse(JSON.stringify(data.table_data));
+      }
+      if (isDuplicate) generateNextLetterNo(true);
+      onCategoryChange();
+      applyPartVisibility();
+    }
+
+    function resetEditorForNewLetter() {
+      editingLetterId = null;
+      document.getElementById('editingBadge').classList.add('hidden');
+      document.getElementById('templateSelector').value = '';
+      document.getElementById('letterHeading').value = '';
+      document.getElementById('letterDate').value = todayISO();
+      document.getElementById('letterSubject').value = '';
+      document.getElementById('letterBody').value = '';
+      document.getElementById('letterEnclosures').value = '';
+      document.getElementById('letterCopyTo').value = '';
+      document.getElementById('letterTearoff').value = '';
+      document.getElementById('letterRemarks').value = '';
+      document.getElementById('letterStatus').value = 'prepared';
+      document.getElementById('blankMarginToggle').checked = false;
+      onBlankMarginToggle();
+      setReferencesInUI([]);
+      visibleParts = {
+        header: true, meta: true, heading: false, senderTop: false,
+        recipient: true, salutation: true, subject: true, references: false,
+        separator: true, matter: true, table: false, signature: true,
+        enclosures: false, copyTo: true, tearoff: false
+      };
+      generateNextLetterNo(true);
+      localStorage.removeItem(LS_KEYS.draft());
+      switchTab('write');
+      applyPartVisibility();
+    }
+
+    function syncPrintSheet() {
+      const d = collectLetterPayload();
+      const fmtDate = formatDisplayDate(d.letter_date);
+      document.getElementById('bottomDatePreview').textContent = `ದಿನಾಂಕ: ${fmtDate}`;
+      let html = '';
+
+      if (visibleParts.header) {
+        if (d.sender_snapshot.blank_margin) {
+          html += `<div style="height: 36mm;"></div>`;
+        } else {
+          html += `<div style="border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 16px; text-align: center;">
+              <img src="${escapeHtml(schoolMeta.logo)}" alt="Logo" style="width: 62px; height: 62px; object-fit: contain;">
+              <div>
+                <div style="font-size: 13px; font-weight: 700;">${escapeHtml(d.sender_snapshot.header_top || '')}</div>
+                <div style="font-size: 18px; font-weight: 800; line-height: 1.35;">${escapeHtml(d.sender_snapshot.header_school || '')}</div>
+                <div style="font-size: 12px; font-weight: 600;">${escapeHtml(d.sender_snapshot.header_sub || '')}</div>
+              </div>
+            </div>
+          </div>`;
+        }
+      }
+      if (visibleParts.meta) {
+        html += `<div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 14px;">
+          <div>${d.letter_no ? `ಸಂಖ್ಯೆ:- ${escapeHtml(d.letter_no)}` : ''}</div>
+          <div>ದಿನಾಂಕ:- ${escapeHtml(fmtDate)}</div>
+        </div>`;
+      }
+      if (visibleParts.heading && d.heading_text) {
+        html += `<div style="text-align: center; margin: 14px 0;"><span style="font-size: 16px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px;">${escapeHtml(d.heading_text)}</span></div>`;
+      }
+      if (visibleParts.senderTop && (d.sender_snapshot.name || d.sender_snapshot.designation || d.sender_snapshot.office)) {
+        html += `<div style="font-size: 13px; margin-bottom: 12px;"><div style="font-weight: 700;">ಇಂದ,</div><div style="padding-left: 24px;">
+          ${d.sender_snapshot.name ? `<div style="font-weight: 600;">${escapeHtml(d.sender_snapshot.name)}</div>` : ''}
+          ${d.sender_snapshot.designation ? `<div>${escapeHtml(d.sender_snapshot.designation)}</div>` : ''}
+          ${d.sender_snapshot.office ? `<div>${escapeHtml(d.sender_snapshot.office)}</div>` : ''}
+          ${d.sender_snapshot.phone ? `<div>ದೂ.ಸಂ.: ${escapeHtml(d.sender_snapshot.phone)}</div>` : ''}
+        </div></div>`;
+      }
+      if (visibleParts.recipient && (d.recipient_snapshot.designation || d.recipient_snapshot.office || d.recipient_snapshot.address)) {
+        html += `<div style="font-size: 13px; margin-bottom: 14px;"><div style="font-weight: 700;">${escapeHtml(d.sender_snapshot.recipient_prefix || 'ಇವರಿಗೆ,')}</div><div style="padding-left: 24px;">
+          ${d.recipient_snapshot.designation ? `<div style="font-weight: 700;">${escapeHtml(d.recipient_snapshot.designation)}</div>` : ''}
+          ${d.recipient_snapshot.office ? `<div>${escapeHtml(d.recipient_snapshot.office)}</div>` : ''}
+          ${d.recipient_snapshot.address ? `<div style="white-space: pre-line;">${escapeHtml(d.recipient_snapshot.address)}</div>` : ''}
+        </div></div>`;
+      }
+      if (visibleParts.salutation && d.salutation) {
+        html += `<div style="font-size: 13px; font-weight: 600; margin-bottom: 8px;">${escapeHtml(d.salutation)}</div>`;
+      }
+      if (visibleParts.subject && d.subject) {
+        html += `<div style="display: flex; gap: 8px; font-size: 13.5px; font-weight: 700; margin-bottom: 8px; padding-left: 24px;">
+          <span style="white-space: nowrap;">ವಿಷಯ:-</span>
+          <span style="white-space: pre-line;">${escapeHtml(d.subject)}</span>
+        </div>`;
+      }
+      if (visibleParts.references && d.references_list.length > 0) {
+        html += `<div style="display: flex; gap: 8px; font-size: 12.5px; margin-bottom: 8px; padding-left: 24px;">
+          <span style="white-space: nowrap; font-weight: 700;">ಉಲ್ಲೇಖ:-</span>
+          <ol style="margin: 0; padding-left: 18px;">${d.references_list.map(r => `<li style="margin-bottom: 2px;">${escapeHtml(r)}</li>`).join('')}</ol>
+        </div>`;
+      }
+      if (visibleParts.separator) {
+        html += `<div style="text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.35em; margin: 10px 0;">${escapeHtml(d.sender_snapshot.separator_style || '@@@@@')}</div>`;
+      }
+      if (visibleParts.matter && d.body_matter) {
+        html += `<div style="font-size: 13.5px; line-height: 1.85; white-space: pre-wrap; text-align: justify; text-indent: 36px; margin: 12px 0;">${escapeHtml(d.body_matter)}</div>`;
+      }
+      if (visibleParts.table && d.table_data && Array.isArray(d.table_data.columns)) {
+        html += `<table style="width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.5px;"><thead><tr>`;
+        d.table_data.columns.forEach(col => { html += `<th style="border: 1px solid #111827; padding: 6px 8px; background: #f1f5f9; font-weight: 700; text-align: center;">${escapeHtml(col)}</th>`; });
+        html += `</tr></thead><tbody>`;
+        (d.table_data.rows || []).forEach(r => {
+          html += `<tr>`;
+          d.table_data.columns.forEach((_, ci) => { html += `<td style="border: 1px solid #111827; padding: 6px 8px;">${escapeHtml(r[ci] || '')}</td>`; });
+          html += `</tr>`;
+        });
+        html += `</tbody></table>`;
+      }
+      if (visibleParts.signature) {
+        html += `<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 34px; font-size: 13px;">
+          <div>
+            ${d.place ? `<div style="font-weight: 600;">ಸ್ಥಳ: ${escapeHtml(d.place)}</div>` : ''}
+            <div style="font-weight: 600;">ದಿನಾಂಕ: ${escapeHtml(fmtDate)}</div>
+          </div>
+          <div style="text-align: center; min-width: 210px;">
+            <div style="white-space: pre-line; font-weight: 600;">${escapeHtml(d.closing_text || '')}</div>
+            <div style="height: 46px;"></div>
+            ${d.sender_snapshot.name ? `<div style="font-weight: 700;">(${escapeHtml(d.sender_snapshot.name)})</div>` : ''}
+            ${d.signature_label ? `<div style="font-weight: 700;">${escapeHtml(d.signature_label)}</div>` : ''}
+            ${d.sender_snapshot.office ? `<div style="font-size: 12px;">${escapeHtml(d.sender_snapshot.office)}</div>` : ''}
+            ${d.sender_snapshot.phone ? `<div style="font-size: 11px;">ದೂ.ಸಂ.: ${escapeHtml(d.sender_snapshot.phone)}</div>` : ''}
+          </div>
+        </div>`;
+      }
+      if (visibleParts.enclosures && d.enclosures_list.length > 0) {
+        html += `<div style="margin-top: 22px; font-size: 12px;"><div style="font-weight: 700; text-decoration: underline;">ಲಗತ್ತುಗಳು:-</div><div style="margin-top: 4px; white-space: pre-line;">${escapeHtml(d.enclosures_list.join('\n'))}</div></div>`;
+      }
+      if (visibleParts.copyTo && d.copy_to_list.length > 0) {
+        html += `<div style="margin-top: 18px; font-size: 12px;"><div style="font-weight: 700; text-decoration: underline;">ಪ್ರತಿಗಳು:-</div><div style="margin-top: 4px; white-space: pre-line;">${escapeHtml(d.copy_to_list.join('\n'))}</div></div>`;
+      }
+      if (visibleParts.tearoff && d.tearoff_note) {
+        html += `<div style="margin-top: 26px; padding-top: 10px; border-top: 1.5px dashed #334155; font-size: 12px;"><div style="text-align: center; font-size: 10px; margin-bottom: 4px;">✂ --------------------- ✂ --------------------- ✂</div><div style="white-space: pre-line;">${escapeHtml(d.tearoff_note)}</div></div>`;
+      }
+
+      document.getElementById('printOnlySheet').innerHTML = html;
+
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = setTimeout(() => {
+        try {
+          if (d.subject || d.body_matter) {
+            localStorage.setItem(LS_KEYS.draft(), JSON.stringify(d));
+            document.getElementById('draftSavedIndicator').textContent = 'Draft auto-saved';
+          }
+        } catch (e) {}
+      }, 600);
+    }
+
+    function restoreDraftIfAny() {
+      try {
+        const raw = localStorage.getItem(LS_KEYS.draft());
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d && (d.subject || d.body_matter)) {
+          populateFormFromLetter(d, false);
+          editingLetterId = null;
+          document.getElementById('editingBadge').classList.add('hidden');
+        }
+      } catch (e) {}
+    }
+
+    async function saveCurrentLetter(andPrint = false) {
+      const payload = collectLetterPayload();
+      if (!payload.subject && !payload.heading_text) { showToast('ದಯವಿಟ್ಟು ವಿಷಯ (Subject) ಅಥವಾ ಶೀರ್ಷಿಕೆ ನಮೂದಿಸಿ.', 'warn'); return; }
+      if (visibleParts.matter && !payload.body_matter.trim()) { showToast('ದಯವಿಟ್ಟು ಪತ್ರದ ವಿವರ (Matter) ನಮೂದಿಸಿ.', 'warn'); return; }
+
+      if (useSupabaseTables) {
+        try {
+          if (editingLetterId) {
+            const { data, error } = await supabaseClient.from('letters_register').update({ ...payload, updated_at: new Date().toISOString() }).eq('id', editingLetterId).select().single();
+            if (error) throw error;
+            const idx = savedLetters.findIndex(l => l.id === editingLetterId);
+            if (idx !== -1) savedLetters[idx] = data;
+          } else {
+            const { data, error } = await supabaseClient.from('letters_register').insert({ ...payload, created_by: currentUser ? currentUser.id : null }).select().single();
+            if (error) throw error;
+            savedLetters.unshift(data);
+            editingLetterId = data.id;
+            document.getElementById('editingBadge').classList.remove('hidden');
+          }
+          saveLocalBackup();
+        } catch (err) {
+          showToast('Cloud Save ದೋಷ: ' + err.message, 'error');
+          return;
+        }
+      } else {
+        const now = new Date().toISOString();
+        if (editingLetterId) {
+          const idx = savedLetters.findIndex(l => l.id === editingLetterId);
+          if (idx !== -1) savedLetters[idx] = { ...savedLetters[idx], ...payload, updated_at: now };
+        } else {
+          const newId = 'local-' + Date.now();
+          savedLetters.unshift({ id: newId, ...payload, created_at: now, updated_at: now });
+          editingLetterId = newId;
+          document.getElementById('editingBadge').classList.remove('hidden');
+        }
+        saveLocalBackup();
+      }
+      localStorage.removeItem(LS_KEYS.draft());
+      renderArchive();
+      showToast('ಪತ್ರ ಯಶಸ್ವಿಯಾಗಿ ಸೇವ್ ಆಗಿದೆ!');
+      if (andPrint) printLetterOnly();
+    }
+
+    function printLetterOnly() {
+      document.body.dataset.printMode = 'letter';
+      syncPrintSheet();
+      setTimeout(() => window.print(), 60);
+    }
+
+    // ================= ARCHIVE =================
+    function getFilteredArchive() {
+      const q = (document.getElementById('archiveSearch').value || '').toLowerCase().trim();
+      const cat = document.getElementById('archiveCategoryFilter').value;
+      const st = document.getElementById('archiveStatusFilter').value;
+      return savedLetters.filter(l => {
+        if (cat && l.category !== cat) return false;
+        if (st && l.status !== st) return false;
+        if (!q) return true;
+        const rec = l.recipient_snapshot || {};
+        const snd = l.sender_snapshot || {};
+        return `${l.letter_no || ''} ${l.subject || ''} ${l.heading_text || ''} ${rec.designation || ''} ${rec.office || ''} ${snd.name || ''} ${l.remarks || ''}`.toLowerCase().includes(q);
+      });
+    }
+
+    function renderArchive() {
+      document.getElementById('archiveCountBadge').textContent = String(savedLetters.length);
+      document.getElementById('statTotal').textContent = String(savedLetters.length);
+      document.getElementById('statDraft').textContent = String(savedLetters.filter(l => l.status === 'draft').length);
+      document.getElementById('statPrepared').textContent = String(savedLetters.filter(l => l.status === 'prepared').length);
+      document.getElementById('statIssued').textContent = String(savedLetters.filter(l => l.status === 'issued').length);
+
+      const list = getFilteredArchive();
+      const tbody = document.getElementById('archiveTableBody');
+      const empty = document.getElementById('archiveEmptyState');
+      if (list.length === 0) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      const badge = st => st === 'issued'
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Issued / ನೀಡಿದೆ</span>'
+        : st === 'draft'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Draft / ಕರಡು</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">Prepared / ಸಿದ್ಧ</span>';
+
+      tbody.innerHTML = list.map(l => {
+        const rec = l.recipient_snapshot || {};
+        const recText = rec.designation || rec.office || '-';
+        return `<tr class="hover:bg-indigo-50/40 transition">
+          <td class="py-3 px-3 font-mono font-bold text-slate-800 whitespace-nowrap">${escapeHtml(l.letter_no || '-')}</td>
+          <td class="py-3 px-3 whitespace-nowrap text-slate-600">${escapeHtml(formatDisplayDate(l.letter_date))}</td>
+          <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[10px]">${escapeHtml(CATEGORY_LABELS[l.category] || l.category)}</span></td>
+          <td class="py-3 px-3 max-w-[180px] truncate font-medium text-slate-700">${escapeHtml(recText)}</td>
+          <td class="py-3 px-3 max-w-[280px] truncate font-semibold text-slate-900">${escapeHtml(l.subject || l.heading_text)}</td>
+          <td class="py-3 px-3 text-center whitespace-nowrap">${badge(l.status)}</td>
+          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="openArchivedLetter('${escapeHtml(l.id)}', false, false)" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" onclick="openArchivedLetter('${escapeHtml(l.id)}', false, true)" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold" title="Reprint"><i class="fa-solid fa-print"></i></button>
+            <button type="button" onclick="openArchivedLetter('${escapeHtml(l.id)}', true, false)" class="px-2 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold" title="Duplicate"><i class="fa-solid fa-copy"></i></button>
+            ${l.status !== 'issued' ? `<button type="button" onclick="markLetterIssued('${escapeHtml(l.id)}')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold" title="Mark Issued"><i class="fa-solid fa-paper-plane"></i></button>` : ''}
+            <button type="button" onclick="deleteArchivedLetter('${escapeHtml(l.id)}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function openArchivedLetter(id, duplicate = false, andPrint = false) {
+      const letter = savedLetters.find(l => String(l.id) === String(id));
+      if (!letter) return;
+      populateFormFromLetter(letter, duplicate);
+      switchTab('write');
+      if (andPrint) setTimeout(() => printLetterOnly(), 150);
+    }
+
+    async function markLetterIssued(id) {
+      const letter = savedLetters.find(l => String(l.id) === String(id));
+      if (!letter) return;
+      const issuedDate = todayISO();
+      if (useSupabaseTables) {
+        const { error } = await supabaseClient.from('letters_register').update({ status: 'issued', issued_date: issuedDate, updated_at: new Date().toISOString() }).eq('id', id);
+        if (error) { showToast(error.message, 'error'); return; }
+      }
+      letter.status = 'issued'; letter.issued_date = issuedDate;
+      saveLocalBackup(); renderArchive();
+      showToast('ಸ್ಥಿತಿ "Issued / ನೀಡಿದೆ" ಎಂದು ನವೀಕರಿಸಲಾಗಿದೆ!');
+    }
+
+    async function deleteArchivedLetter(id) {
+      if (!confirm('ಈ ಪತ್ರವನ್ನು ಡಿಲೀಟ್ ಮಾಡುವುದೇ?')) return;
+      if (useSupabaseTables) {
+        const { error } = await supabaseClient.from('letters_register').delete().eq('id', id);
+        if (error) { showToast(error.message, 'error'); return; }
+      }
+      savedLetters = savedLetters.filter(l => String(l.id) !== String(id));
+      if (editingLetterId === id) { editingLetterId = null; document.getElementById('editingBadge').classList.add('hidden'); }
+      saveLocalBackup(); renderArchive();
+      showToast('ಪತ್ರ ಡಿಲೀಟ್ ಮಾಡಲಾಗಿದೆ.');
+    }
+
+    function printOutwardRegister() {
+      const list = getFilteredArchive();
+      document.getElementById('registerPrintArea').innerHTML = `
+        <div style="text-align: center; margin-bottom: 14px;">
+          <div style="font-size: 12px; font-weight: 700;">ಕರ್ನಾಟಕ ಸರಕಾರ</div>
+          <div style="font-size: 18px; font-weight: 800;">${escapeHtml(schoolMeta.nameKn)}</div>
+          <div style="font-size: 13px; font-weight: 700; text-decoration: underline; margin-top: 4px;">ಪತ್ರಗಳ ಹೊರಹೋಗುವ ವಹಿ (ಜಾವಕ್ ವಹಿ / Outward Letters Register)</div>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+          <thead><tr style="background: #f1f5f9;">
+            <th style="border: 1px solid #111; padding: 6px;">ಕ್ರ.ಸಂ.</th><th style="border: 1px solid #111; padding: 6px;">ಜಾವಕ್ ಸಂಖ್ಯೆ</th>
+            <th style="border: 1px solid #111; padding: 6px;">ದಿನಾಂಕ</th><th style="border: 1px solid #111; padding: 6px;">ಇವರಿಗೆ</th>
+            <th style="border: 1px solid #111; padding: 6px;">ವಿಷಯ</th><th style="border: 1px solid #111; padding: 6px;">ಸ್ಥಿತಿ</th><th style="border: 1px solid #111; padding: 6px;">ಷರಾ</th>
+          </tr></thead>
+          <tbody>${list.map((l, i) => `<tr>
+            <td style="border: 1px solid #111; padding: 5px; text-align: center;">${i + 1}</td>
+            <td style="border: 1px solid #111; padding: 5px;">${escapeHtml(l.letter_no || '-')}</td>
+            <td style="border: 1px solid #111; padding: 5px; white-space: nowrap;">${escapeHtml(formatDisplayDate(l.letter_date))}</td>
+            <td style="border: 1px solid #111; padding: 5px;">${escapeHtml((l.recipient_snapshot || {}).designation || (l.recipient_snapshot || {}).office || '-')}</td>
+            <td style="border: 1px solid #111; padding: 5px;">${escapeHtml(l.subject || l.heading_text || '-')}</td>
+            <td style="border: 1px solid #111; padding: 5px; text-align: center;">${escapeHtml(l.status || '')}</td>
+            <td style="border: 1px solid #111; padding: 5px;">${escapeHtml(l.remarks || '')}</td>
+          </tr>`).join('')}</tbody>
+        </table>`;
+      document.body.dataset.printMode = 'register';
+      setTimeout(() => { window.print(); setTimeout(() => { document.body.dataset.printMode = 'letter'; }, 500); }, 60);
+    }
+
+    function exportArchiveCsv() {
+      const list = getFilteredArchive();
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Letter No', 'Date', 'Academic Year', 'Category', 'Recipient', 'Sender', 'Subject', 'Status', 'Remarks'];
+      const rows = list.map(l => [l.letter_no || '', l.letter_date || '', l.academic_year || '', l.category || '', (l.recipient_snapshot || {}).designation || (l.recipient_snapshot || {}).office || '', (l.sender_snapshot || {}).name || '', l.subject || l.heading_text || '', l.status || '', l.remarks || '']);
+      const csv = '\uFEFF' + [header, ...rows].map(r => r.map(esc).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `Outward_Letters_Register_${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // ================= ADDRESS BOOK =================
+    async function persistContact(payload) {
+      const full = { ...payload, school_id: currentSchoolId };
+      if (useSupabaseTables) {
+        const { data, error } = await supabaseClient.from('letter_contacts').insert({ ...full, created_by: currentUser ? currentUser.id : null }).select().single();
+        if (error) { showToast('Save error: ' + error.message, 'error'); return; }
+        savedContacts.unshift(data);
+      } else {
+        savedContacts.unshift({ id: 'c-' + Date.now() + Math.random().toString(16).slice(2), ...full });
+      }
+      saveLocalBackup(); populateSelectors(); renderContacts();
+      showToast('ವಿಳಾಸ Address Book ನಲ್ಲಿ ಸೇವ್ ಆಗಿದೆ!');
+    }
+
+    async function saveContact() {
+      const id = document.getElementById('contactEditId').value;
+      const payload = {
+        school_id: currentSchoolId, contact_type: document.getElementById('contactType').value,
+        label: document.getElementById('contactLabel').value.trim(), name: document.getElementById('contactName').value.trim(),
+        designation: document.getElementById('contactDesignation').value.trim(), office: document.getElementById('contactOffice').value.trim(),
+        address: document.getElementById('contactAddress').value.trim(), phone: document.getElementById('contactPhone').value.trim()
+      };
+      if (!payload.label) { showToast('Label ನಮೂದಿಸಿ.', 'warn'); return; }
+      if (id) {
+        if (useSupabaseTables) {
+          const { data, error } = await supabaseClient.from('letter_contacts').update({ ...payload, updated_at: new Date().toISOString() }).eq('id', id).select().single();
+          if (error) { showToast(error.message, 'error'); return; }
+          const idx = savedContacts.findIndex(c => c.id === id); if (idx !== -1) savedContacts[idx] = data;
+        } else {
+          const idx = savedContacts.findIndex(c => c.id === id); if (idx !== -1) savedContacts[idx] = { ...savedContacts[idx], ...payload };
+        }
+        saveLocalBackup(); populateSelectors(); renderContacts(); showToast('ವಿಳಾಸ ನವೀಕರಿಸಲಾಗಿದೆ!');
+      } else {
+        await persistContact(payload);
+      }
+      clearContactForm();
+    }
+
+    function editContact(id) {
+      const c = savedContacts.find(x => String(x.id) === String(id)); if (!c) return;
+      document.getElementById('contactEditId').value = c.id;
+      document.getElementById('contactType').value = c.contact_type || 'recipient';
+      document.getElementById('contactLabel').value = c.label || '';
+      document.getElementById('contactName').value = c.name || '';
+      document.getElementById('contactDesignation').value = c.designation || '';
+      document.getElementById('contactOffice').value = c.office || '';
+      document.getElementById('contactAddress').value = c.address || '';
+      document.getElementById('contactPhone').value = c.phone || '';
+    }
+
+    async function deleteContact(id) {
+      if (!confirm('ಈ ವಿಳಾಸವನ್ನು ಡಿಲೀಟ್ ಮಾಡುವುದೇ?')) return;
+      if (useSupabaseTables) {
+        const { error } = await supabaseClient.from('letter_contacts').delete().eq('id', id);
+        if (error) { showToast(error.message, 'error'); return; }
+      }
+      savedContacts = savedContacts.filter(c => String(c.id) !== String(id));
+      saveLocalBackup(); populateSelectors(); renderContacts(); showToast('ವಿಳಾಸ ಡಿಲೀಟ್ ಮಾಡಲಾಗಿದೆ.');
+    }
+
+    function clearContactForm() {
+      ['contactEditId', 'contactLabel', 'contactName', 'contactDesignation', 'contactOffice', 'contactAddress', 'contactPhone'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('contactType').value = 'recipient';
+    }
+
+    function renderContacts() {
+      const q = (document.getElementById('contactSearch').value || '').toLowerCase().trim();
+      const all = getAllContacts().filter(c => !q || `${c.label} ${c.name || ''} ${c.designation || ''} ${c.office || ''} ${c.address || ''}`.toLowerCase().includes(q));
+      document.getElementById('contactsGrid').innerHTML = all.map(c => `
+        <div class="rounded-xl border ${c.builtin ? 'border-slate-200 bg-slate-50/70' : 'border-indigo-200 bg-indigo-50/30'} p-3.5 space-y-1">
+          <div class="flex items-start justify-between gap-2">
+            <div><h3 class="text-xs font-extrabold text-slate-900">${escapeHtml(c.label)}</h3>
+              <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${escapeHtml(c.contact_type)}</span>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" onclick="useContactNow('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold">Use</button>
+              ${!c.builtin ? `<button type="button" onclick="editContact('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-white border border-slate-200 text-indigo-600 text-[10px]"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteContact('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-white border border-slate-200 text-red-500 text-[10px]"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+            </div>
+          </div>
+          ${c.name ? `<p class="text-[11px] font-semibold text-slate-700">${escapeHtml(c.name)}</p>` : ''}
+          ${c.designation ? `<p class="text-[11px] text-slate-600">${escapeHtml(c.designation)}</p>` : ''}
+          ${c.office ? `<p class="text-[11px] text-slate-600">${escapeHtml(c.office)}</p>` : ''}
+          ${c.address ? `<p class="text-[11px] text-slate-500">${escapeHtml(c.address)}</p>` : ''}
+        </div>`).join('');
+    }
+
+    function useContactNow(id) {
+      const c = getAllContacts().find(x => String(x.id) === String(id)); if (!c) return;
+      const role = c.contact_type === 'sender' ? 'sender' : 'recipient';
+      applyContactTo(role, id);
+      visibleParts[role === 'sender' ? 'signature' : 'recipient'] = true;
+      switchTab('write'); applyPartVisibility();
+      showToast(`"${c.label}" ವಿಳಾಸ ಬಳಸಲಾಗಿದೆ!`);
+    }
+
+    // ================= FULL TEMPLATES =================
+    function openSaveTemplateModal() {
+      document.getElementById('newTemplateTitle').value = document.getElementById('letterSubject').value.slice(0, 60) || '';
+      document.getElementById('saveTemplateModal').classList.remove('hidden');
+    }
+
+    function closeSaveTemplateModal() { document.getElementById('saveTemplateModal').classList.add('hidden'); }
+
+    async function confirmSaveTemplate() {
+      const title = document.getElementById('newTemplateTitle').value.trim();
+      const d = collectLetterPayload();
+      if (!title) { showToast('ಮಾದರಿ ಹೆಸರು ನೀಡಿ.', 'warn'); return; }
+      const tplPayload = {
+        school_id: currentSchoolId, category: d.category, letter_style: d.letter_style, language: 'kn',
+        title, subject: d.subject || d.heading_text || title, salutation: d.salutation,
+        references_list: d.references_list, body_matter: d.body_matter, table_data: d.table_data,
+        closing_text: d.closing_text, enclosures_list: d.enclosures_list, copy_to_list: d.copy_to_list
+      };
+      if (useSupabaseTables) {
+        const { data, error } = await supabaseClient.from('letter_templates').insert({ ...tplPayload, created_by: currentUser ? currentUser.id : null }).select().single();
+        if (error) { showToast(error.message, 'error'); return; }
+        customTemplates.unshift(data);
+      } else {
+        customTemplates.unshift({ id: 'tpl-custom-' + Date.now(), ...tplPayload });
+      }
+      saveLocalBackup(); populateSelectors(); renderTemplatesLibrary(); closeSaveTemplateModal();
+      showToast('ಹೊಸ ಪೂರ್ಣ ಮಾದರಿ ಸೇವ್ ಆಗಿದೆ!');
+    }
+
+    async function deleteCustomTemplate(id) {
+      if (!confirm('ಈ ಟೆಂಪ್ಲೇಟ್ ಡಿಲೀಟ್ ಮಾಡುವುದೇ?')) return;
+      if (useSupabaseTables) {
+        const { error } = await supabaseClient.from('letter_templates').delete().eq('id', id);
+        if (error) { showToast(error.message, 'error'); return; }
+      }
+      customTemplates = customTemplates.filter(t => String(t.id) !== String(id));
+      saveLocalBackup(); populateSelectors(); renderTemplatesLibrary();
+      showToast('ಟೆಂಪ್ಲೇಟ್ ಡಿಲೀಟ್ ಮಾಡಲಾಗಿದೆ.');
+    }
+
+    function renderTemplatesLibrary() {
+      const q = (document.getElementById('templateSearch').value || '').toLowerCase().trim();
+      const all = getAllTemplates().filter(t => !q || `${t.title} ${t.subject} ${t.category} ${t.body_matter}`.toLowerCase().includes(q));
+      document.getElementById('templatesGrid').innerHTML = all.map(t => `
+        <div class="bg-white rounded-2xl border ${t.builtin ? 'border-slate-200' : 'border-purple-200'} shadow-sm p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.builtin ? 'bg-slate-100 text-slate-600' : 'bg-purple-100 text-purple-700'}">${escapeHtml(CATEGORY_LABELS[t.category] || t.category)}${t.builtin ? '' : ' • Custom ★'}</span>
+              ${t.table_data ? '<span class="text-[10px] font-bold text-indigo-600"><i class="fa-solid fa-table"></i> Table</span>' : ''}
+            </div>
+            <h3 class="text-xs font-extrabold text-slate-900">${escapeHtml(t.title)}</h3>
+            <p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(t.subject || t.body_matter)}</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="applySelectedTemplate('${escapeHtml(t.id)}'); switchTab('write');" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">Use Model</button>
+            ${!t.builtin ? `<button type="button" onclick="deleteCustomTemplate('${escapeHtml(t.id)}')" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', initPage);
+  </script>
+  <script src="navbar.js"></script>
+</body>
+</html>

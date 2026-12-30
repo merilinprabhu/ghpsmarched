@@ -1,44 +1,92 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="kn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GHPS Marched - SDMC Committee Management / SDMC ಸಮಿತಿ ನಿರ್ವಹಣೆ</title>
+  <title>SDMC ಸಮಿತಿ ನಿರ್ವಹಣೆ & ಸಭಾ ನೋಟೀಸ್ ಪೋರ್ಟಲ್ - GHPS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="supabase.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <style>
-    body { font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif; background-color: #f8fafc; }
+    body { 
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif; 
+      background-color: #f8fafc; 
+    }
+
+    .kannada-font {
+      font-family: 'Noto Sans Kannada', sans-serif;
+    }
+
+    /* Print Specific Styles */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print, #navbar-placeholder, nav, header, button, .tab-nav-btn {
+        display: none !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm 10mm 12mm;
+      }
+      .print-box {
+        border: 2px solid #000 !important;
+        page-break-inside: avoid;
+      }
+      .cut-line {
+        border-top: 1.5px dashed #444 !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- Top Navigation Placeholder (Loaded via navbar.js) -->
-  <div id="navbar-placeholder"></div>
+  <div id="navbar-placeholder" class="no-print"></div>
 
   <!-- Main Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
 
     <!-- Page Header & Actions Banner -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-xl md:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-          <span class="p-3 bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 rounded-2xl border border-purple-200 dark:border-purple-900">
-            <i class="fa-solid fa-users-gear"></i>
-          </span>
-          SDMC ಸಮಿತಿ ನಿರ್ವಹಣೆ / SDMC Committee Portal
-        </h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          ಶಾಲಾ ಅಭಿವೃದ್ಧಿ ಮತ್ತು ಮೇಲ್ವಿಚಾರಣಾ ಸಮಿತಿಯ (SDMC) ಅಧ್ಯಕ್ಷರು, ಸದಸ್ಯರು ಮತ್ತು ವಿವರಗಳ ನಿರ್ವಹಣೆ. ಅಧ್ಯಕ್ಷರ ವಿವರಗಳು ನೇರವಾಗಿ <strong>KDP ಮಾಹಿತಿ</strong> ಗೆ ಲಿಂಕ್ ಆಗಿವೆ.
-        </p>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+      <div class="flex items-start gap-4">
+        <div class="p-3.5 bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 rounded-2xl border border-purple-200 dark:border-purple-900 shrink-0">
+          <i class="fa-solid fa-people-roof text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+            SDMC ಸಮಿತಿ & ಸಭಾ ನೋಟೀಸ್ ಪೋರ್ಟಲ್
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            ಶಾಲಾ ಅಭಿವೃದ್ಧಿ ಮತ್ತು ಮೇಲುಸ್ತುವಾರಿ ಸಮಿತಿ (SDMC) ನಿರ್ವಹಣೆ, ಅಧಿಕೃತ ಸಭಾ ನೋಟೀಸ್ ರಚನೆ ಹಾಗೂ KDP ಮಾಹಿತಿ ನಿರ್ವಹಣಾ ವೇದಿಕೆ.
+          </p>
+        </div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <!-- Quick Action Buttons -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button onclick="switchTab('notice')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2.5 px-4 rounded-xl shadow-sm transition flex items-center gap-2 border-0 cursor-pointer">
+          <i class="fa-solid fa-file-lines"></i> ಸಭಾ ನೋಟೀಸ್ ರಚಿಸಿ
+        </button>
         <button onclick="openSdmcMemberModal()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow transition flex items-center gap-2 border-0 cursor-pointer">
-          <i class="fa-solid fa-user-plus"></i> ಹೊಸ SDMC ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ / Add Member
+          <i class="fa-solid fa-user-plus"></i> ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ
         </button>
         <button onclick="exportSdmcExcel()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow transition flex items-center gap-2 border-0 cursor-pointer">
           <i class="fa-solid fa-file-excel"></i> Excel ರಫ್ತು
@@ -46,61 +94,492 @@
       </div>
     </div>
 
-    <!-- Featured SDMC President KDP Sync Card -->
-    <div class="bg-gradient-to-br from-purple-900 to-indigo-900 text-white rounded-2xl p-6 shadow-lg border border-purple-800 space-y-4">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-purple-700/60 pb-4">
-        <div>
-          <span class="bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">KDP Direct Sync</span>
-          <h2 class="text-lg font-black mt-1">SDMC ಅಧ್ಯಕ್ಷರ ವಿವರ / SDMC President Details</h2>
-        </div>
-        <button onclick="savePresidentKdpDetails()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs py-2 px-4 rounded-xl shadow transition border-0 cursor-pointer">
-          <i class="fa-solid fa-floppy-disk"></i> KDP ಗೆ ಕಳುಹಿಸಿ / Update KDP Sync
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-semibold">
-        <div>
-          <label class="block text-purple-200 mb-1 font-bold">ಅಧ್ಯಕ್ಷರ ಹೆಸರು / President Name *</label>
-          <input type="text" id="sdmcPresidentName" placeholder="YANKAPPA" class="w-full bg-purple-950/60 border border-purple-600 text-white rounded-xl p-3 font-bold outline-none">
-        </div>
-        <div>
-          <label class="block text-purple-200 mb-1 font-bold">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ / Mobile Number *</label>
-          <input type="tel" id="sdmcPresidentMobile" placeholder="7259972833" class="w-full bg-purple-950/60 border border-purple-600 text-white rounded-xl p-3 font-bold outline-none">
-        </div>
-      </div>
+    <!-- Subpage Navigation Tabs Bar -->
+    <div class="bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center gap-1.5 overflow-x-auto no-print">
+      <button onclick="switchTab('dashboard')" id="tabBtn-dashboard" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 border-0 cursor-pointer bg-purple-600 text-white shadow-xs">
+        <i class="fa-solid fa-gauge-high"></i> ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ / Dashboard
+      </button>
+      <button onclick="switchTab('notice')" id="tabBtn-notice" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 border-0 cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <i class="fa-solid fa-bullhorn text-amber-600"></i> ಸಭಾ ನೋಟೀಸ್ / SDMC Notice
+      </button>
+      <button onclick="switchTab('members')" id="tabBtn-members" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 border-0 cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <i class="fa-solid fa-users text-purple-600"></i> ಸಮಿತಿ ಸದಸ್ಯರು / Members List
+      </button>
+      <button onclick="switchTab('meetings')" id="tabBtn-meetings" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 border-0 cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <i class="fa-solid fa-book-bookmark text-emerald-600"></i> ಸಭಾ ನಡವಳಿಗಳು / Meetings & Minutes
+      </button>
+      <button onclick="switchTab('consent')" id="tabBtn-consent" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 border-0 cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <i class="fa-solid fa-handshake text-blue-600"></i> ಪೋಷಕರ ಒಪ್ಪಿಗೆ ಪತ್ರ / Consent
+      </button>
     </div>
 
-    <!-- SDMC Members List Table -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
-      <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-        <i class="fa-solid fa-users text-purple-600"></i> SDMC ಸಮಿತಿಯ ಪದಾಧಿಕಾರಿಗಳು ಮತ್ತು ಸದಸ್ಯರು / Committee Directory
-      </h3>
+    <!-- ================================================================= -->
+    <!-- SUBPAGE 1: DASHBOARD / ಡ್ಯಾಶ್‌ಬೋರ್ಡ್                               -->
+    <!-- ================================================================= -->
+    <div id="subpage-dashboard" class="subpage-content space-y-6">
+      
+      <!-- Quick Stats Row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">ಒಟ್ಟು ಸದಸ್ಯರು / Total</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="statTotalMembers" class="text-2xl font-black text-purple-600">18</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700">ಗುರಿ: 18</span>
+          </div>
+        </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
-              <th class="p-3 text-center w-12">ಕ್ರ.ಸಂ</th>
-              <th class="p-3">ಸದಸ್ಯರ ಹೆಸರು / Name</th>
-              <th class="p-3">ಹುದ್ದೆ / Designation</th>
-              <th class="p-3">ಪ್ರತಿನಿಧಿಸುವ ವರ್ಗ / Category</th>
-              <th class="p-3 text-center">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ / Mobile</th>
-              <th class="p-3 text-center no-print w-24">ಕ್ರಿಯೆ / Action</th>
-            </tr>
-          </thead>
-          <tbody id="sdmcMembersTbody" class="divide-y divide-slate-100 dark:divide-slate-800 font-semibold text-slate-700 dark:text-slate-300">
-            <tr>
-              <td colspan="6" class="p-6 text-center text-slate-400">SDMC ಸದಸ್ಯರ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">ಪೋಷಕ ಪ್ರತಿನಿಧಿಗಳು</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="statParentMembers" class="text-2xl font-black text-indigo-600">15</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">ಮಹಿಳೆಯರು 50%</span>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">ಸಮಿತಿಯ ಸ್ಥಿತಿ / Status</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span class="text-sm font-black text-emerald-600 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> ಸಕ್ರಿಯವಾಗಿದೆ</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">3 ವರ್ಷಗಳ ಅವಧಿ</span>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">ಮುಂದಿನ ಸಭೆ / Next Meeting</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="statNextMeetingDate" class="text-sm font-black text-amber-600">ತಿಂಗಳ 3ನೇ ಶನಿವಾರ</span>
+            <button onclick="switchTab('notice')" class="text-[10px] font-bold text-purple-600 hover:underline border-0 bg-transparent cursor-pointer">ನೋಟೀಸ್ ರಚಿಸಿ &rarr;</button>
+          </div>
+        </div>
       </div>
+
+      <!-- Featured SDMC President KDP Sync Card -->
+      <div class="bg-gradient-to-br from-purple-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-6 shadow-lg border border-purple-800 space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-purple-700/60 pb-4">
+          <div class="flex items-center gap-3">
+            <span class="p-2.5 bg-amber-400/20 text-amber-300 rounded-xl border border-amber-400/30">
+              <i class="fa-solid fa-crown text-xl"></i>
+            </span>
+            <div>
+              <span class="bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">KDP Direct Sync</span>
+              <h2 class="text-base sm:text-lg font-black mt-1">SDMC ಅಧ್ಯಕ್ಷರ ವಿವರ / SDMC President Details</h2>
+            </div>
+          </div>
+          <button onclick="savePresidentKdpDetails()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs py-2 px-4 rounded-xl shadow transition border-0 cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-floppy-disk"></i> KDP ಗೆ ಕಳುಹಿಸಿ / Update KDP Sync
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-semibold">
+          <div>
+            <label class="block text-purple-200 mb-1 font-bold">ಅಧ್ಯಕ್ಷರ ಹೆಸರು / President Name *</label>
+            <input type="text" id="sdmcPresidentName" placeholder="YANKAPPA" class="w-full bg-purple-950/60 border border-purple-600 text-white rounded-xl p-3 font-bold outline-none focus:ring-2 focus:ring-amber-400">
+          </div>
+          <div>
+            <label class="block text-purple-200 mb-1 font-bold">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ / Mobile Number *</label>
+            <input type="tel" id="sdmcPresidentMobile" placeholder="7259972833" class="w-full bg-purple-950/60 border border-purple-600 text-white rounded-xl p-3 font-bold outline-none focus:ring-2 focus:ring-amber-400">
+          </div>
+        </div>
+
+        <p class="text-[11px] text-purple-300/80">
+          <i class="fa-solid fa-info-circle text-amber-300"></i> ಈ ಅಧ್ಯಕ್ಷರ ಹೆಸರು ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ಇಲ್ಲಿ ಅಪ್‌ಡೇಟ್ ಮಾಡಿದರೆ, ಮುಖ್ಯ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿರುವ KDP ಮಾಹಿತಿ ಬ್ಯಾನರ್‌ಗೆ ಆಟೋಮ್ಯಾಟಿಕ್ ಆಗಿ ಸಿಂಕ್ ಆಗುತ್ತದೆ.
+        </p>
+      </div>
+
+      <!-- Guidelines & Key Roles Card -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+          <div class="flex items-center gap-2 text-purple-700 dark:text-purple-400 font-bold text-sm">
+            <i class="fa-solid fa-scale-balanced"></i>
+            <span>SDMC ರಚನೆ ನಿಯಮಾವಳಿ (18 ಸದಸ್ಯರು)</span>
+          </div>
+          <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 list-disc pl-4">
+            <li><strong>18 ಜನ ಸದಸ್ಯರ ಸಮಿತಿ</strong>: 9 ಮಹಿಳೆಯರು ಕಡ್ಡಾಯ (50% ಮೀಸಲಾತಿ).</li>
+            <li>ವಿದ್ಯಾರ್ಥಿಗಳ ಪೋಷಕರಲ್ಲಿ ಪರಿಶಿಷ್ಟ ಜಾತಿ, ಪಂಗಡ ಹಾಗೂ ಹಿಂದುಳಿದ ವರ್ಗಗಳ ಸೂಕ್ತ ಪ್ರಾತಿನಿಧ್ಯ.</li>
+            <li>ಮುಖ್ಯ ಶಿಕ್ಷಕರು ಪದನಿಮಿತ್ತ ಕಾರ್ಯದರ್ಶಿ (Ex-Officio Secretary).</li>
+            <li>ಒಬ್ಬರು ಆರೋಗ್ಯ ಇಲಾಖೆ / ಆಶಾ ಕಾರ್ಯಕರ್ತೆ ಪ್ರತಿನಿಧಿ.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+          <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>ಪೋಷಕರ ಮಹಾಸಭೆಯ ನೋಟೀಸ್</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            SDMC ಅವಧಿ ಪೂರ್ಣಗೊಂಡಾಗ ಅಥವಾ ವಾರ್ಷಿಕ ಮಹಾಸಭೆ ನಡೆಸುವಾಗ ಪೋಷಕರಿಗೆ ಮುಂಚಿತವಾಗಿ ನೋಟೀಸ್ ನೀಡುವುದು ಕಡ್ಡಾಯ. ನಮ್ಮ ನೋಟೀಸ್ ಜನರೇಟರ್ ಬಳಸಿ ಸುಲಭವಾಗಿ ಪ್ರಿಂಟ್ ಪಡೆಯಿರಿ.
+          </p>
+          <button onclick="switchTab('notice')" class="text-xs font-bold text-purple-600 hover:purple-700 flex items-center gap-1 border-0 bg-transparent cursor-pointer">
+            ನೋಟೀಸ್ ರಚಿಸಲು ಇಲ್ಲಿ ಕ್ಲಿಕ್ ಮಾಡಿ &rarr;
+          </button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+          <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
+            <i class="fa-solid fa-clipboard-check"></i>
+            <span>ಸಭೆಯ ಕರ್ತವ್ಯಗಳು & ಜವಾಬ್ದಾರಿ</span>
+          </div>
+          <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 list-disc pl-4">
+            <li>ಶಾಲಾ ದಾಖಲಾತಿ ಮತ್ತು ಹಾಜರಾತಿ ಹೆಚ್ಚಳ.</li>
+            <li>ಮಧ್ಯಾಹ್ನದ ಬಿಸಿಯೂಟ (PM-POSHAN) ಗುಣಮಟ್ಟ ಪರಿಶೀಲನೆ.</li>
+            <li>ಶಾಲಾ ಅನುದಾನ ಮತ್ತು ಅಭಿವೃದ್ಧಿ ಕಾಮಗಾರಿಗಳ ಮೇಲುಸ್ತುವಾರಿ.</li>
+            <li>ಪ್ರತಿ ತಿಂಗಳು ಕನಿಷ್ಠ 1 ಸಭೆ ಆಯೋಜನೆ.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- SUBPAGE 2: SDMC MEETING NOTICE GENERATOR (MAIN FEATURE)          -->
+    <!-- ================================================================= -->
+    <div id="subpage-notice" class="subpage-content hidden space-y-6">
+
+      <!-- Notice Controls & Configuration Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm no-print space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <h2 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square text-amber-500"></i> SDMC ಸಭಾ ನೋಟೀಸ್ ಜನರೇಟರ್ (Notice Configuration)
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              ಶಾಲಾ ವಿವರಗಳು, ಸಭಾ ದಿನಾಂಕ ಹಾಗೂ ಸಮಯವನ್ನು ನಮೂದಿಸಿ ನೇರವಾಗಿ ಪ್ರಿಂಟ್ ಪಡೆಯಿರಿ.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="printNoticeDocument()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs py-2.5 px-5 rounded-xl shadow transition flex items-center gap-2 border-0 cursor-pointer">
+              <i class="fa-solid fa-print"></i> ನೋಟೀಸ್ ಮುದ್ರಿಸಿ (Print Notice)
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Form Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs font-semibold">
+          <div>
+            <label class="block text-slate-600 dark:text-slate-300 mb-1">ಶಾಲೆಯ ಮಾದರಿ (School Type)</label>
+            <select id="noticeSchoolType" onchange="updateNoticePreview()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 outline-none font-bold">
+              <option value="ಸರ್ಕಾರಿ ಕಿರಿಯ / ಹಿರಿಯ / ಮಾದರಿ ಪ್ರಾಥಮಿಕ ಶಾಲೆ">ಸರ್ಕಾರಿ ಕಿರಿಯ / ಹಿರಿಯ / ಮಾದರಿ ಪ್ರಾಥಮಿಕ ಶಾಲೆ</option>
+              <option value="ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ">ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ (GHPS)</option>
+              <option value="ಸರ್ಕಾರಿ ಕಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ">ಸರ್ಕಾರಿ ಕಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ (GLPS)</option>
+              <option value="ಸರ್ಕಾರಿ ಮಾದರಿ ಪ್ರಾಥಮಿಕ ಶಾಲೆ">ಸರ್ಕಾರಿ ಮಾದರಿ ಪ್ರಾಥಮಿಕ ಶಾಲೆ (GMPS)</option>
+              <option value="ಸರ್ಕಾರಿ ಪ್ರೌಢಶಾಲೆ">ಸರ್ಕಾರಿ ಪ್ರೌಢಶಾಲೆ (GHS)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-slate-600 dark:text-slate-300 mb-1">ಶಾಲೆಯ ಹೆಸರು & ಊರು *</label>
+            <input type="text" id="noticeSchoolName" oninput="updateNoticePreview()" placeholder="ಮಾರ್ಚೇಡ್ / MARCHED" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 outline-none font-bold">
+          </div>
+
+          <div>
+            <label class="block text-slate-600 dark:text-slate-300 mb-1">ಸಭೆಯ ದಿನಾಂಕ (Meeting Date) *</label>
+            <input type="date" id="noticeMeetingDate" onchange="updateNoticePreview()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 outline-none font-bold">
+          </div>
+
+          <div>
+            <label class="block text-slate-600 dark:text-slate-300 mb-1">ಸಭೆಯ ಸಮಯ (Meeting Time) *</label>
+            <input type="text" id="noticeMeetingTime" oninput="updateNoticePreview()" value="ಬೆಳಗ್ಗೆ 10.30ಕ್ಕೆ" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 outline-none font-bold">
+          </div>
+
+          <div>
+            <label class="block text-slate-600 dark:text-slate-300 mb-1">ಆಯ್ಕೆ ಮಾಡಬೇಕಾದ ಸದಸ್ಯರ ಸಂಖ್ಯೆ</label>
+            <input type="number" id="noticeMembersCount" oninput="updateNoticePreview()" value="18" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 outline-none font-bold">
+          </div>
+
+          <div>
+            <label class="block text-slate-600 dark:text-slate-300 mb-1">ಸ್ಥಳ (Place / Venue)</label>
+            <input type="text" id="noticePlace" oninput="updateNoticePreview()" placeholder="ಮಾರ್ಚೇಡ್" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 outline-none font-bold">
+          </div>
+
+          <div>
+            <label class="block text-slate-600 dark:text-slate-300 mb-1">ನೋಟೀಸ್ ನೀಡಿದ ದಿನಾಂಕ (Notice Date)</label>
+            <input type="date" id="noticeIssueDate" onchange="updateNoticePreview()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 outline-none font-bold">
+          </div>
+
+          <div>
+            <label class="block text-slate-600 dark:text-slate-300 mb-1">ಪ್ರಿಂಟ್ ಲೇಔಟ್ ಮಾದರಿ (Print Mode)</label>
+            <select id="noticePrintMode" onchange="updateNoticePreview()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 outline-none font-bold text-purple-700">
+              <option value="2-per-page">1 ಪುಟದಲ್ಲಿ 2 ನೋಟೀಸ್‌ಗಳು (ಪೋಷಕರಿಗೆ ಹಂಚಲು ಅರ್ಧ ಪುಟ)</option>
+              <option value="1-per-page">1 ಪೂರ್ಣ A4 ಪುಟ (Single Full Notice)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700 dark:text-slate-300">
+            <input type="checkbox" id="noticeFillBlanks" onchange="updateNoticePreview()" checked class="rounded text-purple-600 w-4 h-4">
+            <span>ವಿವರಗಳನ್ನು ತಾನಾಗಿಯೇ ಭರ್ತಿ ಮಾಡಿ ಮುದ್ರಿಸಿ (ಅನ್‌ಚೆಕ್ ಮಾಡಿದರೆ ಖಾಲಿ ಗೆರೆಗಳು ಬರುತ್ತವೆ)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Printable Document Container (Styled exactly matching user's Image 1 & 2) -->
+      <div class="bg-slate-200 dark:bg-slate-950 p-4 sm:p-8 rounded-2xl flex justify-center overflow-x-auto">
+        
+        <div id="print-area" class="bg-white text-black p-6 sm:p-10 shadow-2xl rounded-sm w-full max-w-[210mm] min-h-[297mm] kannada-font flex flex-col justify-between">
+          
+          <!-- Notice Slot 1 -->
+          <div id="noticeSlip1" class="notice-slip space-y-4">
+            
+            <!-- Government Emblem & Header (Matching Image 2) -->
+            <div class="text-center space-y-1">
+              <div class="flex justify-center mb-1">
+                <img id="noticeGovLogo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Seal_of_Karnataka.svg/500px-Seal_of_Karnataka.svg.png" alt="ಕರ್ನಾಟಕ ಸರ್ಕಾರ ಲಾಂಛನ" class="h-16 w-16 object-contain" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/a/aa/Seal_of_Karnataka.svg'">
+              </div>
+              <h2 class="text-sm font-bold tracking-wide text-slate-900">ಕರ್ನಾಟಕ ಸರ್ಕಾರ</h2>
+              <h3 class="text-xs font-semibold text-slate-800">ಶಾಲಾ ಶಿಕ್ಷಣ ಮತ್ತು ಸಾಕ್ಷರತಾ ಇಲಾಖೆ</h3>
+              <h1 id="dynNoticeHeaderSchool" class="text-base font-extrabold text-slate-950 tracking-wide">
+                ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮಾರ್ಚೇಡ್
+              </h1>
+              <div class="pt-1">
+                <span class="inline-block text-base sm:text-lg font-black tracking-widest border-b-2 border-slate-900 pb-0.5 px-3">
+                  -: ನೋಟೀಸ್ :-
+                </span>
+              </div>
+            </div>
+
+            <!-- Notice Body (Exact Text matching Image 1) -->
+            <div class="pt-3 text-justify text-sm sm:text-base leading-relaxed sm:leading-loose text-slate-900 font-medium">
+              <p id="dynNoticeBodyText">
+                <!-- Injected via JavaScript -->
+              </p>
+            </div>
+
+            <!-- Thanks message -->
+            <div class="text-center pt-2 font-bold text-sm">
+              <p>ಧನ್ಯವಾದಗಳೊಂದಿಗೆ</p>
+            </div>
+
+            <!-- Signatures & Date Row (Matching Image 1) -->
+            <div class="pt-8 flex items-end justify-between text-xs sm:text-sm font-bold text-slate-900">
+              <div class="space-y-1 text-left">
+                <p>ದಿನಾಂಕ: <span id="dynNoticeIssueDate">__________</span></p>
+                <p>ಸ್ಥಳ : <span id="dynNoticePlace">__________</span></p>
+              </div>
+
+              <div class="text-center">
+                <p class="pt-4 border-t border-slate-400">ತಂದೆ/ ತಾಯಿ/ ಪೋಷಕರ ಸಹಿ</p>
+              </div>
+
+              <div class="text-right">
+                <p class="pt-4 border-t border-slate-400">ಮುಖ್ಯೋಪಾಧ್ಯಾಯರ ಸಹಿ</p>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Divider for 2-in-1 print mode -->
+          <div id="noticeDivider" class="cut-line my-6 pt-3 text-center text-[10px] text-slate-500 font-mono">
+            ✂-------------------- ಇಲ್ಲಿ ಕತ್ತರಿಸಿ / Cut along this line --------------------✂
+          </div>
+
+          <!-- Notice Slot 2 (Duplicate for Half-Sheet Distribution to save paper) -->
+          <div id="noticeSlip2" class="notice-slip space-y-4">
+            
+            <!-- Government Emblem & Header (Matching Image 2) -->
+            <div class="text-center space-y-1">
+              <div class="flex justify-center mb-1">
+                <img id="noticeGovLogo2" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Seal_of_Karnataka.svg/500px-Seal_of_Karnataka.svg.png" alt="ಕರ್ನಾಟಕ ಸರ್ಕಾರ ಲಾಂಛನ" class="h-16 w-16 object-contain" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/a/aa/Seal_of_Karnataka.svg'">
+              </div>
+              <h2 class="text-sm font-bold tracking-wide text-slate-900">ಕರ್ನಾಟಕ ಸರ್ಕಾರ</h2>
+              <h3 class="text-xs font-semibold text-slate-800">ಶಾಲಾ ಶಿಕ್ಷಣ ಮತ್ತು ಸಾಕ್ಷರತಾ ಇಲಾಖೆ</h3>
+              <h1 id="dynNoticeHeaderSchool2" class="text-base font-extrabold text-slate-950 tracking-wide">
+                ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮಾರ್ಚೇಡ್
+              </h1>
+              <div class="pt-1">
+                <span class="inline-block text-base sm:text-lg font-black tracking-widest border-b-2 border-slate-900 pb-0.5 px-3">
+                  -: ನೋಟೀಸ್ :-
+                </span>
+              </div>
+            </div>
+
+            <!-- Notice Body (Exact Text matching Image 1) -->
+            <div class="pt-3 text-justify text-sm sm:text-base leading-relaxed sm:leading-loose text-slate-900 font-medium">
+              <p id="dynNoticeBodyText2">
+                <!-- Injected via JavaScript -->
+              </p>
+            </div>
+
+            <!-- Thanks message -->
+            <div class="text-center pt-2 font-bold text-sm">
+              <p>ಧನ್ಯವಾದಗಳೊಂದಿಗೆ</p>
+            </div>
+
+            <!-- Signatures & Date Row (Matching Image 1) -->
+            <div class="pt-8 flex items-end justify-between text-xs sm:text-sm font-bold text-slate-900">
+              <div class="space-y-1 text-left">
+                <p>ದಿನಾಂಕ: <span id="dynNoticeIssueDate2">__________</span></p>
+                <p>ಸ್ಥಳ : <span id="dynNoticePlace2">__________</span></p>
+              </div>
+
+              <div class="text-center">
+                <p class="pt-4 border-t border-slate-400">ತಂದೆ/ ತಾಯಿ/ ಪೋಷಕರ ಸಹಿ</p>
+              </div>
+
+              <div class="text-right">
+                <p class="pt-4 border-t border-slate-400">ಮುಖ್ಯೋಪಾಧ್ಯಾಯರ ಸಹಿ</p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- SUBPAGE 3: COMMITTEE MEMBERS LIST / ಸದಸ್ಯರ ಪಟ್ಟಿ                   -->
+    <!-- ================================================================= -->
+    <div id="subpage-members" class="subpage-content hidden space-y-6">
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-users text-purple-600"></i> SDMC ಸಮಿತಿಯ ಪದಾಧಿಕಾರಿಗಳು ಮತ್ತು ಸದಸ್ಯರ ಡೈರೆಕ್ಟರಿ
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              18 ಜನ ಸದಸ್ಯರ ಅಧಿಕೃತ ಪಟ್ಟಿ (ಅಧ್ಯಕ್ಷರು, ಉಪಾಧ್ಯಕ್ಷರು, ಪೋಷಕ ಪ್ರತಿನಿಧಿಗಳು ಹಾಗೂ ಪದನಿಮಿತ್ತ ಕಾರ್ಯದರ್ಶಿ).
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="openSdmcMemberModal()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs py-2 px-3.5 rounded-xl shadow transition flex items-center gap-1.5 border-0 cursor-pointer">
+              <i class="fa-solid fa-user-plus"></i> ಹೊಸ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ
+            </button>
+            <button onclick="exportSdmcExcel()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs py-2 px-3.5 rounded-xl shadow transition flex items-center gap-1.5 border-0 cursor-pointer">
+              <i class="fa-solid fa-file-excel"></i> Excel ಡೌನ್‌ಲೋಡ್
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
+                <th class="p-3 text-center w-12">ಕ್ರ.ಸಂ</th>
+                <th class="p-3">ಸದಸ್ಯರ ಹೆಸರು / Name</th>
+                <th class="p-3">ಹುದ್ದೆ / Designation</th>
+                <th class="p-3">ಪ್ರತಿನಿಧಿಸುವ ವರ್ಗ / Category</th>
+                <th class="p-3 text-center">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ / Mobile</th>
+                <th class="p-3 text-center no-print w-24">ಕ್ರಿಯೆ / Action</th>
+              </tr>
+            </thead>
+            <tbody id="sdmcMembersTbody" class="divide-y divide-slate-100 dark:divide-slate-800 font-semibold text-slate-700 dark:text-slate-300">
+              <tr>
+                <td colspan="6" class="p-6 text-center text-slate-400">SDMC ಸದಸ್ಯರ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- SUBPAGE 4: MEETINGS & MINUTES / ಸಭಾ ನಡವಳಿಗಳು                        -->
+    <!-- ================================================================= -->
+    <div id="subpage-meetings" class="subpage-content hidden space-y-6">
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-book-bookmark text-emerald-600"></i> SDMC ಸಭಾ ನಡವಳಿಗಳು & ನಿರ್ಣಯ ಪುಸ್ತಕ
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              ಮಾಸಿಕ ಸಭೆಗಳ ದಿನಾಂಕ, ವಿಷಯಸೂಚಿ (Agenda) ಮತ್ತು ಕೈಗೊಂಡ ನಿರ್ಣಯಗಳ ವಿವರ.
+            </p>
+          </div>
+          <button onclick="openNewMeetingModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 px-3.5 rounded-xl shadow transition flex items-center gap-1.5 border-0 cursor-pointer">
+            <i class="fa-solid fa-calendar-plus"></i> ಹೊಸ ಸಭೆಯ ವಿವರ ಸೇರಿಸಿ
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="meetingsListContainer">
+          <!-- Meeting Card 1 -->
+          <div class="border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-slate-50 dark:bg-slate-800/50 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="bg-purple-100 text-purple-700 font-bold px-2 py-0.5 rounded-md">ಸಭೆ ಸಂ: 01</span>
+              <span class="text-slate-500 font-bold"><i class="fa-regular fa-calendar"></i> 20-08-2026</span>
+            </div>
+            <h4 class="font-bold text-sm text-slate-900 dark:text-white">SDMC ಪುನಾರಚನೆ ಹಾಗೂ ನೂತನ ಪದಾಧಿಕಾರಿಗಳ ಆಯ್ಕೆ ಸಭೆ</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-400">
+              <strong>ನಿರ್ಣಯ:</strong> ನೂತನ ಅಧ್ಯಕ್ಷರಾಗಿ ಶ್ರೀ ಯಂಕಪ್ಪ ಹಾಗೂ ಉಪಾಧ್ಯಕ್ಷರಾಗಿ ಶ್ರೀಮತಿ ಸರೋಜಮ್ಮ ಅವರನ್ನು ಸರ್ವಾನುಮತದಿಂದ ಆಯ್ಕೆ ಮಾಡಲಾಯಿತು.
+            </p>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 font-bold">
+              <span>ಹಾಜರಾತಿ: 18 / 18 ಸದಸ್ಯರು</span>
+              <span class="text-emerald-600"><i class="fa-solid fa-check-double"></i> ನಿರ್ಣಯ ಅಂಗೀಕೃತ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- SUBPAGE 5: PARENT CONSENT / ಪೋಷಕರ ಒಪ್ಪಿಗೆ ಪತ್ರ                     -->
+    <!-- ================================================================= -->
+    <div id="subpage-consent" class="subpage-content hidden space-y-6">
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4 no-print">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-handshake text-blue-600"></i> ಪೋಷಕರ ಒಪ್ಪಿಗೆ ಪತ್ರ (Parent Consent Form)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              ಚಿತ್ರ-2 ರಲ್ಲಿದ್ದ ಮಾದರಿಯಂತೆ ಪ್ರಧಾನ ಮಂತ್ರಿ ಪೋಷಣ್ / SDMC ಗಾಗಿ ಪೋಷಕರ ಅಧಿಕೃತ ಒಪ್ಪಿಗೆ ಪತ್ರ.
+            </p>
+          </div>
+          <button onclick="printConsentDocument()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs py-2 px-4 rounded-xl shadow transition flex items-center gap-1.5 border-0 cursor-pointer">
+            <i class="fa-solid fa-print"></i> ಒಪ್ಪಿಗೆ ಪತ್ರ ಮುದ್ರಿಸಿ
+          </button>
+        </div>
+
+        <!-- Consent Form Preview -->
+        <div class="bg-slate-100 dark:bg-slate-950 p-6 rounded-xl flex justify-center">
+          <div id="consent-print-area" class="bg-white text-black p-8 shadow-md rounded-sm max-w-2xl w-full border border-slate-300 kannada-font space-y-6">
+            <div class="text-center space-y-1 border-b pb-3">
+              <img id="consentGovLogo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Seal_of_Karnataka.svg/500px-Seal_of_Karnataka.svg.png" class="h-14 w-14 object-contain mx-auto mb-1">
+              <h2 class="text-sm font-bold text-slate-900">ಕರ್ನಾಟಕ ಸರ್ಕಾರ</h2>
+              <h1 class="text-base font-black text-slate-950">ಪ್ರಧಾನ ಮಂತ್ರಿ ಪೋಷಣ್ ನಿರ್ಮಾಣ್ ಮಧ್ಯಾಹ್ನ ಬಿಸಿಯೂಟ ಯೋಜನೆ</h1>
+              <p class="text-sm font-black text-slate-800">-: ಪೋಷಕರ ಒಪ್ಪಿಗೆ ಪತ್ರ :-</p>
+            </div>
+
+            <div class="text-sm leading-loose text-justify space-y-3">
+              <p>
+                ನಾನು _______________________________ (ಪೋಷಕರ ಹೆಸರು) ಶ್ರೀ/ಶ್ರೀಮತಿ ______________________________ ರವರ ತಂದೆ/ತಾಯಿ/ಪೋಷಕರಾಗಿದ್ದು, ನನ್ನ ಮಗ/ಮಗಳು __________________________________ ತರಗತಿ ________ ರಲ್ಲಿ ವಿದ್ಯಾಭ್ಯಾಸ ಮಾಡುತ್ತಿರುತ್ತಾನೆ/ಳೆ.
+              </p>
+              <p>
+                ಶಾಲೆಯಲ್ಲಿ ಒದಗಿಸಲಾಗುವ ಮಧ್ಯಾಹ್ನದ ಬಿಸಿಯೂಟ / ಪೌಷ್ಟಿಕ ಆಹಾರ ಹಾಗೂ ಶಾಲಾ ಅಭಿವೃದ್ಧಿ ಚಟುವಟಿಕೆಗಳಿಗೆ ನನ್ನ ಸಂಪೂರ್ಣ ಒಪ್ಪಿಗೆಯನ್ನು ಈ ಮೂಲಕ ನೀಡುತ್ತಿದ್ದೇನೆ.
+              </p>
+            </div>
+
+            <div class="pt-8 flex justify-between text-xs font-bold">
+              <div>
+                <p>ದಿನಾಂಕ: ____________</p>
+                <p>ಸ್ಥಳ: ____________</p>
+              </div>
+              <div class="text-center">
+                <p class="pt-6 border-t border-black">ಪೋಷಕರ ಸಹಿ</p>
+              </div>
+              <div class="text-right">
+                <p class="pt-6 border-t border-black">ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಸಹಿ</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
     </div>
 
   </main>
 
   <!-- Add/Edit Member Modal -->
-  <div id="sdmcModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[99999] hidden flex items-center justify-center p-4">
+  <div id="sdmcModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[99999] hidden flex items-center justify-center p-4 no-print">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-4 relative">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
         <h3 id="sdmcModalTitle" class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -124,12 +603,13 @@
             <option value="Vice President / ಉಪಾಧ್ಯಕ್ಷರು">Vice President / ಉಪಾಧ್ಯಕ್ಷರು</option>
             <option value="Member / ಸದಸ್ಯರು">Member / ಸದಸ್ಯರು</option>
             <option value="Ex-Officio Member / ಪದನಿಮಿತ್ತ ಕಾರ್ಯದರ್ಶಿ">Ex-Officio Member / ಪದನಿಮಿತ್ತ ಕಾರ್ಯದರ್ಶಿ (HM)</option>
+            <option value="Health / ASHA Worker / ಆಶಾ ಕಾರ್ಯಕರ್ತೆ">Health / ASHA Worker / ಆಶಾ ಕಾರ್ಯಕರ್ತೆ</option>
           </select>
         </div>
 
         <div>
           <label class="block text-slate-600 dark:text-slate-400 mb-1">ಪ್ರತಿನಿಧಿಸುವ ವರ್ಗ / Representative Category</label>
-          <input type="text" id="sdmcMemberCategory" placeholder="Parent / Local Nominee" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 font-bold outline-none">
+          <input type="text" id="sdmcMemberCategory" placeholder="Parent Representative / SC / ST / General" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 font-bold outline-none">
         </div>
 
         <div>
@@ -145,13 +625,153 @@
     </div>
   </div>
 
+  <!-- JavaScript Logic -->
   <script>
     let sdmcMembers = [];
+    const DEFAULT_GOV_LOGO = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Seal_of_Karnataka.svg/500px-Seal_of_Karnataka.svg.png";
 
     window.onload = function() {
+      initSchoolData();
       loadSdmcDetails();
+      initNoticeDefaults();
+      updateNoticePreview();
     };
 
+    // Initialize school logos and names from admin settings in localStorage
+    function initSchoolData() {
+      const govLogo = localStorage.getItem('school_gov_logo') || DEFAULT_GOV_LOGO;
+      const schoolKn = localStorage.getItem('school_name_kn') || 'ಸರ್ಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಮಾರ್ಚೇಡ್';
+      const village = localStorage.getItem('school_village') || 'ಮಾರ್ಚೇಡ್';
+
+      // Update Logos
+      const noticeLogo = document.getElementById('noticeGovLogo');
+      if (noticeLogo) noticeLogo.src = govLogo;
+      const noticeLogo2 = document.getElementById('noticeGovLogo2');
+      if (noticeLogo2) noticeLogo2.src = govLogo;
+      const consentLogo = document.getElementById('consentGovLogo');
+      if (consentLogo) consentLogo.src = govLogo;
+
+      // Update Input defaults
+      const schNameInput = document.getElementById('noticeSchoolName');
+      if (schNameInput && !schNameInput.value) {
+        schNameInput.value = schoolKn;
+      }
+
+      const placeInput = document.getElementById('noticePlace');
+      if (placeInput && !placeInput.value) {
+        placeInput.value = village;
+      }
+    }
+
+    // Subpage Tab Switcher
+    function switchTab(tabId) {
+      document.querySelectorAll('.subpage-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-purple-600', 'text-white', 'shadow-xs');
+        btn.classList.add('text-slate-600', 'dark:text-slate-300');
+      });
+
+      const selectedSubpage = document.getElementById('subpage-' + tabId);
+      if (selectedSubpage) selectedSubpage.classList.remove('hidden');
+
+      const activeBtn = document.getElementById('tabBtn-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        activeBtn.classList.add('bg-purple-600', 'text-white', 'shadow-xs');
+      }
+
+      if (tabId === 'notice') {
+        updateNoticePreview();
+      }
+    }
+
+    // Notice Defaults
+    function initNoticeDefaults() {
+      const today = new Date();
+      const issueDateInput = document.getElementById('noticeIssueDate');
+      if (issueDateInput && !issueDateInput.value) {
+        issueDateInput.value = today.toISOString().split('T')[0];
+      }
+
+      // Default meeting date: 7 days later
+      const meetDate = new Date();
+      meetDate.setDate(today.getDate() + 7);
+      const meetDateInput = document.getElementById('noticeMeetingDate');
+      if (meetDateInput && !meetDateInput.value) {
+        meetDateInput.value = meetDate.toISOString().split('T')[0];
+      }
+    }
+
+    // Format Date into DD-MM-YYYY
+    function formatDateKn(dateStr) {
+      if (!dateStr) return '__________';
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+      return dateStr;
+    }
+
+    // Update Notice Preview (Generates the exact text matching Image 1)
+    function updateNoticePreview() {
+      const schoolType = document.getElementById('noticeSchoolType').value;
+      const schoolName = document.getElementById('noticeSchoolName').value.trim() || '__________________';
+      const meetDateRaw = document.getElementById('noticeMeetingDate').value;
+      const meetDate = formatDateKn(meetDateRaw);
+      const meetTime = document.getElementById('noticeMeetingTime').value.trim() || 'ಬೆಳಗ್ಗೆ 10.30ಕ್ಕೆ';
+      const membersCount = document.getElementById('noticeMembersCount').value || '18';
+      const place = document.getElementById('noticePlace').value.trim() || '__________';
+      const issueDate = formatDateKn(document.getElementById('noticeIssueDate').value);
+      const fillBlanks = document.getElementById('noticeFillBlanks').checked;
+      const printMode = document.getElementById('noticePrintMode').value;
+
+      const schDisplay = fillBlanks ? (schoolType + ' ' + schoolName) : 'ಸರ್ಕಾರಿ ಕಿರಿಯ / ಹಿರಿಯ / ಮಾದರಿ ಪ್ರಾಥಮಿಕ ಶಾಲೆ __________________';
+      const dateDisplay = fillBlanks ? meetDate : '_________';
+      const countDisplay = fillBlanks ? membersCount : '18';
+      const placeDisplay = fillBlanks ? place : '__________';
+      const issueDateDisplay = fillBlanks ? issueDate : '__________';
+
+      // Header School Title
+      const headerSch = document.getElementById('dynNoticeHeaderSchool');
+      if (headerSch) headerSch.innerText = fillBlanks ? `${schoolName}` : 'ಸರ್ಕಾರಿ ಕಿರಿಯ / ಹಿರಿಯ / ಮಾದರಿ ಪ್ರಾಥಮಿಕ ಶಾಲೆ';
+      const headerSch2 = document.getElementById('dynNoticeHeaderSchool2');
+      if (headerSch2) headerSch2.innerText = headerSch ? headerSch.innerText : '';
+
+      // Exact Text from Image 1:
+      const bodyHtml = `ಈ ಮೂಲಕ ${schDisplay} ಈ ಶಾಲೆಯಲ್ಲಿ ವಿದ್ಯಾಭ್ಯಾಸ ಮಾಡುತ್ತಿರುವ ವಿದ್ಯಾರ್ಥಿ/ನಿಯರ ತಂದೆ/ತಾಯಿ/ಪೋಷಕರುಗಳಿಗೆ ಗಮನಕ್ಕೆ ತರುವುದೇನೆಂದರೆ , ಈ ಶಾಲೆಯಲ್ಲಿ <span class="font-bold">"ಶಾಲಾಭಿವೃದ್ಧಿ ಹಾಗೂ ಮೇಲುಸ್ತುವಾರಿ ಸಮಿತಿ"</span> ಯ ಅವಧಿ ಪೂರ್ಣಗೊಂಡಿದ್ದು, ಹೊಸದಾದ ಎಸ್.ಡಿ.ಎಂ.ಸಿ ರಚನೆ ಮಾಡಬೇಕಾಗಿದೆ. ಅದಕ್ಕಾಗಿ ದಿನಾಂಕ: <span class="font-bold underline decoration-slate-900">${dateDisplay}</span> ರಂದು <span class="font-bold">${meetTime}</span> ಈ ಶಾಲೆಯಲ್ಲಿ ಪಾಲಕರ ಸಭೆಯನ್ನು ಕರೆಯಲಾಗಿದೆ. ಈ ದಿನಾಂಕದಂದು <span class="font-bold">${countDisplay} ಜನ ಸದಸ್ಯರ</span> ಪೋಷಕ ಪ್ರತಿನಿಧಿಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ತಾವುಗಳು ಈ ಶಾಲೆಗೆ ಬಂದು, ಈ ಸಭೆಯಲ್ಲಿ ಪಾಲ್ಗೊಳ್ಳಬೇಕೆಂದು ತಮ್ಮಲ್ಲಿ ಕೇಳಿಕೊಳ್ಳುತ್ತೇವೆ.`;
+
+      document.getElementById('dynNoticeBodyText').innerHTML = bodyHtml;
+      document.getElementById('dynNoticeBodyText2').innerHTML = bodyHtml;
+
+      document.getElementById('dynNoticeIssueDate').innerText = issueDateDisplay;
+      document.getElementById('dynNoticeIssueDate2').innerText = issueDateDisplay;
+
+      document.getElementById('dynNoticePlace').innerText = placeDisplay;
+      document.getElementById('dynNoticePlace2').innerText = placeDisplay;
+
+      // Handle 1 per page vs 2 per page
+      const slip2 = document.getElementById('noticeSlip2');
+      const divider = document.getElementById('noticeDivider');
+      if (printMode === '1-per-page') {
+        if (slip2) slip2.style.display = 'none';
+        if (divider) divider.style.display = 'none';
+      } else {
+        if (slip2) slip2.style.display = 'block';
+        if (divider) divider.style.display = 'block';
+      }
+    }
+
+    // Print Notice
+    function printNoticeDocument() {
+      window.print();
+    }
+
+    // Print Consent Form
+    function printConsentDocument() {
+      window.print();
+    }
+
+    // Load SDMC Details
     function loadSdmcDetails() {
       const storedSdmcStr = localStorage.getItem('kdp_sdmc_details') || 'YANKAPPA 7259972833';
       const parts = storedSdmcStr.split(' ');
@@ -165,16 +785,31 @@
       sdmcMembers = JSON.parse(localStorage.getItem('sdmc_members_list') || '[]');
       if (sdmcMembers.length === 0) {
         sdmcMembers = [
-          { id: '1', name: 'YANKAPPA', designation: 'President / ಅಧ್ಯಕ್ಷರು', category: 'Parent Representative', mobile: '7259972833' },
-          { id: '2', name: 'ಸರೋಜಮ್ಮ', designation: 'Vice President / ಉಪಾಧ್ಯಕ್ಷರು', category: 'Parent Representative', mobile: '9845001122' },
-          { id: '3', name: 'MALLAMMA', designation: 'Ex-Officio Member / ಪದನಿಮಿತ್ತ ಕಾರ್ಯದರ್ಶಿ', category: 'Headmaster (HM)', mobile: '9611562503' }
+          { id: '1', name: 'ಯಂಕಪ್ಪ (YANKAPPA)', designation: 'President / ಅಧ್ಯಕ್ಷರು', category: 'ಪೋಷಕ ಪ್ರತಿನಿಧಿ (Parent)', mobile: '7259972833' },
+          { id: '2', name: 'ಸರೋಜಮ್ಮ', designation: 'Vice President / ಉಪಾಧ್ಯಕ್ಷರು', category: 'ಪೋಷಕ ಪ್ರತಿನಿಧಿ (ಮಹಿಳೆ)', mobile: '9845001122' },
+          { id: '3', name: 'ಮಲ್ಲಮ್ಮ (MALLAMMA)', designation: 'Ex-Officio Member / ಪದನಿಮಿತ್ತ ಕಾರ್ಯದರ್ಶಿ', category: 'ಮುಖ್ಯ ಶಿಕ್ಷಕರು (HM)', mobile: '9611562503' },
+          { id: '4', name: 'ಬಸವರಾಜ', designation: 'Member / ಸದಸ್ಯರು', category: 'ಪೋಷಕ ಪ್ರತಿನಿಧಿ (ಹಿಂದುಳಿದ ವರ್ಗ)', mobile: '9845112233' },
+          { id: '5', name: 'ಶಾಂತಮ್ಮ', designation: 'Member / ಸದಸ್ಯರು', category: 'ಪೋಷಕ ಪ್ರತಿನಿಧಿ (ಮಹಿಳೆ - SC)', mobile: '9845223344' },
+          { id: '6', name: 'ಶ್ರೀಮತಿ ಲಕ್ಷ್ಮಿ', designation: 'Health / ASHA Worker / ಆಶಾ ಕಾರ್ಯಕರ್ತೆ', category: 'ಆರೋಗ್ಯ ಪ್ರತಿನಿಧಿ', mobile: '9845334455' }
         ];
         localStorage.setItem('sdmc_members_list', JSON.stringify(sdmcMembers));
       }
 
       renderSdmcTable();
+      updateDashboardStats();
     }
 
+    // Update Dashboard Statistics
+    function updateDashboardStats() {
+      const statTotal = document.getElementById('statTotalMembers');
+      if (statTotal) statTotal.innerText = sdmcMembers.length;
+
+      const parentCount = sdmcMembers.filter(m => (m.category && m.category.includes('ಪೋಷಕ')) || (m.designation && m.designation.includes('President')) || (m.designation && m.designation.includes('Member'))).length;
+      const statParent = document.getElementById('statParentMembers');
+      if (statParent) statParent.innerText = parentCount;
+    }
+
+    // Render Members Table
     function renderSdmcTable() {
       const tbody = document.getElementById('sdmcMembersTbody');
       tbody.innerHTML = '';
@@ -189,14 +824,16 @@
           <td class="p-3">${m.category || '-'}</td>
           <td class="p-3 text-center font-mono font-bold">${m.mobile}</td>
           <td class="p-3 text-center no-print">
-            <button onclick="editSdmcMember('${m.id}')" class="text-indigo-600 font-bold px-2 py-1 border-0 bg-transparent cursor-pointer"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteSdmcMember('${m.id}')" class="text-rose-600 font-bold px-2 py-1 border-0 bg-transparent cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+            <button onclick="editSdmcMember('${m.id}')" title="ತಿದ್ದುಪಡಿ" class="text-indigo-600 font-bold px-2 py-1 border-0 bg-transparent cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteSdmcMember('${m.id}')" title="ಅಳಿಸಿ" class="text-rose-600 font-bold px-2 py-1 border-0 bg-transparent cursor-pointer"><i class="fa-solid fa-trash"></i></button>
           </td>
         `;
         tbody.appendChild(tr);
       });
+      updateDashboardStats();
     }
 
+    // Save President KDP Details
     function savePresidentKdpDetails() {
       const name = document.getElementById('sdmcPresidentName').value.trim();
       const mobile = document.getElementById('sdmcPresidentMobile').value.trim();
@@ -207,7 +844,7 @@
       const combined = `${name} ${mobile}`;
       localStorage.setItem('kdp_sdmc_details', combined);
 
-      // Update president in list as well
+      // Update president in list
       const pres = sdmcMembers.find(m => m.designation.includes('President'));
       if (pres) {
         pres.name = name;
@@ -219,6 +856,7 @@
       alert("SDMC ಅಧ್ಯಕ್ಷರ ವಿವರ KDP ಮಾಹಿತಿ ಬ್ಯಾನರ್‌ಗೆ ಯಶಸ್ವಿಯಾಗಿ ಆಟೋ-ಲಿಂಕ್ ಆಗಿದೆ!");
     }
 
+    // Open/Close Member Modal
     function openSdmcMemberModal() {
       document.getElementById('sdmcMemberId').value = '';
       document.getElementById('sdmcMemberName').value = '';
@@ -285,7 +923,7 @@
     }
 
     function exportSdmcExcel() {
-      const rows = [["Sl No", "Member Name", "Designation", "Category", "Mobile Number"]];
+      const rows = [["ಕ್ರ.ಸಂ (Sl No)", "ಸದಸ್ಯರ ಹೆಸರು (Member Name)", "ಹುದ್ದೆ (Designation)", "ವರ್ಗ (Category)", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile)"]];
       sdmcMembers.forEach((m, i) => {
         rows.push([i+1, m.name, m.designation, m.category, m.mobile]);
       });
@@ -293,6 +931,33 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "SDMC_Members");
       XLSX.writeFile(wb, "SDMC_Committee_Members.xlsx");
+    }
+
+    function openNewMeetingModal() {
+      const title = prompt("ಸಭೆಯ ವಿಷಯ/ಶೀರ್ಷಿಕೆ ನಮೂದಿಸಿ (Meeting Agenda):", "ಮಾಸಿಕ SDMC ಸಭೆ ಮತ್ತು ಶಾಲಾ ಪ್ರಗತಿ ಪರಿಶೀಲನೆ");
+      if (!title) return;
+      const date = prompt("ಸಭೆಯ ದಿನಾಂಕ (DD-MM-YYYY):", new Date().toLocaleDateString('en-GB'));
+      const resolution = prompt("ಸಭೆಯಲ್ಲಿ ಕೈಗೊಂಡ ಮುಖ್ಯ ನಿರ್ಣಯ:", "ಶಾಲೆಯ ಶೈಕ್ಷಣಿಕ ಪ್ರಗತಿ ಮತ್ತು ಬಿಸಿಯೂಟ ನಿರ್ವಹಣೆ ಪರಿಶೀಲಿಸಲಾಯಿತು.");
+
+      const container = document.getElementById('meetingsListContainer');
+      const div = document.createElement('div');
+      div.className = "border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-slate-50 dark:bg-slate-800/50 space-y-2";
+      div.innerHTML = `
+        <div class="flex items-center justify-between text-xs">
+          <span class="bg-purple-100 text-purple-700 font-bold px-2 py-0.5 rounded-md">ಸಭೆ</span>
+          <span class="text-slate-500 font-bold"><i class="fa-regular fa-calendar"></i> ${date || ''}</span>
+        </div>
+        <h4 class="font-bold text-sm text-slate-900 dark:text-white">${title}</h4>
+        <p class="text-xs text-slate-600 dark:text-slate-400">
+          <strong>ನಿರ್ಣಯ:</strong> ${resolution || '-'}
+        </p>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 font-bold">
+          <span>ಹಾಜರಾತಿ: 18 / 18 ಸದಸ್ಯರು</span>
+          <span class="text-emerald-600"><i class="fa-solid fa-check-double"></i> ನಿರ್ಣಯ ದಾಖಲಾಗಿದೆ</span>
+        </div>
+      `;
+      container.prepend(div);
+      alert("ಹೊಸ ಸಭೆಯ ವಿವರ ದಾಖಲಾಗಿದೆ!");
     }
   </script>
   <script src="navbar.js"></script>

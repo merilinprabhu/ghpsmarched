@@ -97,10 +97,10 @@
     <!-- LOGIN FORM -->
     <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();" class="space-y-4 form-transition">
       <div class="space-y-1.5">
-        <label class="block text-indigo-900/80 text-[10px] font-bold tracking-wider uppercase ml-1">User Name / ಬಳಕೆದಾರರ ಹೆಸರು</label>
+        <label class="block text-indigo-900/80 text-[10px] font-bold tracking-wider uppercase ml-1">User Name / Email / Phone • ಬಳಕೆದಾರರ ಹೆಸರು</label>
         <div class="relative">
           <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-indigo-750 text-sm"></i>
-          <input type="text" id="loginUsername" placeholder="User Name / Email" class="glass-input w-full pl-11 pr-4 py-3 rounded-2xl text-sm" required>
+          <input type="text" id="loginUsername" placeholder="Username / Email / Mobile No." class="glass-input w-full pl-11 pr-4 py-3 rounded-2xl text-sm" required>
         </div>
       </div>
       
@@ -111,7 +111,7 @@
           <input type="password" id="loginPassword" placeholder="••••••••" class="glass-input w-full pl-11 pr-4 py-3 rounded-2xl text-sm" required>
         </div>
         <div class="text-right px-1">
-          <a href="#" onclick="toggleForm('forgot')" class="text-[10px] text-indigo-650 hover:text-indigo-855 font-bold transition hover:underline">Forgot Password? / ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?</a>
+          <a href="#" onclick="event.preventDefault(); toggleForm('forgot');" class="text-[10px] text-indigo-650 hover:text-indigo-855 font-bold transition hover:underline">Forgot Password / Username? • ಮರೆತಿರಾ?</a>
         </div>
       </div>
 
@@ -253,28 +253,128 @@
       </p>
     </form>
 
-    <!-- FORGOT PASSWORD FORM -->
-    <form id="forgotForm" onsubmit="event.preventDefault(); handleForgotPassword();" class="hidden space-y-4 form-transition">
-      <p class="text-[11px] text-indigo-950/70 text-center leading-relaxed mb-4">
-        ನಿಮ್ಮ ಖಾತೆಯ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ. ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಅನ್ನು ನಿಮ್ಮ ಇಮೇಲ್‌ಗೆ ಕಳುಹಿಸಲಾಗುವುದು.
-      </p>
-      
-      <div class="space-y-1.5">
-        <label class="block text-indigo-900/80 text-[10px] font-bold tracking-wider uppercase ml-1">Registered Email</label>
-        <div class="relative">
-          <i class="fa-solid fa-envelope-open-text absolute left-4 top-1/2 -translate-y-1/2 text-indigo-750 text-sm"></i>
-          <input type="email" id="forgotEmail" placeholder="name@school.com" class="glass-input w-full pl-11 pr-4 py-3 rounded-2xl text-sm" required>
-        </div>
-      </div>
-      
-      <div class="pt-2">
-        <button type="submit" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-550 hover:to-orange-500 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl transition-all duration-300 text-xs tracking-wider uppercase shadow-lg shadow-amber-500/20 border-0">
-          <i class="fa-solid fa-paper-plane mr-1.5 text-xs"></i> Send Reset Link / ಲಿಂಕ್ ಕಳುಹಿಸಿ
+    <!-- FORGOT PASSWORD / FIND USERNAME PANEL -->
+    <div id="forgotForm" class="hidden space-y-4 form-transition">
+      <!-- Recovery Mode Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white/50 border border-white/80">
+        <button type="button" id="tabResetPassword" onclick="switchRecoveryTab('reset')" class="py-2 px-2 rounded-xl text-[10px] font-bold tracking-wide transition-all bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-sm">
+          <i class="fa-solid fa-key mr-1"></i> Reset Password
+        </button>
+        <button type="button" id="tabFindUsername" onclick="switchRecoveryTab('username')" class="py-2 px-2 rounded-xl text-[10px] font-bold tracking-wide transition-all text-indigo-900/75 hover:text-indigo-950">
+          <i class="fa-solid fa-user-tag mr-1"></i> Find Username
         </button>
       </div>
-      
-      <p class="mt-6 text-[11px] text-center text-slate-600 font-medium">
-        Back to <a href="#" onclick="toggleForm('login')" class="text-indigo-650 hover:text-indigo-850 font-bold transition ml-1 hover:underline">Login / ಲಾಗಿನ್</a>
+
+      <!-- TAB 1: RESET PASSWORD (Email / Username / Phone) -->
+      <form id="resetPasswordPanel" onsubmit="event.preventDefault(); handleForgotPassword();" class="space-y-4">
+        <p class="text-[11px] text-indigo-950/75 text-center leading-relaxed">
+          ನಿಮ್ಮ <b>Email</b>, <b>Username</b> ಅಥವಾ <b>Phone Number</b> ನಮೂದಿಸಿ. ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ನಿಮ್ಮ ನೋಂದಾಯಿತ ಇಮೇಲ್‌ಗೆ ಕಳುಹಿಸಲಾಗುವುದು.
+        </p>
+
+        <div class="space-y-1.5">
+          <label class="block text-indigo-900/80 text-[10px] font-bold tracking-wider uppercase ml-1">Email / Username / Mobile No.</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope-open-text absolute left-4 top-1/2 -translate-y-1/2 text-indigo-750 text-sm"></i>
+            <input type="text" id="forgotIdentifier" placeholder="name@school.com / username / 98xxxxxxxx" class="glass-input w-full pl-11 pr-4 py-3 rounded-2xl text-sm" required>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <button type="submit" id="btnSendResetLink" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl transition-all duration-300 text-xs tracking-wider uppercase shadow-lg shadow-amber-500/20 border-0">
+            <i class="fa-solid fa-paper-plane mr-1.5 text-xs"></i> Send Reset Link / ಲಿಂಕ್ ಕಳುಹಿಸಿ
+          </button>
+        </div>
+
+        <p class="text-[10px] text-indigo-950/60 text-center leading-relaxed">
+          ಇಮೇಲ್ ಲಿಂಕ್ ಕಾಣಿಸದಿದ್ದರೆ <b>Spam / Junk</b> ಫೋಲ್ಡರ್ ಪರಿಶೀಲಿಸಿ. ಇಮೇಲ್ ಆಕ್ಸೆಸ್ ಇಲ್ಲದಿದ್ದರೆ ಶಾಲಾ ಮುಖ್ಯಸ್ಥರನ್ನು (Admin) ಸಂಪರ್ಕಿಸಿ.
+        </p>
+      </form>
+
+      <!-- TAB 2: FIND USERNAME (Email / Phone) -->
+      <form id="findUsernamePanel" onsubmit="event.preventDefault(); handleFindUsername();" class="hidden space-y-4">
+        <p class="text-[11px] text-indigo-950/75 text-center leading-relaxed">
+          ನಿಮ್ಮ ನೋಂದಾಯಿತ <b>Email</b> ಅಥವಾ <b>Mobile Number</b> ನಮೂದಿಸಿ. ಸುರಕ್ಷತೆಗಾಗಿ ಬಳಕೆದಾರರ ಹೆಸರಿನ ಸುಳಿವು (masked hint) ತೋರಿಸಲಾಗುವುದು.
+        </p>
+
+        <div class="space-y-1.5">
+          <label class="block text-indigo-900/80 text-[10px] font-bold tracking-wider uppercase ml-1">Registered Email / Mobile No.</label>
+          <div class="relative">
+            <i class="fa-solid fa-address-book absolute left-4 top-1/2 -translate-y-1/2 text-indigo-750 text-sm"></i>
+            <input type="text" id="findUserIdentifier" placeholder="name@school.com / 98xxxxxxxx" class="glass-input w-full pl-11 pr-4 py-3 rounded-2xl text-sm" required>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <button type="submit" id="btnFindUsername" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl transition-all duration-300 text-xs tracking-wider uppercase shadow-lg shadow-indigo-500/20 border-0">
+            <i class="fa-solid fa-magnifying-glass mr-1.5 text-xs"></i> Find Username / ಹುಡುಕಿ
+          </button>
+        </div>
+
+        <!-- Masked Account Hint Result Box -->
+        <div id="usernameHintBox" class="hidden rounded-2xl bg-white/70 border border-indigo-200/80 p-3.5 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-indigo-900/70 font-semibold">Username:</span>
+            <span id="hintUsername" class="font-mono font-bold text-indigo-950 bg-indigo-50 px-2 py-0.5 rounded-lg">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-indigo-900/70 font-semibold">Email:</span>
+            <span id="hintEmail" class="font-mono font-bold text-indigo-950 bg-indigo-50 px-2 py-0.5 rounded-lg">-</span>
+          </div>
+          <p class="text-[10px] text-slate-600 leading-relaxed pt-1 border-t border-indigo-100">
+            ನೀವು ನಿಮ್ಮ ಪೂರ್ಣ <b>Email</b> ಅಥವಾ <b>Phone Number</b> ಬಳಸಿಯೂ ಲಾಗಿನ್ ಮಾಡಬಹುದು. ಪೂರ್ಣ Username ಬೇಕಿದ್ದರೆ ಶಾಲಾ Admin ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.
+          </p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="useRecoveredIdentifierForLogin()" class="py-2 px-2 rounded-xl text-[10px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              <i class="fa-solid fa-right-to-bracket mr-1"></i> Login
+            </button>
+            <button type="button" onclick="goToResetFromUsernameHint()" class="py-2 px-2 rounded-xl text-[10px] font-bold bg-amber-600 hover:bg-amber-500 text-white transition">
+              <i class="fa-solid fa-key mr-1"></i> Reset Password
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <p class="mt-4 text-[11px] text-center text-slate-600 font-medium">
+        Back to <a href="#" onclick="event.preventDefault(); toggleForm('login');" class="text-indigo-650 hover:text-indigo-850 font-bold transition ml-1 hover:underline">Login / ಲಾಗಿನ್</a>
+      </p>
+    </div>
+
+    <!-- SET NEW PASSWORD FORM (Shown after clicking Email Reset Link) -->
+    <form id="recoveryForm" onsubmit="event.preventDefault(); handlePasswordUpdate();" class="hidden space-y-4 form-transition">
+      <p class="text-[11px] text-indigo-950/75 text-center leading-relaxed mb-2">
+        ನಿಮ್ಮ ಖಾತೆಗೆ ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ನಮೂದಿಸಿ (ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳು).
+      </p>
+
+      <div class="space-y-1.5">
+        <label class="block text-indigo-900/80 text-[10px] font-bold tracking-wider uppercase ml-1">New Password / ಹೊಸ ಪಾಸ್‌ವರ್ಡ್</label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-indigo-750 text-sm"></i>
+          <input type="password" id="newRecoveryPassword" placeholder="Minimum 6 characters" minlength="6" class="glass-input w-full pl-11 pr-10 py-3 rounded-2xl text-sm" required>
+          <button type="button" onclick="toggleInputPassword('newRecoveryPassword', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-indigo-700/70 hover:text-indigo-900 text-xs" aria-label="Show password">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-indigo-900/80 text-[10px] font-bold tracking-wider uppercase ml-1">Confirm Password / ದೃಢೀಕರಿಸಿ</label>
+        <div class="relative">
+          <i class="fa-solid fa-shield-halved absolute left-4 top-1/2 -translate-y-1/2 text-indigo-750 text-sm"></i>
+          <input type="password" id="confirmRecoveryPassword" placeholder="Re-enter new password" minlength="6" class="glass-input w-full pl-11 pr-10 py-3 rounded-2xl text-sm" required>
+          <button type="button" onclick="toggleInputPassword('confirmRecoveryPassword', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-indigo-700/70 hover:text-indigo-900 text-xs" aria-label="Show password">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button type="submit" id="btnUpdatePassword" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl transition-all duration-300 text-xs tracking-wider uppercase shadow-lg shadow-emerald-500/20 border-0">
+          <i class="fa-solid fa-check-circle mr-1.5 text-xs"></i> Update Password / ಬದಲಿಸಿ
+        </button>
+      </div>
+
+      <p class="mt-4 text-[11px] text-center text-slate-600 font-medium">
+        Back to <a href="#" onclick="event.preventDefault(); cancelRecoveryFlow();" class="text-indigo-650 hover:text-indigo-850 font-bold transition ml-1 hover:underline">Login / ಲಾಗಿನ್</a>
       </p>
     </form>
 
@@ -292,19 +392,42 @@
     const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
     window.supabaseClient = supabaseClient;
 
+    let isPasswordRecovery = false;
+    let lastHintedIdentifier = '';
+
+    function isRecoveryUrl() {
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+      return hash.includes('type=recovery') || search.includes('type=recovery');
+    }
+
+    if (supabaseClient && supabaseClient.auth) {
+      supabaseClient.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          isPasswordRecovery = true;
+          toggleForm('recovery');
+          showMessage("ಲಿಂಕ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ! ದಯವಿಟ್ಟು ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ. / Link verified! Please enter your new password.", true);
+        }
+      });
+    }
+
     window.onload = async function() {
+      if (isRecoveryUrl() || isPasswordRecovery) {
+        isPasswordRecovery = true;
+        toggleForm('recovery');
+        return;
+      }
+
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
+      if (session && !isPasswordRecovery && !isRecoveryUrl()) {
         try {
-          const userEmail = (session.user.email || '').toLowerCase();
           const { data: profile } = await supabaseClient
             .from('profiles')
             .select('role, school_id')
             .eq('id', session.user.id)
             .single();
 
-          const isDev = (profile && profile.role && profile.role.toLowerCase() === 'developer') || 
-                        userEmail.includes('developer') || userEmail.includes('merilin');
+          const isDev = Boolean(profile && profile.role && profile.role.toLowerCase() === 'developer');
 
           if (isDev) {
             localStorage.setItem('user_role', 'developer');
@@ -357,10 +480,21 @@
       const select = document.getElementById('regSchoolSelect');
       select.innerHTML = '<option value="">-- Loading Schools... --</option>';
       try {
-        const { data, error } = await supabaseClient
-          .from('schools')
-          .select('id, school_name_en, school_name_kn, udise_code')
-          .order('school_name_en', { ascending: true });
+        let data = null;
+        let error = null;
+
+        // Prefer hardened RPC so public.schools stays locked down by RLS
+        const rpcRes = await supabaseClient.rpc('get_public_schools');
+        if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+          data = rpcRes.data;
+        } else {
+          const tblRes = await supabaseClient
+            .from('schools')
+            .select('id, school_name_en, school_name_kn, udise_code')
+            .order('school_name_en', { ascending: true });
+          data = tblRes.data;
+          error = tblRes.error;
+        }
         
         if (error) throw error;
         
@@ -381,11 +515,13 @@
       const login = document.getElementById('loginForm');
       const register = document.getElementById('registerForm');
       const forgot = document.getElementById('forgotForm');
+      const recovery = document.getElementById('recoveryForm');
       const card = document.getElementById('formCard');
       
       login.classList.add('hidden');
       register.classList.add('hidden');
       forgot.classList.add('hidden');
+      if (recovery) recovery.classList.add('hidden');
       
       if (type === 'register') {
         register.classList.remove('hidden');
@@ -397,9 +533,13 @@
         card.style.maxWidth = '780px';
       } else if (type === 'forgot') {
         forgot.classList.remove('hidden');
-        document.getElementById('formTitle').innerText = "Reset Password";
+        switchRecoveryTab('reset');
         
         // Reset card to normal width
+        card.style.maxWidth = '448px';
+      } else if (type === 'recovery') {
+        if (recovery) recovery.classList.remove('hidden');
+        document.getElementById('formTitle').innerText = "Set New Password";
         card.style.maxWidth = '448px';
       } else {
         login.classList.remove('hidden');
@@ -408,6 +548,146 @@
         // Reset card to normal width
         card.style.maxWidth = '448px';
       }
+    }
+
+    function switchRecoveryTab(tab) {
+      document.getElementById('message').classList.add('hidden');
+      const resetPanel = document.getElementById('resetPasswordPanel');
+      const findPanel = document.getElementById('findUsernamePanel');
+      const tabReset = document.getElementById('tabResetPassword');
+      const tabFind = document.getElementById('tabFindUsername');
+      const hintBox = document.getElementById('usernameHintBox');
+
+      if (!resetPanel || !findPanel || !tabReset || !tabFind) return;
+
+      if (tab === 'username') {
+        resetPanel.classList.add('hidden');
+        findPanel.classList.remove('hidden');
+        tabFind.className = "py-2 px-2 rounded-xl text-[10px] font-bold tracking-wide transition-all bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm";
+        tabReset.className = "py-2 px-2 rounded-xl text-[10px] font-bold tracking-wide transition-all text-indigo-900/75 hover:text-indigo-950";
+        document.getElementById('formTitle').innerText = "Find Username";
+      } else {
+        findPanel.classList.add('hidden');
+        resetPanel.classList.remove('hidden');
+        if (hintBox) hintBox.classList.add('hidden');
+        tabReset.className = "py-2 px-2 rounded-xl text-[10px] font-bold tracking-wide transition-all bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-sm";
+        tabFind.className = "py-2 px-2 rounded-xl text-[10px] font-bold tracking-wide transition-all text-indigo-900/75 hover:text-indigo-950";
+        document.getElementById('formTitle').innerText = "Reset Password";
+      }
+    }
+
+    function toggleInputPassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      const icon = btn.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('fa-eye', !isPass);
+        icon.classList.toggle('fa-eye-slash', isPass);
+      }
+    }
+
+    function escapeLikePattern(str) {
+      return (str || '').replace(/[\\%_]/g, '\\$&');
+    }
+
+    function normalizeIndianPhone(value) {
+      const digits = (value || '').replace(/\D/g, '');
+      if (digits.length === 12 && digits.startsWith('91')) {
+        return digits.slice(2);
+      }
+      if (digits.length === 11 && digits.startsWith('0')) {
+        return digits.slice(1);
+      }
+      return digits;
+    }
+
+    function isLikelyPhone(value) {
+      const trimmed = (value || '').trim();
+      if (!trimmed || /[a-zA-Z@]/.test(trimmed)) return false;
+      const digits = normalizeIndianPhone(trimmed);
+      return digits.length >= 10 && digits.length <= 13;
+    }
+
+    function maskEmail(email) {
+      if (!email || !email.includes('@')) return '****';
+      const [local, domain] = email.split('@');
+      if (local.length <= 2) {
+        return local[0] + '*@' + domain;
+      }
+      return local.slice(0, 2) + '****@' + domain;
+    }
+
+    function maskUsername(username) {
+      if (!username) return '****';
+      const clean = String(username).trim();
+      if (clean.length <= 2) return clean[0] + '*';
+      if (clean.length <= 4) return clean[0] + '**' + clean[clean.length - 1];
+      return clean.slice(0, 2) + '***' + clean.slice(-2);
+    }
+
+    async function findProfileByIdentifier(rawInput, allowUsername = true) {
+      const value = (rawInput || '').trim();
+      if (!value) return { profile: null, error: null };
+
+      // Prefer hardened SECURITY DEFINER RPCs when deployed
+      if (!allowUsername) {
+        const hintRes = await supabaseClient.rpc('find_account_hint', { p_identifier: value });
+        if (!hintRes.error) {
+          const row = Array.isArray(hintRes.data) ? hintRes.data[0] : hintRes.data;
+          if (!row) return { profile: null, error: null };
+          return {
+            profile: {
+              username: row.masked_username,
+              email: row.masked_email,
+              is_masked: true
+            },
+            error: null
+          };
+        }
+      } else {
+        const rpcRes = await supabaseClient.rpc('lookup_login_email', { p_identifier: value });
+        if (!rpcRes.error) {
+          const emailVal = typeof rpcRes.data === 'string' ? rpcRes.data : (rpcRes.data && rpcRes.data.email);
+          return { profile: emailVal ? { email: emailVal } : null, error: null };
+        }
+      }
+
+      // Legacy fallback before secure_rls_and_auth_hardening.sql is applied
+      if (value.includes('@')) {
+        const { data, error } = await supabaseClient
+          .from('profiles')
+          .select('username, email, phone')
+          .ilike('email', escapeLikePattern(value))
+          .limit(1);
+        return { profile: (data && data.length > 0) ? data[0] : null, error };
+      }
+
+      if (isLikelyPhone(value)) {
+        const digits = normalizeIndianPhone(value);
+        const candidates = Array.from(new Set([digits, '91' + digits, '+91' + digits]));
+        const orFilter = candidates.map(c => `phone.eq.${c}`).join(',');
+        const { data, error } = await supabaseClient
+          .from('profiles')
+          .select('username, email, phone')
+          .or(orFilter)
+          .limit(1);
+        if (error) return { profile: null, error };
+        if (data && data.length > 0) return { profile: data[0], error: null };
+        if (!allowUsername) return { profile: null, error: null };
+      }
+
+      if (allowUsername) {
+        const { data, error } = await supabaseClient
+          .from('profiles')
+          .select('username, email, phone')
+          .ilike('username', escapeLikePattern(value))
+          .limit(1);
+        return { profile: (data && data.length > 0) ? data[0] : null, error };
+      }
+
+      return { profile: null, error: null };
     }
 
     function showMessage(text, isSuccess) {
@@ -433,20 +713,16 @@
         let email = userInput;
 
         if (!userInput.includes('@')) {
-          const { data: profile, error: lookupErr } = await supabaseClient
-            .from('profiles')
-            .select('email')
-            .eq('username', userInput)
-            .maybeSingle();
+          const { profile, error: lookupErr } = await findProfileByIdentifier(userInput, true);
 
           if (lookupErr) {
-            console.error("Username profile lookup error:", lookupErr);
+            console.error("Account lookup error:", lookupErr);
           }
 
           if (profile && profile.email) {
             email = profile.email;
           } else {
-            showMessage("ಬಳಕೆದಾರರ ಹೆಸರು ಕಂಡುಬಂದಿಲ್ಲ / Username not found.", false);
+            showMessage("ಬಳಕೆದಾರರ ಹೆಸರು / ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಕಂಡುಬಂದಿಲ್ಲ / Username or phone number not found.", false);
             return;
           }
         }
@@ -487,26 +763,12 @@
           });
         } catch(e) {}
 
-        const loggedInEmail = (data.user.email || email || '').toLowerCase();
-        const isDeveloperUser = (profile && profile.role && profile.role.toLowerCase() === 'developer') ||
-                                loggedInEmail.includes('developer') || loggedInEmail.includes('merilin') ||
-                                userInput.toLowerCase().includes('developer') || userInput.toLowerCase().includes('merilin');
+        // Strictly trust database role only (no email/username auto-promotion)
+        const isDeveloperUser = Boolean(profile && profile.role && profile.role.toLowerCase() === 'developer');
 
         if (isDeveloperUser) {
           localStorage.setItem('user_role', 'developer');
           if (profile && profile.school_id) localStorage.setItem('school_id', profile.school_id);
-          
-          // Auto-heal profiles table in Supabase so role is correctly saved as 'developer'
-          if (!profile || profile.role !== 'developer') {
-            try {
-              await supabaseClient
-                .from('profiles')
-                .update({ role: 'developer', is_approved: true })
-                .eq('id', data.user.id);
-            } catch(upErr) {
-              console.warn("Auto-heal developer role warning:", upErr);
-            }
-          }
 
           showMessage("ಡೆವಲಪರ್ ಲಾಗಿನ್ ಯಶಸ್ವಿಯಾಗಿದೆ! / Developer Login Successful!", true);
           setTimeout(() => {
@@ -592,14 +854,22 @@
 
         showMessage("ಹೊಸ ಶಾಲೆಯನ್ನು ನಮೂದಿಸಲಾಗುತ್ತಿದೆ... / Registering School...", true);
         try {
-          const { data: existingSch, error: checkErr } = await supabaseClient
-            .from('schools')
-            .select('id')
-            .eq('udise_code', schUdise)
-            .maybeSingle();
+          const existsRes = await supabaseClient.rpc('school_udise_exists', { p_udise: schUdise });
+          let alreadyExists = false;
+          if (!existsRes.error && typeof existsRes.data === 'boolean') {
+            alreadyExists = existsRes.data;
+          } else {
+            const { data: existingSch, error: checkErr } = await supabaseClient
+              .from('schools')
+              .select('id')
+              .eq('udise_code', schUdise)
+              .maybeSingle();
 
-          if (checkErr) throw checkErr;
-          if (existingSch) {
+            if (checkErr) throw checkErr;
+            alreadyExists = Boolean(existingSch);
+          }
+
+          if (alreadyExists) {
             showMessage("ಈ UDISE ಕೋಡ್ ಹೊಂದಿರುವ ಶಾಲೆ ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಲ್ಪಟ್ಟಿದೆ. / School with this UDISE already registered.", false);
             return;
           }
@@ -661,7 +931,6 @@
             username: username,
             phone: phone,
             role: role,
-            pin: pass,
             school_id: schoolId,
             is_approved: isApproved,
             assigned_classes: []
@@ -710,20 +979,155 @@
     }
 
     async function handleForgotPassword() {
-      const email = document.getElementById('forgotEmail').value.trim();
-      if(!email) { showMessage("ದಯವಿಟ್ಟು ಇಮೇಲ್ ಐಡಿ ನಮೂದಿಸಿ.", false); return; }
-      showMessage("ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ... / Verifying...", true);
+      const identifier = document.getElementById('forgotIdentifier').value.trim();
+      const btn = document.getElementById('btnSendResetLink');
+      if (!identifier) {
+        showMessage("ದಯವಿಟ್ಟು Email, Username ಅಥವಾ Mobile Number ನಮೂದಿಸಿ.", false);
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      showMessage("ಖಾತೆಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ... / Verifying account...", true);
 
       try {
-        const { data, error } = await supabaseClient.auth.resetPasswordForEmail(email);
+        let email = identifier;
+        if (!identifier.includes('@')) {
+          const { profile, error: lookupErr } = await findProfileByIdentifier(identifier, true);
+          if (lookupErr) {
+            console.error("Reset lookup error:", lookupErr);
+            showMessage("ಖಾತೆ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ Email ಬಳಸಿ ಅಥವಾ Admin ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.", false);
+            return;
+          }
+          if (!profile || !profile.email) {
+            showMessage("ಈ Username / Mobile Number ಗೆ ಯಾವುದೇ ಖಾತೆ ಕಂಡುಬಂದಿಲ್ಲ. / Account not found.", false);
+            return;
+          }
+          email = profile.email;
+        }
+
+        const redirectTo = window.location.href.split('#')[0].split('?')[0];
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
         if (error) {
           showMessage(error.message, false);
         } else {
-          showMessage("ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಅನ್ನು ನಿಮ್ಮ ಇಮೇಲ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. / Password reset link sent to email.", true);
+          showMessage(`ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಅನ್ನು ${maskEmail(email)} ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು Inbox ಮತ್ತು Spam ಪರಿಶೀಲಿಸಿ. / Reset link sent to ${maskEmail(email)}.`, true);
         }
       } catch (err) {
         showMessage("ದೋಷ: " + err.message, false);
+      } finally {
+        if (btn) btn.disabled = false;
       }
+    }
+
+    async function handleFindUsername() {
+      const identifier = document.getElementById('findUserIdentifier').value.trim();
+      const hintBox = document.getElementById('usernameHintBox');
+      const btn = document.getElementById('btnFindUsername');
+
+      if (hintBox) hintBox.classList.add('hidden');
+      if (!identifier) {
+        showMessage("ದಯವಿಟ್ಟು ನೋಂದಾಯಿತ Email ಅಥವಾ Mobile Number ನಮೂದಿಸಿ.", false);
+        return;
+      }
+      if (!identifier.includes('@') && !isLikelyPhone(identifier)) {
+        showMessage("ದಯವಿಟ್ಟು ಸರಿಯಾದ Email ಅಥವಾ 10-ಅಂಕಿಯ Mobile Number ನಮೂದಿಸಿ. / Enter a valid Email or Mobile Number.", false);
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      showMessage("ಬಳಕೆದಾರರ ಹೆಸರನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ... / Searching...", true);
+
+      try {
+        const { profile, error } = await findProfileByIdentifier(identifier, false);
+        if (error) {
+          console.error("Find username lookup error:", error);
+          showMessage("ಹುಡುಕಾಟ ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಶಾಲಾ Admin ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.", false);
+          return;
+        }
+        if (!profile) {
+          showMessage("ಈ Email / Mobile Number ಗೆ ಯಾವುದೇ ಖಾತೆ ಕಂಡುಬಂದಿಲ್ಲ. / No matching account found.", false);
+          return;
+        }
+
+        lastHintedIdentifier = identifier;
+        document.getElementById('hintUsername').innerText = profile.username
+          ? (profile.is_masked ? profile.username : maskUsername(profile.username))
+          : '(ಇಲ್ಲ / Not set)';
+        document.getElementById('hintEmail').innerText = profile.email
+          ? (profile.is_masked ? profile.email : maskEmail(profile.email))
+          : '-';
+        if (hintBox) hintBox.classList.remove('hidden');
+        showMessage("ನಿಮ್ಮ ಖಾತೆ ಪತ್ತೆಯಾಗಿದೆ! ಕೆಳಗಿನ ಸುಳಿವು ಪರಿಶೀಲಿಸಿ. / Account found!", true);
+      } catch (err) {
+        showMessage("ದೋಷ: " + err.message, false);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function useRecoveredIdentifierForLogin() {
+      toggleForm('login');
+      const loginInput = document.getElementById('loginUsername');
+      if (loginInput && lastHintedIdentifier) {
+        loginInput.value = lastHintedIdentifier;
+      }
+      const passInput = document.getElementById('loginPassword');
+      if (passInput) passInput.focus();
+    }
+
+    function goToResetFromUsernameHint() {
+      switchRecoveryTab('reset');
+      const resetInput = document.getElementById('forgotIdentifier');
+      if (resetInput && lastHintedIdentifier) {
+        resetInput.value = lastHintedIdentifier;
+      }
+    }
+
+    async function handlePasswordUpdate() {
+      const newPassword = document.getElementById('newRecoveryPassword').value;
+      const confirmPassword = document.getElementById('confirmRecoveryPassword').value;
+      const btn = document.getElementById('btnUpdatePassword');
+
+      if (!newPassword || newPassword.length < 6) {
+        showMessage("ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳಿರಬೇಕು. / Password must be at least 6 characters.", false);
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showMessage("ಎರಡೂ ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಒಂದೇ ಆಗಿರಬೇಕು. / Passwords do not match.", false);
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      showMessage("ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಲಾಗುತ್ತಿದೆ... / Updating password...", true);
+
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+        if (error) {
+          showMessage("ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಲು ವಿಫಲವಾಗಿದೆ: " + error.message, false);
+          return;
+        }
+
+        isPasswordRecovery = false;
+        window.history.replaceState(null, '', window.location.pathname);
+        await supabaseClient.auth.signOut();
+        document.getElementById('newRecoveryPassword').value = '';
+        document.getElementById('confirmRecoveryPassword').value = '';
+        toggleForm('login');
+        showMessage("ಪಾಸ್‌ವರ್ಡ್ ಯಶಸ್ವಿಯಾಗಿ ಬದಲಾಯಿಸಲಾಗಿದೆ! ಈಗ ಹೊಸ ಪಾಸ್‌ವರ್ಡ್‌ನೊಂದಿಗೆ ಲಾಗಿನ್ ಮಾಡಿ. / Password updated! Please login.", true);
+      } catch (err) {
+        showMessage("ದೋಷ: " + err.message, false);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function cancelRecoveryFlow() {
+      isPasswordRecovery = false;
+      window.history.replaceState(null, '', window.location.pathname);
+      try {
+        await supabaseClient.auth.signOut();
+      } catch (e) {}
+      toggleForm('login');
     }
   </script>
 </body>
